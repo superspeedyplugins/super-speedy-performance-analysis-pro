@@ -113,6 +113,9 @@ The chart bundle includes the licence and notice files; its reproducible source 
 
 == Changelog ==
 
+= 0.73.3 (29th November 2026) =
+* Updated super-speedy-settings to 1.17.0: the Super Speedy screen has an "Ask for a change" tab, and Super Speedy Coupons is listed in the range.
+
 = 0.73.2 (27th November 2026) =
 * Updated super-speedy-settings to 1.16.0: the Super Speedy screen gains plugin pages, recommendations for this site, free trial requests and deals, and licence rows show free trials.
 

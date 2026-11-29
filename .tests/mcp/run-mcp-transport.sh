@@ -12,6 +12,9 @@ mkdir -p "$out"
 export SSPA_MCP_SECRET_FILE="$out/.app-password"
 cli eval-file "$PLUGIN_DIR/.tests/mcp/transport-prepare.php" | tee "$out/prepare.log"
 [ "${PIPESTATUS[0]}" -eq 0 ] || exit 1
+# The expected ability set comes from WordPress's own registry, not a hand-kept number.
+cli eval 'echo wp_json_encode(array_values(array_filter(array_map(function ($a) { return $a->get_name(); }, wp_get_abilities()), function ($n) { return 0 === strpos($n, "sspa/"); })));' > "$out/registered-abilities.json" || exit 1
+export SSPA_REGISTERED_ABILITIES_FILE="$out/registered-abilities.json"
 export SSPA_E2E_URL="$SSPA_SITE_URL" SSPA_E2E_OUT="$out"
 echo "MCP transport: $SSPA_SITE_URL"
 timeout 300 node "$PLUGIN_DIR/.tests/mcp/mcp-transport.cjs" 2>&1 | tee "$out/transport.log"

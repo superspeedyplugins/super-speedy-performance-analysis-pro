@@ -2,6 +2,9 @@
 // abilities and execute one, with an Application Password - what an MCP client does.
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
+
+// The ability set the site really registers (wp_get_abilities(), sspa/ only), written by the runner.
+const registeredAbilities = JSON.parse(fs.readFileSync(process.env.SSPA_REGISTERED_ABILITIES_FILE, 'utf8')).slice().sort();
 const http = require('node:http');
 
 const site = process.env.SSPA_E2E_URL;
@@ -76,7 +79,9 @@ function toolText(response) {
             const declared = caps.data.abilities;
             const missing = declared.filter(name => !sspa.includes(name));
             assert.deepEqual(missing, [], 'every declared ability is discoverable over MCP');
-            assert.equal(declared.length, 60, 'the plugin declares 60 abilities');
+            assert.ok(registeredAbilities.length > 0, 'the registry lists sspa abilities');
+            assert.deepEqual(declared.slice().sort(), registeredAbilities, 'get-capabilities declares exactly the ' + registeredAbilities.length + ' registered sspa abilities');
+            assert.deepEqual(registeredAbilities.filter(name => !sspa.includes(name)), [], 'every registered ability is discoverable over MCP');
             assert.ok(sspa.includes('sspa/profile-admin-save'), 'profile-admin-save is discoverable over MCP');
             console.log('PASS get-capabilities over MCP: all ' + declared.length + ' declared abilities discoverable');
         } else {

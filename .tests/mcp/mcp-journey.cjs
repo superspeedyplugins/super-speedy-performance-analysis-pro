@@ -4,6 +4,9 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 
+// The ability set the site really registers (wp_get_abilities(), sspa/ only), written by the runner.
+const registeredAbilities = JSON.parse(fs.readFileSync(process.env.SSPA_REGISTERED_ABILITIES_FILE, 'utf8')).slice().sort();
+
 const site = process.env.SSPA_E2E_URL;
 const out = process.env.SSPA_E2E_OUT;
 assert.match(new URL(site).hostname, /^tests[-.].*\.localhost$/);
@@ -92,7 +95,8 @@ const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
     try {
         // 1. Discovery.
         let caps = await call('get-capabilities', {}, { read: true });
-        assert.equal(caps.abilities.length, 60, 'discovery lists every ability');
+        assert.ok(registeredAbilities.length > 0, 'the registry lists sspa abilities');
+        assert.deepEqual(caps.abilities.slice().sort(), registeredAbilities, 'discovery lists exactly the ' + registeredAbilities.length + ' registered sspa abilities');
         assert.ok(caps.abilities.includes('sspa/profile-admin-save'), 'discovery lists profile-admin-save');
         for (const name of ['sspa/run-parameter-check', 'sspa/advance-parameter-check', 'sspa/get-parameter-check']) {
             assert.ok(caps.abilities.includes(name), 'discovery lists ' + name);

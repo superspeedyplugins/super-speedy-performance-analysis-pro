@@ -73,6 +73,13 @@ for case_file in "$PLUGIN_DIR"/.tests/cases/*.php; do
         echo "=== $name: not run here (own site: SSPA_SCENARIO=tests-single-sample) ==="
         continue
     fi
+    # Own-site case: its superspeedy.org fixture documents publish figures for the exact cohort of
+    # tests-compare (plugin count, object cache, database), so on another site it matches a
+    # different rung. .tests/compare/run.sh runs it there.
+    if [ "$name" = "135-compare-share-panel.php" ] && [ "${SSPA_SCENARIO:-}" != "tests-compare" ]; then
+        echo "=== $name: not run here (own site: bash .tests/compare/run.sh case) ==="
+        continue
+    fi
     if [ "$name" = "165-dns-check.php" ] && [ "${SSPA_SCENARIO:-}" != "tests-dns-check" ]; then
         echo "=== $name: not run here (own site: SSPA_SCENARIO=tests-dns-check) ==="
         continue

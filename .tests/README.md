@@ -81,7 +81,7 @@ SSPA_SCENARIO=tests-one-file-report .tests/run-tests.sh 166-one-file-report # ow
 .tests/browser/run-regressions.sh panel-error-link # disabled profiler: the panel error links to Tools, where Enable profiler turns it back on (leaves it enabled)
 .tests/run-tests.sh 82-management-from # order management records the real before-status, not a cached draft
 .tests/run-tests.sh admin-tabs # real browser URL-fragment navigation regression
-.tests/run-tests.sh 135-compare # History renamed Compare, the share panel on PA screens only, community figures fetched only on click
+bash .tests/compare/run.sh case # (own site tests-compare; the main runner skips it) History renamed Compare, the share panel on PA screens only, community figures fetched only on click
 .tests/run-tests.sh 137-markdown # a real opt-in raw-stream read of a URL with a query token, an email and a number in its path; none reaches the page Markdown
 bash .tests/compare/run.sh   # case 135 and the Compare/share-panel browser journey from the admin menu, on tests-compare
 .tests/run-tests.sh share-preview-browser # preview ownership and refresh persistence

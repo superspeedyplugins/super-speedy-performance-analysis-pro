@@ -68,6 +68,11 @@ $took = microtime(true) - $started;
 sspa_165_t(200 === $check['code'] && !empty($check['json']['success']) && !empty($check['json']['data']['html']), 'Check DNS answers with the section (HTTP ' . $check['code'] . ', ' . $check['raw'] . ')');
 $html = isset($check['json']['data']['html']) ? $check['json']['data']['html'] : '';
 
+// The admin-ajax request saved the result in another PHP process. This process deleted the option
+// at the start, so its own cache (notoptions, and the Redis drop-in's runtime copy) still says it is
+// absent: drop that before reading the stored value, as the subscriber check below does.
+wp_cache_delete('sspa_dns_check', 'options');
+wp_cache_delete('notoptions', 'options');
 $saved = get_option('sspa_dns_check');
 $servers = is_array($saved) && isset($saved['servers']) ? $saved['servers'] : array();
 $by = array();

@@ -942,3 +942,30 @@
 #sspa-adhoc-pop .sspa-impact-summary .sspa-impact-adds { color: #b32d2e; }
 #sspa-adhoc-pop .sspa-impact-summary .sspa-impact-saves { color: #008a20; }
 
+
+/* ANALYZE results: a narrow panel scrolls the table sideways instead of splitting headings and
+   index names mid-word ("Acces s", "type _status _date" on a phone, 0.73.4). */
+#sspa-adhoc-pop .sspa-adhoc-analyse-scroll {
+	overflow-x: auto;
+	max-width: 100%;
+}
+
+/* Sized by its content (the shared fixed layout would overlap the unwrapped headings), at least
+   the panel's width, wider and scrolled when the panel is narrow. */
+#sspa-adhoc-pop .sspa-adhoc-analyse-table {
+	table-layout: auto;
+	min-width: 100%;
+	width: auto;
+}
+
+#sspa-adhoc-pop .sspa-adhoc-analyse-table th,
+#sspa-adhoc-pop .sspa-adhoc-analyse-table td {
+	padding-right: 10px;
+}
+
+#sspa-adhoc-pop .sspa-adhoc-analyse-table th,
+#sspa-adhoc-pop .sspa-adhoc-analyse-table code {
+	white-space: nowrap;
+	word-break: normal;
+	overflow-wrap: normal;
+}

@@ -795,6 +795,14 @@
 	.sspa-history-chart { height: 520px; min-width: 0; }
 	.sspa-history-chart-card { min-width: 0; padding: 12px; }
 	.sspa-history-compare-controls label { width: 100%; }
+	/* Phone: page keys and the Markdown buttons keep their words; the table scrolls sideways
+	   inside .sspa-table-scroll instead of breaking them one letter per line (0.73.4). */
+	.sspa-history-compare-table td:first-child code,
+	.sspa-pages-table td:first-child code,
+	#sspa_main #sspa-history-list .sspa-markdown-download,
+	#sspa_main #sspa-history-list .sspa-markdown-copy { white-space: nowrap; word-break: normal; overflow-wrap: normal; }
+	.sspa-dns-results th,
+	.sspa-dns-results td { padding-left: 6px; padding-right: 6px; }
 }
 
 /* AJAX comparisons share History points, with a prominent measured result. */

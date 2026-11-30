@@ -161,6 +161,7 @@
 
 		var unit = documentData.metric.unit;
 		var visibleEnd = Math.max(0, Math.min(labels.length - 1, Math.floor((width - 100) / 32) - 1));
+		var narrow = width < 520;
 		var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 		return {
 			animation: !reduceMotion,
@@ -176,11 +177,12 @@
 				subtext: runCaption(documentData),
 				left: 'center',
 				top: 0,
-				textStyle: {fontSize: 16, fontWeight: 'bold', color: '#1d2327'},
-				subtextStyle: {fontSize: 12, color: '#50575e'}
+				// Wrap inside the canvas on a narrow chart instead of clipping both ends (0.73.4 on a phone).
+				textStyle: {fontSize: narrow ? 14 : 16, fontWeight: 'bold', color: '#1d2327', width: Math.max(120, width - 24), overflow: 'break'},
+				subtextStyle: {fontSize: 12, color: '#50575e', width: Math.max(120, width - 24), overflow: 'break'}
 			},
-			legend: {top: 50, data: [wp.i18n.__("Previous measurements", "super-speedy-performance-analysis"), wp.i18n.__("Recent measurements", "super-speedy-performance-analysis")]},
-			grid: {left: 96, right: 28, top: 96, bottom: labels.length <= 8 ? 310 : 180},
+			legend: {top: narrow ? 74 : 50, data: [wp.i18n.__("Previous measurements", "super-speedy-performance-analysis"), wp.i18n.__("Recent measurements", "super-speedy-performance-analysis")]},
+			grid: {left: 96, right: 28, top: narrow ? 120 : 96, bottom: labels.length <= 8 ? 310 : 180},
 			tooltip: {
 				trigger: 'item',
 				renderMode: 'html',

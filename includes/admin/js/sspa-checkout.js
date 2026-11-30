@@ -118,6 +118,7 @@
 				// translators: %d is the number of additional components.
 				(inv.order_hooks_more ? esc(wp.i18n.sprintf(wp.i18n.__(' and %d more', 'super-speedy-performance-analysis'), inv.order_hooks_more)) : '') + '</li>';
 		}
+		if (inv.guest_refused) html += '<li class="sspa-ck-warn">' + wp.i18n.__('<strong>WooCommerce will refuse this purchase.</strong> Guest checkout and creating an account during checkout are both off, so customers must be logged in to check out. Allow either one in WooCommerce &gt; Settings &gt; Accounts &amp; Privacy to measure the checkout.', 'super-speedy-performance-analysis') + '</li>';
 		if (inv.creates_account) html += '<li>' + (inv.deletes_account
 			? wp.i18n.__('Guest checkout is disabled on this store, so the purchase <strong>creates a customer account</strong>. The account is deleted after the run.', 'super-speedy-performance-analysis')
 			: wp.i18n.__('Guest checkout is disabled on this store, so the purchase <strong>creates a customer account</strong>. The results link to the account so you can delete it.', 'super-speedy-performance-analysis')) + '</li>';

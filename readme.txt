@@ -113,6 +113,10 @@ The chart bundle includes the licence and notice files; its reproducible source 
 
 == Changelog ==
 
+= 0.74.1 (30th November 2026) =
+* Fixed the checkout flow on a store that requires an account but does not allow creating one at checkout: the pre-flight now warns that WooCommerce will refuse the purchase, and the run stops with that reason instead of "blocked_unknown security layer".
+* A checkout step WooCommerce refuses is now reported with WooCommerce's own error code and message, never as a security layer.
+
 = 0.74.0 (30th November 2026) =
 * Fixed four layouts on a phone: the Compare chart title is no longer cut off, the saved-runs Download and Copy Markdown buttons no longer wrap one letter per line, ANALYZE result headings and Compare page names no longer split mid-word, and the DNS results table fits the screen.
 * Fixed stopping the first AJAX window on a site with a persistent object cache answering "AJAX window not found." when another request ran while it started.

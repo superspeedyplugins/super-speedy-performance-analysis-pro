@@ -3,7 +3,7 @@ Contributors: dhilditch
 Tags: speed, performance, profiling, database, analysis
 Requires at least: 6.9
 Tested up to: 7.1
-Stable tag: 0.73.7
+Stable tag: 0.74.0
 Requires PHP: 7.4
 License: GPLv3
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
@@ -113,14 +113,10 @@ The chart bundle includes the licence and notice files; its reproducible source 
 
 == Changelog ==
 
-= 0.73.5 (30th November 2026) =
-* Fixed "update now" on the Plugins screen reporting "The plugin is at the latest version" for Pro while an update was offered. To reach this version from an older one, update from Dashboard > Updates.
-
-= 0.73.6 (30th November 2026) =
-* Fixed stopping the first AJAX window on a site with a persistent object cache answering "AJAX window not found." when another request ran while it started.
-
-= 0.73.7 (30th November 2026) =
+= 0.74.0 (30th November 2026) =
 * Fixed four layouts on a phone: the Compare chart title is no longer cut off, the saved-runs Download and Copy Markdown buttons no longer wrap one letter per line, ANALYZE result headings and Compare page names no longer split mid-word, and the DNS results table fits the screen.
+* Fixed stopping the first AJAX window on a site with a persistent object cache answering "AJAX window not found." when another request ran while it started.
+* Fixed "update now" on the Plugins screen reporting "The plugin is at the latest version" for Pro while an update was offered. To reach this version from an older one, update from Dashboard > Updates.
 
 = 0.73.4 (29th November 2026) =
 * Updated the translation template to this version.

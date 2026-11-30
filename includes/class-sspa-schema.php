@@ -411,6 +411,7 @@ class SSPA_Schema {
         ) $charset_collate;");
 
         self::ensure_run_uuids();
+        self::ensure_state_options();
         self::remove_retired_options();
         SSPA_Run_Queue::discard_legacy_options();
 
@@ -429,6 +430,21 @@ class SSPA_Schema {
         $unique = $wpdb->get_var($wpdb->prepare("SHOW INDEX FROM %i WHERE Key_name = 'run_uuid_unique'", $runs));
         if (!$unique) {
             $wpdb->query($wpdb->prepare("ALTER TABLE %i ADD UNIQUE KEY run_uuid_unique (run_uuid)", $runs));
+        }
+    }
+
+    /**
+     * Create the AJAX window and endpoint profile options before anything reads them.
+     *
+     * With a persistent object cache, a request that reads a missing option keeps it in its copy
+     * of WordPress's shared `notoptions` list and writes that copy back when it next misses any
+     * option. A first AJAX window started while such a request ran then read back as "not found"
+     * on every later request, though its row was in the database. An option that already exists
+     * never enters that list.
+     */
+    private static function ensure_state_options() {
+        foreach (array(SSPA_Ajax_Profile::OPTION, SSPA_Endpoint_Profile::OPTION) as $option) {
+            add_option($option, array(), '', false); // no-op when it exists
         }
     }
 

@@ -112,8 +112,14 @@ clearstatcache(true, $dropin);
 // shim nor core SAVEQUERIES records a query.
 file_put_contents($dropin, "<?php\n/*\nPlugin Name: SSPA case 166 foreign drop-in\n*/\ndefine('SAVEQUERIES', false);\n");
 update_option('sspa_166_sql_fixture', 0, true);
+// Which db.php the disk held either side of the run, so a capture-mode failure says whether the
+// file was ours on disk or a server served a stale copy (once in the Release desk's 0.74.0 second
+// run; not reproduced in six repeats).
+$dropin_before = SSPA_Helper_Files::dropin_status();
 $spot = SSPA_Run_Controller::start(array('type' => 'spot', 'page_keys' => array('home'), 'user_id' => 1));
 sspa_166_t(!is_wp_error($spot) && 'done' === sspa_166_finish((int) $spot), 'a spot run of Home completes with a foreign db.php');
+clearstatcache(true, $dropin);
+$dropin_evidence = 'db.php ' . $dropin_before . ' before the run, ' . SSPA_Helper_Files::dropin_status() . ' after';
 // Ours back for the baseline (the same step the suite's entry reset takes).
 rename($dropin, $held . '/db.php.foreign');
 clearstatcache(true, $dropin);
@@ -123,7 +129,7 @@ if (!is_wp_error($spot)) {
     $capture = $row ? SSPA_Profile_Panel::capture($row) : null;
     $cpu = isset($capture['boot']['cpu']) ? $capture['boot']['cpu'] : array();
     $cpu_bound = !empty($cpu['available']) && $cpu['cpu_ms'] > $cpu['wall_ms'] / 2;
-    sspa_166_t(isset($capture['sql']['mode']) && 'none' === $capture['sql']['mode'], 'precondition: Home was measured with no SQL capture (mode ' . (isset($capture['sql']['mode']) ? $capture['sql']['mode'] : 'missing') . ')');
+    sspa_166_t(isset($capture['sql']['mode']) && 'none' === $capture['sql']['mode'], 'precondition: Home was measured with no SQL capture (mode ' . (isset($capture['sql']['mode']) ? $capture['sql']['mode'] : 'missing') . '; ' . $dropin_evidence . ')');
     sspa_166_t($cpu_bound, 'precondition: Home is CPU-bound (CPU ' . (isset($cpu['cpu_ms']) ? $cpu['cpu_ms'] : '?') . ' of ' . (isset($cpu['wall_ms']) ? $cpu['wall_ms'] : '?') . ' ms)');
     $md = sspa_166_export((int) $spot, $nonce, $cookies);
     file_put_contents(SSPA_PLUGIN_DIR . '.data/case-166-spot-run.md', $md);

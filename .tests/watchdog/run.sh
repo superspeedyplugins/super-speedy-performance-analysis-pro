@@ -24,6 +24,11 @@
 #   1b. the slow update's alert in a browser: the Compare link, the History badge, the Markdown
 #       link and the settings.
 #   5. theme and core: a Theme_Upgrader update and a core version change are recorded.
+#   6. Action Scheduler: journeys 1 to 5 run with WooCommerce's Action Scheduler async runner
+#      switched off (a test MU plugin), because its dispatch is a ~1 s loopback POST that lands on
+#      whichever admin request runs when actions are due, and a post-update measurement catching
+#      it reads as a 1 s regression. Journey 6 switches it back on, runs checkout tests until one
+#      captures the dispatch, and checks it costs no more than SSPA_WD_AS_MAX_MS (default 1500).
 
 set -uo pipefail
 HERE="$(cd "$(dirname "$0")" && pwd)"
@@ -71,6 +76,8 @@ pkg() { cp "$DATA/zips/$1" "$DATA/pkg-$1"; echo "$DATA/pkg-$1"; }
 
 mkdir -p "$SITE/wp-content/mu-plugins"
 cp "$PLUGIN_DIR/.tests/fixtures/watchdog-mail-recorder.php" "$SITE/wp-content/mu-plugins/zz-sspa-test-watchdog-mail.php"
+cp "$HERE/fixtures/watchdog-as-async.php" "$SITE/wp-content/mu-plugins/zz-sspa-test-watchdog-as-async.php"
+cli option update sspa_wd_as_async off >/dev/null 2>&1
 cli option update woocommerce_coming_soon no >/dev/null 2>&1
 cli option update woocommerce_store_pages_only no >/dev/null 2>&1
 cli sspa profiler enable >/dev/null 2>&1
@@ -170,8 +177,11 @@ BASE=$(h analysis baseline "$PAGES")
 check "${BASE#* }" "done" "pre-update full analysis completes (run ${BASE%% *})"
 h reset >/dev/null
 h settings '{"enabled":true,"checkout":true}' >/dev/null
+BEFORE_MAX=$(h max-run)
 check "$(h update-plugin sspa-wd-fixture 1.1.0 "$(pkg sspa-wd-fixture-1.1.0-fast.zip)")" "updated 1.1.0" "Plugin_Upgrader updates the fixture without the slowdown"
 cron_watchdog && pass "the watchdog check completes" || fail "the watchdog check did not complete"
+WD_RUNS=$(h runs-since "$BEFORE_MAX" | json 'echo implode(" ", array_column($d, "id"));')
+check "$(h as-dispatch $WD_RUNS | json 'echo count((array) $d);')" "0" "with the async runner off, no measured request carries Action Scheduler's dispatch"
 check "$(alerts | json 'echo count((array) $d);')" "0" "no email when nothing got slower"
 check "$(h log | json 'echo $d[0]["verdict"] ?? "none";')" "clear" "the check is recorded with no regressions"
 
@@ -239,7 +249,34 @@ case "$PENDING" in *"theme:sspa-wd-theme:1.0.0>1.1.0"*) pass "the theme update i
 case "$PENDING" in *"core:wordpress:6.8.3>$CORE"*) pass "the core version change 6.8.3 -> $CORE is recorded" ;; *) fail "core change not recorded: $PENDING" ;; esac
 check "$(h events sspa_watchdog_run | cut -d' ' -f1)" "1" "and they schedule one watchdog event"
 
+# ------------------------------------------------------------------ 6. Action Scheduler on
+AS_MAX_MS="${SSPA_WD_AS_MAX_MS:-1500}"
+echo "--- 6. Action Scheduler's async runner on: capture its dispatch and check it stays <= ${AS_MAX_MS} ms"
+h reset >/dev/null
+cli option update sspa_wd_as_async on >/dev/null 2>&1
+AS_FOUND="[]"
+AS_TRIES=0
+for attempt in 1 2 3 4 5; do
+    AS_TRIES=$attempt
+    [ "$(h as-prime)" = "primed" ] || { fail "Action Scheduler is not loaded"; break; }
+    CK=$(h analysis checkout)
+    [ "${CK#* }" = "done" ] || { echo "    (checkout test $CK)"; continue; }
+    AS_FOUND=$(h as-dispatch "${CK%% *}")
+    [ "$(printf '%s' "$AS_FOUND" | json 'echo count((array) $d);')" -ge 1 ] && break
+done
+cli option update sspa_wd_as_async off >/dev/null 2>&1
+printf '%s\n' "$AS_FOUND" > "$DATA/action-scheduler-dispatch.json"
+AS_N=$(printf '%s' "$AS_FOUND" | json 'echo count((array) $d);')
+if [ "${AS_N:-0}" -ge 1 ]; then
+    pass "captured Action Scheduler's dispatch after $AS_TRIES checkout test(s): $(printf '%s' "$AS_FOUND" | json 'foreach ($d as $c) { echo "run " . $c["run"] . " " . $c["page"] . " " . round($c["ms"]) . " ms; "; }')"
+    AS_MAX=$(printf '%s' "$AS_FOUND" | json 'echo (int) ceil(max(array_column($d, "ms")));')
+    [ "$AS_MAX" -le "$AS_MAX_MS" ] && pass "the dispatch costs $AS_MAX ms (limit $AS_MAX_MS ms)" || fail "the dispatch costs $AS_MAX ms, over the $AS_MAX_MS ms limit"
+else
+    fail "no checkout test in $AS_TRIES captured Action Scheduler's dispatch"
+fi
+
 echo
+echo "Action Scheduler dispatch: $DATA/action-scheduler-dispatch.json"
 echo "Sample alert email: $DATA/alert-email.txt"
 echo "Site left in place: $SSPA_SITE_URL/wp-admin/admin.php?page=sspa#compare"
 echo "Passed: $PASSES, failed: $FAILS"

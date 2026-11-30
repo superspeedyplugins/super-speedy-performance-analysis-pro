@@ -236,6 +236,40 @@ switch ($command) {
         sspa_wd_out((int) $discipline['warmups'] + (int) $discipline['samples']);
         break;
 
+    case 'as-prime':
+        // Make Action Scheduler's next admin request dispatch its async runner: one action due
+        // now, and the 60-second dispatch lock cleared.
+        if (!function_exists('as_enqueue_async_action')) {
+            sspa_wd_out('no-action-scheduler');
+            break;
+        }
+        as_enqueue_async_action('sspa_wd_as_probe', array(), 'sspa-watchdog-test');
+        delete_option('action_scheduler_lock_async-request-runner');
+        sspa_wd_out('primed');
+        break;
+
+    case 'as-dispatch':
+        // as-dispatch <run>...: Action Scheduler async dispatch calls measured in these runs, as
+        // JSON [{run, page, ms}]. Read from the captures the profiler stored for each request.
+        global $wpdb;
+        $found = array();
+        foreach ($rest as $run) {
+            $rows = $wpdb->get_results($wpdb->prepare(
+                'SELECT page_key, profile_blob FROM %i WHERE run_id = %d ORDER BY id',
+                SSPA_Schema::table('profiles'), (int) $run
+            ), ARRAY_A);
+            foreach ($rows as $row) {
+                $capture = $row['profile_blob'] ? json_decode((string) @gzuncompress($row['profile_blob']), true) : null;
+                foreach ((array) ($capture['http']['calls'] ?? array()) as $call) {
+                    if (false !== strpos((string) ($call['trace'] ?? ''), 'ActionScheduler_AsyncRequest_QueueRunner::maybe_dispatch')) {
+                        $found[] = array('run' => (int) $run, 'page' => $row['page_key'], 'ms' => (float) $call['ms']);
+                    }
+                }
+            }
+        }
+        sspa_wd_out($found);
+        break;
+
     default:
         sspa_wd_out('unknown command ' . $command);
 }

@@ -3,7 +3,7 @@
  * Plugin Name: Super Speedy Performance Analysis Pro
  * Plugin URI: https://www.superspeedyplugins.com/product/super-speedy-performance-analysis/
  * Description: Analyses your site's performance the way an expert would: profiles your key pages, attributes SQL time, row counts, RAM and query counts to individual plugins and your theme, then isolates the culprits.
- * Version: 0.73.4
+ * Version: 0.73.5
  * Author: Dave Hilditch
  * Author URI: https://www.superspeedyplugins.com
  * License: GPLv3
@@ -111,7 +111,14 @@ $sspa_request_uri = isset($_SERVER['REQUEST_URI']) ? esc_url_raw(wp_unslash($_SE
 // still skip it.
 $sspa_mcp_request = (bool) preg_match('#/' . preg_quote(trim(rest_get_url_prefix(), '/'), '#') . '/(?:mcp|wp-abilities)/|[?&]rest_route=(?:/|%2F)(?:mcp|wp-abilities)(?:/|%2F)#i', $sspa_request_uri);
 $sspa_settings = SSPA_PLUGIN_DIR . 'super-speedy-settings/super-speedy-settings.php';
-if (((is_admin() && !wp_doing_ajax()) || $sspa_mcp_request) && file_exists($sspa_settings)) {
+// The update checker adds this plugin's update to the update_plugins transient through a filter,
+// so it must also load for the Plugins screen's "update now" (admin-ajax update-plugin). Without
+// it that answered "The plugin is at the latest version" while the screen offered the update.
+// (WP-CLI and WP-Cron are not covered here: the library builds update checkers only in admin
+// requests, for every Super Speedy plugin.)
+// phpcs:ignore WordPress.Security.NonceVerification.Recommended,WordPress.Security.NonceVerification.Missing -- routing only; core checks the nonce
+$sspa_update_request = wp_doing_ajax() && isset($_REQUEST['action']) && 'update-plugin' === $_REQUEST['action'];
+if (((is_admin() && !wp_doing_ajax()) || $sspa_mcp_request || $sspa_update_request) && file_exists($sspa_settings)) {
     require_once $sspa_settings;
     if (class_exists('SuperSpeedySettings_1_0')) {
         SuperSpeedySettings_1_0::init(array(

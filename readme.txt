@@ -3,7 +3,7 @@ Contributors: dhilditch
 Tags: speed, performance, profiling, database, analysis
 Requires at least: 6.9
 Tested up to: 7.1
-Stable tag: 0.73.4
+Stable tag: 0.73.5
 Requires PHP: 7.4
 License: GPLv3
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
@@ -112,6 +112,9 @@ Apache ECharts 6.1.0 uses Apache-2.0; zrender 6.1.0 and the bundled d3 quantile 
 The chart bundle includes the licence and notice files; its reproducible source is in the public repository's `.build/echarts/` directory.
 
 == Changelog ==
+
+= 0.73.5 (30th November 2026) =
+* Fixed "update now" on the Plugins screen reporting "The plugin is at the latest version" for Pro while an update was offered. To reach this version from an older one, update from Dashboard > Updates.
 
 = 0.73.4 (29th November 2026) =
 * Updated the translation template to this version.

@@ -616,7 +616,7 @@
 			out.html('<p class="sspa-adhoc-note">' + esc(wp.i18n.sprintf(
 				/* translators: 1: ANALYZE statement used, 2: milliseconds */
 				wp.i18n.__('%1$s: the query took %2$s ms this time.', 'super-speedy-performance-analysis'), d.method, Number(d.total_ms).toFixed(1)
-			)) + '</p><table class="sspa-adhoc-table sspa-adhoc-analyse-table"><tr><th>' + esc(wp.i18n.__('Table', 'super-speedy-performance-analysis')) + '</th><th>' + esc(wp.i18n.__('Access', 'super-speedy-performance-analysis')) + '</th><th>' + esc(wp.i18n.__('Rows read', 'super-speedy-performance-analysis')) + '</th><th>' + esc(wp.i18n.__('Estimated', 'super-speedy-performance-analysis')) + '</th><th>' + esc(wp.i18n.__('Loops', 'super-speedy-performance-analysis')) + '</th></tr>' + rows + '</table>'
+			)) + '</p><div class="sspa-adhoc-analyse-scroll"><table class="sspa-adhoc-table sspa-adhoc-analyse-table"><tr><th>' + esc(wp.i18n.__('Table', 'super-speedy-performance-analysis')) + '</th><th>' + esc(wp.i18n.__('Access', 'super-speedy-performance-analysis')) + '</th><th>' + esc(wp.i18n.__('Rows read', 'super-speedy-performance-analysis')) + '</th><th>' + esc(wp.i18n.__('Estimated', 'super-speedy-performance-analysis')) + '</th><th>' + esc(wp.i18n.__('Loops', 'super-speedy-performance-analysis')) + '</th></tr>' + rows + '</table></div>'
 				+ '<details><summary>' + esc(wp.i18n.__('Raw output', 'super-speedy-performance-analysis')) + '</summary><pre class="sspa-adhoc-analyse-raw">' + esc(d.raw) + '</pre></details>');
 		}).fail(function (xhr, textStatus) {
 			btn.prop('disabled', false);

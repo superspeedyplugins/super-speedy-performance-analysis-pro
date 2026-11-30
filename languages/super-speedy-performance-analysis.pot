@@ -2,14 +2,14 @@
 # This file is distributed under the GPLv3.
 msgid ""
 msgstr ""
-"Project-Id-Version: Super Speedy Performance Analysis Pro 0.73.6\n"
+"Project-Id-Version: Super Speedy Performance Analysis Pro 0.73.7\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/super-speedy-performance-analysis\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-11-30T06:46:48+00:00\n"
+"POT-Creation-Date: 2026-11-30T06:58:53+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: super-speedy-performance-analysis\n"
@@ -10559,67 +10559,67 @@ msgid "(%1$d of %2$d shown)"
 msgstr ""
 
 #. translators: %s: measurement metric name.
-#: includes/admin/js/sspa-history-chart.js:170
+#: includes/admin/js/sspa-history-chart.js:171
 #: includes/admin/js/sspa-measurement-chart.js:100
 #, js-format
 msgid "Comparison of every retained %s measurement for the previous and current measured setups."
 msgstr ""
 
-#: includes/admin/js/sspa-history-chart.js:182
-#: includes/admin/js/sspa-history-chart.js:248
+#: includes/admin/js/sspa-history-chart.js:184
+#: includes/admin/js/sspa-history-chart.js:250
 #: includes/admin/js/sspa-measurement-chart.js:146
 msgid "Previous measurements"
 msgstr ""
 
-#: includes/admin/js/sspa-history-chart.js:182
-#: includes/admin/js/sspa-history-chart.js:249
+#: includes/admin/js/sspa-history-chart.js:184
+#: includes/admin/js/sspa-history-chart.js:251
 msgid "Recent measurements"
 msgstr ""
 
-#: includes/admin/js/sspa-history-chart.js:199
+#: includes/admin/js/sspa-history-chart.js:201
 msgid "previous"
 msgstr ""
 
-#: includes/admin/js/sspa-history-chart.js:199
+#: includes/admin/js/sspa-history-chart.js:201
 msgid "recent"
 msgstr ""
 
 #. translators: 1: analysis ID, 2: sample number.
-#: includes/admin/js/sspa-history-chart.js:210
+#: includes/admin/js/sspa-history-chart.js:212
 #: includes/admin/js/sspa-measurement-chart.js:115
 #, js-format
 msgid "Analysis #%1$d, sample %2$d"
 msgstr ""
 
 #. translators: %d: analysis ID.
-#: includes/admin/js/sspa-history-chart.js:210
+#: includes/admin/js/sspa-history-chart.js:212
 #: includes/admin/js/sspa-measurement-chart.js:115
 #, js-format
 msgid "Analysis #%d"
 msgstr ""
 
-#: includes/admin/js/sspa-history-chart.js:250
+#: includes/admin/js/sspa-history-chart.js:252
 msgid "Errors"
 msgstr ""
 
-#: includes/admin/js/sspa-history-chart.js:261
+#: includes/admin/js/sspa-history-chart.js:263
 msgid "Loading chart…"
 msgstr ""
 
 #. translators: %s: measurement metric name.
-#: includes/admin/js/sspa-history-chart.js:289
+#: includes/admin/js/sspa-history-chart.js:291
 #, js-format
 msgid "%s chart loaded."
 msgstr ""
 
 #. translators: %s: measurement metric name.
-#: includes/admin/js/sspa-history-chart.js:420
+#: includes/admin/js/sspa-history-chart.js:422
 #, js-format
 msgid "Loading %s…"
 msgstr ""
 
-#: includes/admin/js/sspa-history-chart.js:432
-#: includes/admin/js/sspa-history-chart.js:439
+#: includes/admin/js/sspa-history-chart.js:434
+#: includes/admin/js/sspa-history-chart.js:441
 msgid "The metric could not be loaded."
 msgstr ""
 

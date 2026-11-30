@@ -51,10 +51,14 @@ const label = process.env.UPGRADE_LABEL || 'run';
     if (!(await link.count())) { say({ step: 'update-now', present: false }); return; }
     // Playwright's actionability wait never settles on this screen (screenshots stall the same way),
     // so click through the DOM; WordPress's own delegated handler runs the update either way.
+    const answered = page.waitForResponse((res) => res.url().includes('admin-ajax.php') && /action=update-plugin/.test(res.request().postData() || ''), { timeout: 180000 });
     await link.evaluate((a) => a.click());
-    const message = updateRow.locator('.update-message');
-    await page.waitForFunction((el) => /Updated!|Update failed|failed|latest version/i.test(el.textContent), await message.elementHandle(), { timeout: 180000 });
-    say({ step: 'update-result', text: (await message.innerText()).replace(/\s+/g, ' ').trim() });
+    const answer = await (await answered).json().catch(() => ({}));
+    // WordPress writes its result into the row once the answer arrives; read it from the DOM.
+    const selector = `tr.plugin-update-tr[data-plugin^="${slug}/"] .update-message`;
+    await page.waitForFunction((sel) => { const el = document.querySelector(sel); return el && /Updated!|failed|latest version/i.test(el.textContent); }, selector, { timeout: 30000 }).catch(() => {});
+    const text = await page.evaluate((sel) => { const el = document.querySelector(sel); return el ? el.textContent.replace(/\s+/g, ' ').trim() : ''; }, selector);
+    say({ step: 'update-result', text: text || ('no row text; ajax ' + (answer.success ? 'success' : 'error: ' + ((answer.data || {}).errorMessage || 'no answer'))) });
     }
     await shot('2-after-update');
     await page.goto(site + '/wp-admin/plugins.php');

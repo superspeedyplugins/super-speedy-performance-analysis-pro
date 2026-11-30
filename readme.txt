@@ -3,7 +3,7 @@ Contributors: dhilditch
 Tags: speed, performance, profiling, database, analysis
 Requires at least: 6.9
 Tested up to: 7.1
-Stable tag: 0.73.5
+Stable tag: 0.73.6
 Requires PHP: 7.4
 License: GPLv3
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
@@ -115,6 +115,9 @@ The chart bundle includes the licence and notice files; its reproducible source 
 
 = 0.73.5 (30th November 2026) =
 * Fixed "update now" on the Plugins screen reporting "The plugin is at the latest version" for Pro while an update was offered. To reach this version from an older one, update from Dashboard > Updates.
+
+= 0.73.6 (30th November 2026) =
+* Fixed stopping the first AJAX window on a site with a persistent object cache answering "AJAX window not found." when another request ran while it started.
 
 = 0.73.4 (29th November 2026) =
 * Updated the translation template to this version.

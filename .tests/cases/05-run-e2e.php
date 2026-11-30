@@ -59,15 +59,22 @@ if ($home) {
     // the count is at least four whatever the cache state.
     $home_blob = $wpdb->get_var($wpdb->prepare("SELECT profile_blob FROM $profiles_table WHERE run_id = %d AND page_key = 'home'", $run_id));
     $home_capture = $home_blob ? json_decode(gzuncompress($home_blob), true) : null;
+    // Matched by the caller the capture records for every query. Raw SQL is kept only for the
+    // slowest FULL_SQL_TOP_N, and on a cold object cache Home runs 20+ queries, so the fixture's
+    // sub-millisecond queries can lose their text; the marker literal is then checked on the
+    // ones that kept it.
     $fixture_rows = array();
     foreach ((is_array($home_capture) && isset($home_capture['sql']['queries'])) ? $home_capture['sql']['queries'] : array() as $q) {
-        if (false !== strpos((string) $q['sql'], 'synthetic_home_query_fixture')) {
+        if (false !== strpos((string) (isset($q['caller']) ? $q['caller'] : ''), 'sspa-home-query-fixture.php')) {
             $fixture_rows[] = $q;
         }
     }
     $fixture_fps = array_unique(array_map(function ($q) { return $q['fp']; }, $fixture_rows));
+    $fixture_sql = array_filter($fixture_rows, function ($q) { return null !== $q['sql']; });
+    $fixture_marked = array_filter($fixture_sql, function ($q) { return false !== strpos((string) $q['sql'], 'synthetic_home_query_fixture'); });
     sspa_t(4 === count($fixture_rows), 'the four Home query fixture queries were captured (' . count($fixture_rows) . ' of 4)');
     sspa_t(4 === count($fixture_fps), 'each fixture query carries its own fingerprint (' . count($fixture_fps) . ' distinct)');
+    sspa_t(count($fixture_sql) > 0 && count($fixture_marked) === count($fixture_sql), 'every fixture query with raw SQL kept carries its marker (' . count($fixture_marked) . ' of ' . count($fixture_sql) . ')');
     sspa_t($home['sql_count'] >= 4, 'home query count includes the fixture queries (' . $home['sql_count'] . ')');
     sspa_t($home['rows_returned_total'] !== null && $home['rows_returned_total'] > 0, 'row counts captured via shim (' . $home['rows_returned_total'] . ')');
     sspa_t((float) $home['sql_ms'] <= (float) $home['page_gen_ms'] * 1.1, 'sql_ms <= page_gen_ms');

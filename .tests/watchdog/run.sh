@@ -13,7 +13,7 @@
 # runner, no browser) run the watchdog to the end. Mail is recorded by a test MU plugin hooked on
 # pre_wp_mail and still delivered to the site's local SMTP sink; nothing leaves the machine.
 #
-#   1. slow:  1.1.0 makes the shop page 300 ms slower -> one event, one complete watchdog check
+#   1. slow:  1.1.0 makes the shop page 450 ms slower -> one event, one complete watchdog check
 #             (front end, wp-admin unattended, logged-in customer, checkout test) and exactly one
 #             email naming the plugin, both versions, the shop page and a difference >= 250 ms.
 #   2. fast:  the same update without the slowdown -> no email.

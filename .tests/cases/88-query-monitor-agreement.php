@@ -23,8 +23,13 @@ function sspa_88_probe($url, $cookies = array()) {
         wp_cache_delete('notoptions', 'options');
         $qm = get_option('sspa_qm_probe_' . $id);
         $code = is_wp_error($response) ? 0 : (int) wp_remote_retrieve_response_code($response);
+        // Evidence for a failure only (0.74.0 full run: HTTP 200 and the row written, yet this read
+        // was empty): what the database itself holds, read past the object cache.
+        global $wpdb;
+        $db = $wpdb->get_var($wpdb->prepare("SELECT option_value FROM {$wpdb->options} WHERE option_name = %s", 'sspa_qm_probe_' . $id));
+        $evidence = 'probe ' . $id . ', HTTP ' . (is_wp_error($response) ? 'error ' . $response->get_error_message() : $code) . ', get_option ' . (is_array($qm) ? 'array' : var_export($qm, true)) . ', database row ' . (null === $db ? 'absent' : 'present');
     }
-    return array('code' => $code, 'qm' => is_array($qm) ? $qm : array());
+    return array('code' => $code, 'qm' => is_array($qm) ? $qm : array(), 'evidence' => $evidence);
 }
 function sspa_88_run($page_keys, $extra = array()) {
     $id = SSPA_Run_Controller::start(array_merge(array('type' => 'spot', 'page_keys' => $page_keys, 'user_id' => 1), $extra));
@@ -133,7 +138,7 @@ try {
     //    That is reported as a count-only agreement, never as a timing pass.
     $anon = sspa_88_probe(home_url('/'));
     $aq = $anon['qm'];
-    sspa_88_t(200 === $anon['code'] && 'QM_DB' === ($aq['wpdb_class'] ?? '') && 'qm-symlink' === ($aq['dropin'] ?? ''), 'anonymous Home was served through QM\'s database class and drop-in');
+    sspa_88_t(200 === $anon['code'] && 'QM_DB' === ($aq['wpdb_class'] ?? '') && 'qm-symlink' === ($aq['dropin'] ?? ''), 'anonymous Home was served through QM\'s database class and drop-in (' . $anon['evidence'] . ')');
     sspa_88_t(0 === (int) ($aq['queries_logged'] ?? -1) && (int) ($aq['total_qs'] ?? 0) >= 4, 'QM keeps no per-query log for an anonymous viewer but still counts (' . ($aq['total_qs'] ?? '?') . ' queries, ' . ($aq['queries_logged'] ?? '?') . ' logged)');
     $home_run = sspa_88_run(array('home'));
     $home = sspa_88_profile($home_run['id'], 'home');

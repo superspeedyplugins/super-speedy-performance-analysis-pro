@@ -182,8 +182,10 @@ foreach ($profiles as $row) {
     $ok = $ok && false !== strpos($section, '- Phases: ') && false !== strpos($section, '- Outcome: ');
     $regions = sspa_166_rows($section, '| Template/render boundary |');
     $ok = $ok && null !== $regions;
+    // Both figures are printed to 0.1 ms, so compare within that rounding: a region the report
+    // kept at 2.404 ms of a 120.08 ms page prints as 2.4 of 120.1 (0.74.0 full run, post-cat).
     foreach ((array) $regions as $cells) {
-        $ok = $ok && sspa_166_ms(end($cells)) >= 0.02 * $gen;
+        $ok = $ok && sspa_166_ms(end($cells)) + 0.05 >= 0.02 * ($gen - 0.05);
     }
     $components = sspa_166_rows($section, '| Component | Plugin includes and callbacks');
     $ok = $ok && null !== $components && count($components) <= 16;

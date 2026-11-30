@@ -113,7 +113,7 @@ The chart bundle includes the licence and notice files; its reproducible source 
 
 == Changelog ==
 
-= 0.74.1 (30th November 2026) =
+= 0.75.0 (30th November 2026) =
 * Fixed the checkout flow on a store that requires an account but does not allow creating one at checkout: the pre-flight now warns that WooCommerce will refuse the purchase, and the run stops with that reason instead of "blocked_unknown security layer".
 * A checkout step WooCommerce refuses is now reported with WooCommerce's own error code and message, never as a security layer.
 

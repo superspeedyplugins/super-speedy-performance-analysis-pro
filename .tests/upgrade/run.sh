@@ -9,7 +9,10 @@
 # install of <installed.zip> (activated), with the update feed answering <feed-version>. Scenarios
 # say what the package download returns:
 #   real                 the real network (the feed's own download_url)
-#   local:<zip>          this zip, served for the feed's download_url (and GitHub's asset URL)
+#   local:<zip>          this zip, served for the feed's download_url
+#   github:<zip>         this zip, served only for the GitHub releases/latest asset URL; passes only
+#                        when that URL is what the updater fetched and super-speedy-settings survives
+#                        (a GitHub build updates from the GitHub release, Dave, 30 November 2026)
 #   404                  no asset at that URL
 # The installed zip's top folder is the slug under test: super-speedy-performance-analysis-pro
 # updates through the -pro feed, the plain folder through the plain one; the other feed answers
@@ -39,6 +42,7 @@ FROM_VERSION=$(unzip -p "$INSTALLED" "$SLUG/super-speedy-performance-analysis.ph
 FEED=$(curl -s -m 30 "https://www.superspeedyplugins.com/assets/plugins/$SLUG.json" | sed -E "s/(\"version\"[[:space:]]*:[[:space:]]*\")[^\"]+/\1$FEED_VERSION/")
 PACKAGE_URL=$(printf '%s' "$FEED" | php -r '$d = json_decode(stream_get_contents(STDIN), true); echo $d["download_url"] ?? "";')
 [ -n "$PACKAGE_URL" ] || { echo "the $SLUG feed has no download_url"; exit 1; }
+GITHUB_URL="https://github.com/superspeedyplugins/super-speedy-performance-analysis-pro/releases/latest/download/super-speedy-performance-analysis.zip"
 echo "site: $URL   installed: $(basename "$INSTALLED") ($SLUG $FROM_VERSION)   feed version: $FEED_VERSION   evidence: $OUT"
 mkdir -p "$SITE/wp-content/mu-plugins"; cp "$HERE/feed-fixture.php" "$SITE/wp-content/mu-plugins/zz-upgrade-feed-fixture.php"
 export UPGRADE_SLUG="$SLUG" SSPA_E2E_URL="$URL" SSPA_E2E_USER="$ADMIN_USER" SSPA_E2E_PASSWORD="$ADMIN_PASS" SSPA_FLEET_OUTPUT="$OUT"
@@ -61,6 +65,7 @@ for scenario in "$@"; do
         real) ;;
         404) W option update zz_upgrade_package 404 >/dev/null; W option update zz_upgrade_package_url "$PACKAGE_URL" >/dev/null ;;
         local:*) W option update zz_upgrade_package "${scenario#local:}" >/dev/null; W option update zz_upgrade_package_url "$PACKAGE_URL" >/dev/null ;;
+        github:*) W option update zz_upgrade_package "${scenario#github:}" >/dev/null; W option update zz_upgrade_package_url "$GITHUB_URL" >/dev/null ;;
     esac
     printf '<?php echo json_encode(function_exists("opcache_reset") ? opcache_reset() : null);' > "$SITE/zz-opcache-reset.php"; curl -s -o /dev/null "$URL/zz-opcache-reset.php"; rm -f "$SITE/zz-opcache-reset.php"
     echo "before: $(W plugin list --fields=name,status,version --format=csv 2>/dev/null | grep performance-analysis | tr '\n' ' ')"
@@ -72,6 +77,11 @@ for scenario in "$@"; do
     echo "after: $AFTER"
     RESULT=$(printf '%s' "$JOURNEY" | grep '"step":"update-result"' | head -1)
     case "$scenario" in
+        github:*)
+            FETCHED=$(W option get zz_upgrade_log --format=json 2>/dev/null | php -r 'foreach ((array) json_decode(stream_get_contents(STDIN), true) as $e) if (isset($e["served"]) && isset($e["url"]) && false === strpos($e["url"], "/assets/plugins/")) { echo $e["url"]; break; }')
+            [[ ( "$RESULT" == *"Updated!"* || "$RESULT" == *"updated successfully"* ) && "$AFTER" == "$SLUG,active,$FEED_VERSION " && "$FOLDERS" == "$SLUG " && "$FETCHED" == "$GITHUB_URL"* && -f "$SITE/wp-content/plugins/$SLUG/super-speedy-settings/super-speedy-settings.php" ]] \
+                && pass_s "$scenario: Updated! from the GitHub release, $SLUG $FROM_VERSION -> $FEED_VERSION, settings kept" \
+                || fail_s "$scenario: fetched '$FETCHED', result '$RESULT', folders '$FOLDERS', after '$AFTER', settings $( [ -d "$SITE/wp-content/plugins/$SLUG/super-speedy-settings" ] && echo present || echo missing)" ;;
         404) [[ -n "$RESULT" && "$RESULT" != *"Updated!"* && "$RESULT" != *"updated successfully"* && "$AFTER" == "$SLUG,active,$FROM_VERSION " ]] && pass_s "$scenario: the update fails and $SLUG $FROM_VERSION stays active" || fail_s "$scenario: result '$RESULT', after '$AFTER'" ;;
         *) [[ ( "$RESULT" == *"Updated!"* || "$RESULT" == *"updated successfully"* ) && "$AFTER" == "$SLUG,active,$FEED_VERSION " && "$FOLDERS" == "$SLUG " ]] && pass_s "$scenario: Updated!, $SLUG $FROM_VERSION -> $FEED_VERSION, still active, one folder" || fail_s "$scenario: result '$RESULT', folders '$FOLDERS', after '$AFTER'" ;;
     esac

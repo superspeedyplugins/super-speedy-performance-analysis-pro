@@ -111,10 +111,20 @@ clearstatcache(true, $dropin);
 // It turns core query logging off, as production wp-config.php files often do, so neither the
 // shim nor core SAVEQUERIES records a query.
 file_put_contents($dropin, "<?php\n/*\nPlugin Name: SSPA case 166 foreign drop-in\n*/\ndefine('SAVEQUERIES', false);\n");
+// PHP-FPM's opcache keeps serving its compiled copy of our db.php while the path's mtime is
+// unchanged, and checks the mtime at most every opcache.revalidate_freq seconds (2 by default).
+// The entry reset rewrites our drop-in moments before this, so the foreign file could carry the
+// same mtime second and the web request then ran OUR drop-in: capture mode "full" with the
+// foreign file on disk (Release desk, 0.74.0 second and third runs; reproduced by giving the
+// foreign file our file's mtime). Give it a clearly different mtime and outlast the revalidation
+// window, so the server reads what is on disk, as it would on a real site.
+$ours_mtime = file_exists($held . '/db.php.ours') ? filemtime($held . '/db.php.ours') : time();
+touch($dropin, $ours_mtime - 60);
+clearstatcache(true, $dropin);
+sleep(3);
 update_option('sspa_166_sql_fixture', 0, true);
 // Which db.php the disk held either side of the run, so a capture-mode failure says whether the
-// file was ours on disk or a server served a stale copy (once in the Release desk's 0.74.0 second
-// run; not reproduced in six repeats).
+// file was ours on disk or a server served a stale copy.
 $dropin_before = SSPA_Helper_Files::dropin_status();
 $spot = SSPA_Run_Controller::start(array('type' => 'spot', 'page_keys' => array('home'), 'user_id' => 1));
 sspa_166_t(!is_wp_error($spot) && 'done' === sspa_166_finish((int) $spot), 'a spot run of Home completes with a foreign db.php');
@@ -124,6 +134,7 @@ $dropin_evidence = 'db.php ' . $dropin_before . ' before the run, ' . SSPA_Helpe
 rename($dropin, $held . '/db.php.foreign');
 clearstatcache(true, $dropin);
 SSPA_Helper_Files::ensure_installed();
+sleep(3); // the same opcache revalidation window, now for our drop-in coming back
 if (!is_wp_error($spot)) {
     $row = $wpdb->get_row($wpdb->prepare("SELECT * FROM %i WHERE run_id = %d AND page_key = 'home'", SSPA_Schema::table('profiles'), (int) $spot), ARRAY_A);
     $capture = $row ? SSPA_Profile_Panel::capture($row) : null;

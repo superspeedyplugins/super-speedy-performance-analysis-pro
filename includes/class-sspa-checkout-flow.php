@@ -651,6 +651,15 @@ class SSPA_Checkout_Flow {
             $result['notes'] = array('error' => $address_problem, 'address' => $address);
             return $result;
         }
+        // A store that requires an account but does not let the shopper create one at
+        // checkout refuses every guest order (Store API 403 woocommerce_rest_guest_checkout_disabled).
+        // Stop before the first request: a refusal measures nothing and would leave a draft order.
+        $account = SSPA_Checkout_Preflight::account_policy();
+        if ($account['guest_refused']) {
+            $result['outcome'] = 'guest_checkout_refused';
+            $result['notes'] = array('error' => __('WooCommerce requires customers to be logged in to check out on this store: guest checkout and creating an account during checkout are both off (WooCommerce > Settings > Accounts & Privacy). Allow either one to measure the checkout', 'super-speedy-performance-analysis'));
+            return $result;
+        }
         $email = self::billing_email($run_id);
         $payment_mode = isset($opts['payment_mode']) ? $opts['payment_mode'] : 'no_payment';
 
@@ -1516,7 +1525,10 @@ class SSPA_Checkout_Flow {
         if ($s['error']) {
             return $s['error'];
         }
-        if ($s['blocked_by']) {
+        // WooCommerce's own error body means WooCommerce answered: a refusal such as its 403
+        // woocommerce_rest_guest_checkout_disabled is WooCommerce's, not a security layer's.
+        $wc_error = isset($s['json']['code']) && is_string($s['json']['code']) && 0 === strpos($s['json']['code'], 'woocommerce_');
+        if ($s['blocked_by'] && !$wc_error) {
             return 'blocked_' . $s['blocked_by'];
         }
         if (isset($s['json']['code'])) {

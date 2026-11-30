@@ -589,6 +589,87 @@ update_option('woocommerce_enable_guest_checkout', $guest_before);
 $remove('sspa-mail-api-mimic');
 wp_cache_flush();
 
+// ---------------------------------------------------------------- 12c. a store that refuses
+// guests AND checkout sign-up
+//
+// WooCommerce then takes no order from a logged-out shopper: the Store API answers 403
+// woocommerce_rest_guest_checkout_disabled "You must be logged in to checkout." The pre-flight
+// used to promise a customer account, and the failed run was labelled "blocked_unknown security
+// layer" (Release desk, 0.73.4 full run, 30 November 2026).
+
+$guest_before = get_option('woocommerce_enable_guest_checkout');
+$signup_before = get_option('woocommerce_enable_signup_and_login_from_checkout');
+update_option('woocommerce_enable_guest_checkout', 'no');
+update_option('woocommerce_enable_signup_and_login_from_checkout', 'no');
+wp_cache_flush();
+
+$inv = SSPA_Checkout_Preflight::inventory();
+sspa_t(false === $inv['creates_account'] && !empty($inv['guest_refused']),
+    'the pre-flight says WooCommerce refuses a guest order, not that it creates an account (creates_account '
+    . var_export($inv['creates_account'], true) . ', guest_refused ' . var_export(isset($inv['guest_refused']) ? $inv['guest_refused'] : null, true) . ')');
+
+$orders_pre_refused = count(wc_get_orders(array('limit' => -1, 'return' => 'ids', 'status' => 'all')));
+$users_pre_refused = count(get_users(array('fields' => 'ID')));
+$refused_run = SSPA_Run_Controller::start(array('type' => 'checkout', 'user_id' => 1));
+$refused_notes = null;
+if (is_wp_error($refused_run)) {
+    sspa_t(false, 'guest-refused run start: ' . $refused_run->get_error_message());
+} else {
+    $deadline = time() + 120;
+    do {
+        SSPA_Run_Controller::process_batch($refused_run);
+        $s = SSPA_Run_Controller::status($refused_run);
+    } while ($s && in_array($s['status'], array('crawling', 'analysing'), true) && time() < $deadline);
+    $refused_notes = json_decode((string) SSPA_Run_Controller::run_row($refused_run)['notes'], true);
+}
+$refused_error = isset($refused_notes['flow']['error']) ? (string) $refused_notes['flow']['error'] : '';
+sspa_t(is_array($refused_notes) && 'guest_checkout_refused' === $refused_notes['outcome'] && false !== stripos($refused_error, 'logged in'),
+    'the run stops before buying and says WooCommerce requires a logged-in customer ('
+    . (is_array($refused_notes) ? $refused_notes['outcome'] : '?') . ' - ' . $refused_error . ')');
+sspa_t(count(wc_get_orders(array('limit' => -1, 'return' => 'ids', 'status' => 'all'))) === $orders_pre_refused
+    && count(get_users(array('fields' => 'ID'))) === $users_pre_refused,
+    'the refused run created no order and no user');
+update_option('woocommerce_enable_guest_checkout', $guest_before);
+update_option('woocommerce_enable_signup_and_login_from_checkout', $signup_before);
+wp_cache_flush();
+
+// WooCommerce's own refusal at place-order is named as WooCommerce's, never as a security layer.
+// A plugin can require accounts on the front end only (both decisions are filterable), so the
+// run's own check passes and the shopper's request is refused by the real Store API route.
+$plant('sspa-front-end-account-required', <<<'PHP'
+<?php
+/**
+ * Plugin Name: SSPA front-end account requirement (test fixture)
+ * Version: 1.0.0
+ */
+if (!(defined('WP_CLI') && WP_CLI)) {
+    add_filter('woocommerce_checkout_registration_required', '__return_true');
+    add_filter('woocommerce_checkout_registration_enabled', '__return_false');
+}
+PHP
+);
+wp_cache_flush();
+sleep(3); // opcache
+$wc_refused_run = SSPA_Run_Controller::start(array('type' => 'checkout', 'user_id' => 1));
+$wc_refused_notes = null;
+if (is_wp_error($wc_refused_run)) {
+    sspa_t(false, 'front-end-refusal run start: ' . $wc_refused_run->get_error_message());
+} else {
+    $deadline = time() + 300;
+    do {
+        SSPA_Run_Controller::process_batch($wc_refused_run);
+        $s = SSPA_Run_Controller::status($wc_refused_run);
+    } while ($s && in_array($s['status'], array('crawling', 'analysing'), true) && time() < $deadline);
+    $wc_refused_notes = json_decode((string) SSPA_Run_Controller::run_row($wc_refused_run)['notes'], true);
+}
+$wc_refused_error = isset($wc_refused_notes['flow']['error']) ? (string) $wc_refused_notes['flow']['error'] : '';
+sspa_t(is_array($wc_refused_notes) && 'place_order_failed' === $wc_refused_notes['outcome']
+    && 0 === strpos($wc_refused_error, 'woocommerce_rest_guest_checkout_disabled:'),
+    'WooCommerce\'s refusal at place-order is reported as WooCommerce\'s, not a security layer ('
+    . (is_array($wc_refused_notes) ? $wc_refused_notes['outcome'] : '?') . ' - ' . $wc_refused_error . ')');
+$remove('sspa-front-end-account-required');
+wp_cache_flush();
+
 // ---------------------------------------------------------------- 13. hostile product ids cannot select real inventory
 
 $orders_pre_fail = count(wc_get_orders(array('limit' => -1, 'return' => 'ids', 'status' => 'all')));

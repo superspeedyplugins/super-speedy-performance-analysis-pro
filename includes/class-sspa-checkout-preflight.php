@@ -50,6 +50,7 @@ class SSPA_Checkout_Preflight {
             'needs_payment_filtered' => false,
             'payment_modes' => array(),
             'creates_account' => null,
+            'guest_refused' => null,
             'product' => null,
             'address' => null,
             'email_to' => null,
@@ -74,10 +75,13 @@ class SSPA_Checkout_Preflight {
         $out['needs_payment_filtered'] = (bool) has_filter('woocommerce_cart_needs_payment')
             || (bool) has_filter('woocommerce_order_needs_payment');
         $out['payment_modes'] = SSPA_Checkout_Flow::payment_modes();
-        // Guest checkout disabled means the store creates a customer ACCOUNT for the
-        // purchase. The run marks and deletes that temporary account, while retaining the
-        // refunded order in Trash, so the admin is told beforehand.
-        $out['creates_account'] = 'yes' !== get_option('woocommerce_enable_guest_checkout');
+        // WooCommerce's own decision, through its filterable checks: an account is required
+        // and sign-up at checkout is on, so the purchase creates a customer ACCOUNT (the run
+        // marks and deletes it, retaining the refunded order in Trash), or an account is
+        // required and sign-up is off, so WooCommerce refuses a guest order outright.
+        $account = self::account_policy();
+        $out['creates_account'] = $account['creates_account'];
+        $out['guest_refused'] = $account['guest_refused'];
         $out['deletes_account'] = false;
         // SSPA-PRO-START
         $out['deletes_account'] = true;
@@ -104,6 +108,23 @@ class SSPA_Checkout_Preflight {
         $out['email_to'] = SSPA_Checkout_Flow::billing_email('<run id>');
 
         return $out;
+    }
+
+    /**
+     * Whether a guest purchase creates an account or is refused, decided exactly as
+     * WooCommerce's Store API checkout decides it (validate_user_can_place_order() and
+     * should_create_customer_account()): both settings are filterable, so read them through
+     * WC_Checkout rather than from the raw options.
+     *
+     * @return array {creates_account: bool, guest_refused: bool}
+     */
+    public static function account_policy() {
+        if (!function_exists('WC') || !WC()->checkout()) {
+            return array('creates_account' => false, 'guest_refused' => false);
+        }
+        $required = filter_var(WC()->checkout()->is_registration_required(), FILTER_VALIDATE_BOOLEAN);
+        $enabled = filter_var(WC()->checkout()->is_registration_enabled(), FILTER_VALIDATE_BOOLEAN);
+        return array('creates_account' => $required && $enabled, 'guest_refused' => $required && !$enabled);
     }
 
     /**

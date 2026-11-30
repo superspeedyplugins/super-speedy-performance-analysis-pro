@@ -214,6 +214,10 @@ echo "$BROWSER" | grep -q '^PASS: cache check in the browser' && pass "cache che
 
 # ------------------------------------------------------------------ 6. checkout flow
 cli option update woocommerce_enable_guest_checkout no >/dev/null 2>&1
+# With guest checkout off, WooCommerce only takes the order if it may create the account at
+# checkout; with that off too (its default on a fresh site) it answers 403 "You must be logged in
+# to checkout". Case 19 sets the same.
+cli option update woocommerce_enable_signup_and_login_from_checkout yes >/dev/null 2>&1
 PRE=$(ajax -d "action=sspa_checkout_preflight")
 case "$PRE" in *'"creates_account":true'*'"deletes_account":false'*|*'"deletes_account":false'*'"creates_account":true'*) pass "preflight says the purchase creates an account this edition will not delete" ;; *) fail "preflight: ${PRE:0:300}" ;; esac
 USERS_BEFORE=$(cli user list --format=count 2>/dev/null)

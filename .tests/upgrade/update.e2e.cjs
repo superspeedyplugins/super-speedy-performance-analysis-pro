@@ -17,8 +17,14 @@ const label = process.env.UPGRADE_LABEL || 'run';
     await page.locator('#user_login').fill(process.env.SSPA_E2E_USER);
     await page.locator('#user_pass').fill(process.env.SSPA_E2E_PASSWORD);
     await Promise.all([page.waitForURL((u) => !u.pathname.includes('wp-login.php')), page.locator('#wp-submit').click()]);
+    // WordPress's own answer to the row's update (admin-ajax action=update-plugin), as evidence.
+    page.on('response', async (res) => {
+      if (!res.url().includes('admin-ajax.php') || !/action=update-plugin/.test(res.request().postData() || '')) return;
+      say({ step: 'update-ajax', status: res.status(), body: (await res.text().catch(() => '')).slice(0, 600) });
+    });
     await page.goto(site + '/wp-admin/plugins.php');
-    const row = page.locator('tr[data-slug="super-speedy-performance-analysis"], tr[data-plugin^="super-speedy-performance-analysis/"]').first();
+    const slug = process.env.UPGRADE_SLUG || 'super-speedy-performance-analysis';
+    const row = page.locator(`tr[data-slug="${slug}"], tr[data-plugin^="${slug}/"]`).first();
     const check = row.locator('a', { hasText: /Check for updates/i });
     say({ step: 'check-link', present: (await check.count()) > 0 });
     if (await check.count()) {
@@ -26,13 +32,13 @@ const label = process.env.UPGRADE_LABEL || 'run';
       await page.goto(site + '/wp-admin/plugins.php');
     }
     await shot('1-before');
-    const updateRow = page.locator('tr.plugin-update-tr[data-plugin^="super-speedy-performance-analysis"]').first();
+    const updateRow = page.locator(`tr.plugin-update-tr[data-plugin^="${slug}/"]`).first();
     const notice = (await updateRow.count()) ? (await updateRow.innerText()).replace(/\s+/g, ' ').trim() : '';
     say({ step: 'update-notice', text: notice });
     if (process.env.UPGRADE_VIA === 'update-core') {
       // Dashboard > Updates: tick the plugin, press Update Plugins; WordPress runs it in update.php.
       await page.goto(site + '/wp-admin/update-core.php');
-      const box = page.locator('input[name="checked[]"][value^="super-speedy-performance-analysis"]');
+      const box = page.locator(`input[name="checked[]"][value^="${slug}/"]`);
       say({ step: 'updates-screen-listed', present: (await box.count()) > 0 });
       if (!(await box.count())) return;
       await box.first().evaluate((el) => { el.checked = true; });

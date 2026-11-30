@@ -8,7 +8,7 @@ import { execFileSync } from 'node:child_process';
 import path from 'node:path';
 
 const moduleUrl = new URL('../src/common.js', import.meta.url);
-const workspace = path.resolve(new URL('../../../..', import.meta.url).pathname);
+import { workspaceRoot as workspace } from '../src/common.js';
 
 function evaluate(code, env = {}) {
   const cleaned = { ...process.env, ...env };

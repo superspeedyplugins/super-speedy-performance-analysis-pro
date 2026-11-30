@@ -9,9 +9,17 @@ import YAML from 'yaml';
 const here = path.dirname(fileURLToPath(import.meta.url));
 export const observatoryDir = path.resolve(here, '..');
 export const pluginRoot = path.resolve(observatoryDir, '../..');
+// The workspace is the nearest folder above the plugin that holds tools/parallel-dev: the
+// plugin's parent for a canonical checkout, further up for a worktree under worktrees/.scratch.
+function findWorkspace(start) {
+  for (let dir = path.resolve(start, '..'); dir !== path.dirname(dir); dir = path.dirname(dir)) {
+    if (existsSync(path.join(dir, 'tools/parallel-dev/bin/lib.sh'))) return dir;
+  }
+  return path.resolve(start, '..');
+}
 export const workspaceRoot = process.env.SSPA_WORKSPACE_ROOT
   ? path.resolve(process.env.SSPA_WORKSPACE_ROOT)
-  : path.resolve(pluginRoot, '..');
+  : findWorkspace(pluginRoot);
 export const dataDir = path.join(pluginRoot, '.data/e2e-observatory');
 export const databasePath = path.join(dataDir, 'observatory.sqlite');
 export const parallelDevBin = path.join(workspaceRoot, 'tools/parallel-dev/bin');

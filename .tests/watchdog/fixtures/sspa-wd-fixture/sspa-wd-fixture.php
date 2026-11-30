@@ -13,8 +13,9 @@ add_action('template_redirect', static function () {
     }
     $mode = '__MODE__';
     if ('slow' === $mode) {
-        // A genuinely slower shop page: every request waits 300 ms.
-        usleep(300000);
+        // A genuinely slower shop page: every request waits 450 ms, well clear of the 250 ms the journey
+        // checks for, since a before and an after measurement each carry about 10% noise.
+        usleep(450000);
     } elseif ('noisy' === $mode && !is_user_logged_in()) {
         // One noisy measurement: only the first sspa_wd_noisy_remaining shop requests wait, counted
         // down in the database (not the object cache) so each request sees the previous one.

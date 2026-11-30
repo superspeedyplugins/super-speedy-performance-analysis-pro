@@ -28,19 +28,22 @@ delete_user_meta(1, 'sspa_share_prompt_never');
 delete_option('sspa_test_ssorg_log');
 delete_option('sspa_test_ssorg_mode');
 
-// A completed spot check of the page classes the fixture documents describe: five key pages and
-// three that Compare keeps behind "Show all".
-$sspa_135_run = SSPA_Run_Controller::start(array('type' => 'spot', 'trigger' => 'manual', 'user_id' => 1, 'page_keys' => array('admin-dashboard', 'home', 'post-cat', 'post-single', 'product-cat', 'product-single', 'shop', 'wc-checkout')));
-if (is_wp_error($sspa_135_run)) {
-    sspa_135_t(false, 'spot analysis started: ' . $sspa_135_run->get_error_message());
-    return;
+// Two completed spot checks of the page classes the fixture documents describe: five key pages
+// and three that Compare keeps behind "Show all". Compare's own-run picker needs a run to compare
+// against (one saved run shows the first-run message, case 164), so a fresh site needs both.
+for ($sspa_135_i = 0; $sspa_135_i < 2; $sspa_135_i++) {
+    $sspa_135_run = SSPA_Run_Controller::start(array('type' => 'spot', 'trigger' => 'manual', 'user_id' => 1, 'page_keys' => array('admin-dashboard', 'home', 'post-cat', 'post-single', 'product-cat', 'product-single', 'shop', 'wc-checkout')));
+    if (is_wp_error($sspa_135_run)) {
+        sspa_135_t(false, 'spot analysis started: ' . $sspa_135_run->get_error_message());
+        return;
+    }
+    $sspa_135_deadline = time() + 900;
+    do {
+        SSPA_Run_Controller::process_batch($sspa_135_run);
+        $sspa_135_status = SSPA_Run_Controller::status($sspa_135_run);
+    } while ($sspa_135_status && 'crawling' === $sspa_135_status['status'] && time() < $sspa_135_deadline);
+    sspa_135_t($sspa_135_status && 'done' === $sspa_135_status['status'], 'spot analysis ' . $sspa_135_run . ' completed');
 }
-$sspa_135_deadline = time() + 900;
-do {
-    SSPA_Run_Controller::process_batch($sspa_135_run);
-    $sspa_135_status = SSPA_Run_Controller::status($sspa_135_run);
-} while ($sspa_135_status && 'crawling' === $sspa_135_status['status'] && time() < $sspa_135_deadline);
-sspa_135_t($sspa_135_status && 'done' === $sspa_135_status['status'], 'spot analysis ' . $sspa_135_run . ' completed');
 
 wp_set_current_user(1);
 // wp eval-file runs this file in function scope: the helpers read these through $GLOBALS.

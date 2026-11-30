@@ -17,8 +17,14 @@ const label = process.env.UPGRADE_LABEL || 'run';
     await page.locator('#user_login').fill(process.env.SSPA_E2E_USER);
     await page.locator('#user_pass').fill(process.env.SSPA_E2E_PASSWORD);
     await Promise.all([page.waitForURL((u) => !u.pathname.includes('wp-login.php')), page.locator('#wp-submit').click()]);
+    // WordPress's own answer to the row's update (admin-ajax action=update-plugin), as evidence.
+    page.on('response', async (res) => {
+      if (!res.url().includes('admin-ajax.php') || !/action=update-plugin/.test(res.request().postData() || '')) return;
+      say({ step: 'update-ajax', status: res.status(), body: (await res.text().catch(() => '')).slice(0, 600) });
+    });
     await page.goto(site + '/wp-admin/plugins.php');
-    const row = page.locator('tr[data-slug="super-speedy-performance-analysis"], tr[data-plugin^="super-speedy-performance-analysis/"]').first();
+    const slug = process.env.UPGRADE_SLUG || 'super-speedy-performance-analysis';
+    const row = page.locator(`tr[data-slug="${slug}"], tr[data-plugin^="${slug}/"]`).first();
     const check = row.locator('a', { hasText: /Check for updates/i });
     say({ step: 'check-link', present: (await check.count()) > 0 });
     if (await check.count()) {
@@ -26,13 +32,13 @@ const label = process.env.UPGRADE_LABEL || 'run';
       await page.goto(site + '/wp-admin/plugins.php');
     }
     await shot('1-before');
-    const updateRow = page.locator('tr.plugin-update-tr[data-plugin^="super-speedy-performance-analysis"]').first();
+    const updateRow = page.locator(`tr.plugin-update-tr[data-plugin^="${slug}/"]`).first();
     const notice = (await updateRow.count()) ? (await updateRow.innerText()).replace(/\s+/g, ' ').trim() : '';
     say({ step: 'update-notice', text: notice });
     if (process.env.UPGRADE_VIA === 'update-core') {
       // Dashboard > Updates: tick the plugin, press Update Plugins; WordPress runs it in update.php.
       await page.goto(site + '/wp-admin/update-core.php');
-      const box = page.locator('input[name="checked[]"][value^="super-speedy-performance-analysis"]');
+      const box = page.locator(`input[name="checked[]"][value^="${slug}/"]`);
       say({ step: 'updates-screen-listed', present: (await box.count()) > 0 });
       if (!(await box.count())) return;
       await box.first().evaluate((el) => { el.checked = true; });
@@ -45,10 +51,14 @@ const label = process.env.UPGRADE_LABEL || 'run';
     if (!(await link.count())) { say({ step: 'update-now', present: false }); return; }
     // Playwright's actionability wait never settles on this screen (screenshots stall the same way),
     // so click through the DOM; WordPress's own delegated handler runs the update either way.
+    const answered = page.waitForResponse((res) => res.url().includes('admin-ajax.php') && /action=update-plugin/.test(res.request().postData() || ''), { timeout: 180000 });
     await link.evaluate((a) => a.click());
-    const message = updateRow.locator('.update-message');
-    await page.waitForFunction((el) => /Updated!|Update failed|failed|latest version/i.test(el.textContent), await message.elementHandle(), { timeout: 180000 });
-    say({ step: 'update-result', text: (await message.innerText()).replace(/\s+/g, ' ').trim() });
+    const answer = await (await answered).json().catch(() => ({}));
+    // WordPress writes its result into the row once the answer arrives; read it from the DOM.
+    const selector = `tr.plugin-update-tr[data-plugin^="${slug}/"] .update-message`;
+    await page.waitForFunction((sel) => { const el = document.querySelector(sel); return el && /Updated!|failed|latest version/i.test(el.textContent); }, selector, { timeout: 30000 }).catch(() => {});
+    const text = await page.evaluate((sel) => { const el = document.querySelector(sel); return el ? el.textContent.replace(/\s+/g, ' ').trim() : ''; }, selector);
+    say({ step: 'update-result', text: text || ('no row text; ajax ' + (answer.success ? 'success' : 'error: ' + ((answer.data || {}).errorMessage || 'no answer'))) });
     }
     await shot('2-after-update');
     await page.goto(site + '/wp-admin/plugins.php');

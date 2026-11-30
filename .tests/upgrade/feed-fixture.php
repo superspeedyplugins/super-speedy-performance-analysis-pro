@@ -4,7 +4,7 @@
  *
  * Test-only MU plugin for .tests/upgrade/run.sh. The release under test is not deployed yet, so the
  * update feed (www.superspeedyplugins.com/assets/plugins/<slug>.json) is answered from the option
- * zz_upgrade_feed (the live JSON with only "version" changed). The package download is real unless
+ * zz_upgrade_feed (the live JSON with only "version" changed) for the slug in zz_upgrade_feed_slug. The package download is real unless
  * zz_upgrade_package names a local zip, which is then served for the URL in zz_upgrade_package_url.
  * Every update-related HTTP request is logged to zz_upgrade_log, with the licence header's presence
  * (never its value).
@@ -18,9 +18,10 @@ add_filter('pre_http_request', static function ($pre, $args, $url) {
         update_option('zz_upgrade_log', $all, false);
     };
     $feed = get_option('zz_upgrade_feed');
-    if ($feed && preg_match('#/assets/plugins/super-speedy-performance-analysis(-pro)?\.json#', $url, $m)) {
+    if ($feed && preg_match('#/assets/plugins/(super-speedy-performance-analysis(?:-pro)?)\.json#', $url, $m)) {
+        // Only the slug under test (zz_upgrade_feed_slug) has a feed; the other edition's is 404.
         $log(array('url' => $url, 'served' => 'feed fixture'));
-        if (!empty($m[1])) {
+        if ($m[1] !== (string) get_option('zz_upgrade_feed_slug', 'super-speedy-performance-analysis')) {
             return array('headers' => array(), 'body' => 'Not Found', 'response' => array('code' => 404, 'message' => 'Not Found'), 'cookies' => array(), 'filename' => null);
         }
         return array('headers' => array('content-type' => 'application/json'), 'body' => $feed, 'response' => array('code' => 200, 'message' => 'OK'), 'cookies' => array(), 'filename' => null);

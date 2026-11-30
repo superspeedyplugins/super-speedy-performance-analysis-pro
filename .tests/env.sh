@@ -70,6 +70,11 @@ sync_plugin() {
         echo "Plugin under test does not resolve to the invoking checkout" >&2
         return 1
     fi
+    # Clear on the way in: Pro's weekly watchdog check (on by default, Mondays 03:00 site time)
+    # starts on any retained site WP-Cron reaches, and its run holds the one analysis slot, so
+    # the suite's own analyses fail with "An analysis is already running". Cancel that run and
+    # its in-progress check; a run the suite did not get from the watchdog is left alone.
+    cli eval 'if (class_exists("SSPA_Run_Controller")) { global $wpdb; foreach ($wpdb->get_col($wpdb->prepare("SELECT id FROM %i WHERE trigger_source = %s AND status IN (\"queued\",\"crawling\",\"running\",\"analysing\",\"cancelling\")", SSPA_Schema::table("runs"), "watchdog")) as $id) { SSPA_Run_Controller::cancel((int) $id, "test suite starting"); echo "cancelled watchdog run $id\n"; } $s = get_option("sspa_watchdog_state", array()); if (!empty($s["current"])) { unset($s["current"]); update_option("sspa_watchdog_state", $s); } wp_clear_scheduled_hook("sspa_watchdog_step"); }' 2>/dev/null || true
     return 0
 }
 

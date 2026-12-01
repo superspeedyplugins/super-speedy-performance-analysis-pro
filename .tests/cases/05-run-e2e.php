@@ -74,7 +74,10 @@ if ($home) {
     $fixture_marked = array_filter($fixture_sql, function ($q) { return false !== strpos((string) $q['sql'], 'synthetic_home_query_fixture'); });
     sspa_t(4 === count($fixture_rows), 'the four Home query fixture queries were captured (' . count($fixture_rows) . ' of 4)');
     sspa_t(4 === count($fixture_fps), 'each fixture query carries its own fingerprint (' . count($fixture_fps) . ' distinct)');
-    sspa_t(count($fixture_sql) > 0 && count($fixture_marked) === count($fixture_sql), 'every fixture query with raw SQL kept carries its marker (' . count($fixture_marked) . ' of ' . count($fixture_sql) . ')');
+    // Under load every fixture query can fall outside the top-N and keep no text (Release desk,
+    // 0.75.0 run): capture is already proved by the four rows and fingerprints above, so this
+    // judges only the rows that kept their SQL.
+    sspa_t(count($fixture_marked) === count($fixture_sql), 'every fixture query with raw SQL kept carries its marker (' . count($fixture_marked) . ' of ' . count($fixture_sql) . (0 === count($fixture_sql) ? ', none kept their text under the top-N raw SQL limit' : '') . ')');
     sspa_t($home['sql_count'] >= 4, 'home query count includes the fixture queries (' . $home['sql_count'] . ')');
     sspa_t($home['rows_returned_total'] !== null && $home['rows_returned_total'] > 0, 'row counts captured via shim (' . $home['rows_returned_total'] . ')');
     sspa_t((float) $home['sql_ms'] <= (float) $home['page_gen_ms'] * 1.1, 'sql_ms <= page_gen_ms');

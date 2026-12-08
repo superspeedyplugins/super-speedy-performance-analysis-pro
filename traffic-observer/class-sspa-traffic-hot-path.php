@@ -74,6 +74,9 @@ class SSPA_Traffic_Hot_Path {
             return;
         }
         if (self::collecting_requests()) {
+            if (!self::$basket_was_non_empty) {
+                add_action('woocommerce_cart_loaded_from_session', array(__CLASS__, 'basket_loaded'), 100);
+            }
             add_action('woocommerce_add_to_cart', array(__CLASS__, 'basket_added'), 100, 6);
             add_action('woocommerce_cart_emptied', array(__CLASS__, 'basket_emptied'), 100);
             add_action('woocommerce_checkout_order_created', array(__CLASS__, 'order_created'), 100);
@@ -95,6 +98,26 @@ class SSPA_Traffic_Hot_Path {
         if (function_exists('is_checkout') && is_checkout() && !(function_exists('is_order_received_page') && is_order_received_page())) {
             self::buffer_event(SSPA_Traffic_Codes::EVENT_CHECKOUT_STARTED, array(), 'checkout_started');
         }
+    }
+
+    /**
+     * The basket as WooCommerce loaded it, before this request's add-to-cart handlers run.
+     *
+     * The flag cookie read at start is absent on a store whose cache layer refuses it (Cache
+     * Upgrader for WooCommerce): its shoppers carry only a renamed session cookie. The loaded
+     * cart is the authority there, so a shopper who already has a basket is not counted as
+     * starting a new one on every add.
+     */
+    public static function basket_loaded($cart = null) {
+        if (self::$basket_was_non_empty || !is_object($cart) || !method_exists($cart, 'is_empty') || $cart->is_empty()) {
+            return;
+        }
+        self::$basket_was_non_empty = true;
+        self::buffer_event(
+            SSPA_Traffic_Codes::EVENT_PRE_EXISTING_BASKET,
+            array('flags' => SSPA_Traffic_Codes::FLAG_PRE_EXISTING_BASKET),
+            'pre_existing_basket'
+        );
     }
 
     public static function basket_added() {

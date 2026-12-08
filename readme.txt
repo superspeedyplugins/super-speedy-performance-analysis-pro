@@ -113,6 +113,10 @@ The chart bundle includes the licence and notice files; its reproducible source 
 
 == Changelog ==
 
+= 0.75.2 (8th December 2026) =
+* Fixed the Cache performance check reporting "Visitors with a basket: not cached" on a store using Cache Upgrader for WooCommerce basket caching: the basket visitor now carries the cookies a real shopper on that store holds. Thanks to Nathan for raising this. (email support)
+* Fixed traffic collection on a Cache Upgrader for WooCommerce store counting every add to an existing basket as a new basket started. Thanks to Nathan for raising this. (email support)
+
 = 0.75.1 (1st December 2026) =
 * Updated super-speedy-settings to 1.19.0: the MCP setup page names Wordfence and the setting to untick when Wordfence has switched Application Passwords off, instead of asking for HTTPS.
 * Updated super-speedy-settings to 1.18.0: GitHub builds of Performance Analysis update from the latest GitHub release.

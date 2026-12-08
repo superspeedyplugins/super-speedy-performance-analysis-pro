@@ -4,6 +4,8 @@
 #   .tests/cache-performance/run.sh enabler   # Cache Enabler from wordpress.org
 #   .tests/cache-performance/run.sh nocache   # no page cache, a really slow shop page
 #   .tests/cache-performance/run.sh nowoo     # a plain WordPress site without WooCommerce
+#   .tests/cache-performance/run.sh upgrader  # Cache Upgrader for WooCommerce basket caching
+#                                             # behind a cache that skips WooCommerce's cookies
 #
 # Each kind owns a retained parallel-dev site (tests-cache-enabler, tests-cache-nocache,
 # tests-cache-nowoo).
@@ -11,11 +13,12 @@
 # left behind for inspection: the site, its cache files, the saved check and the browser
 # evidence under .data/cache-performance/<kind>/.
 set -uo pipefail
-KIND="${1:?usage: run.sh enabler|nocache|nowoo}"
+KIND="${1:?usage: run.sh enabler|nocache|nowoo|upgrader}"
 case "$KIND" in
     enabler) export SSPA_SCENARIO="${SSPA_CACHE_ENABLER_SCENARIO:-tests-cache-enabler}" ;;
     nocache) export SSPA_SCENARIO="${SSPA_CACHE_NOCACHE_SCENARIO:-tests-cache-nocache}" ;;
     nowoo) export SSPA_SCENARIO="${SSPA_CACHE_NOWOO_SCENARIO:-tests-cache-nowoo}" ;;
+    upgrader) export SSPA_SCENARIO="${SSPA_CACHE_UPGRADER_SCENARIO:-tests-cache-upgrader-basket}" ;;
     *) echo "FAIL: unknown kind $KIND"; exit 1 ;;
 esac
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -30,7 +33,7 @@ if [ ! -f "$SSPA_SITE_DIR/wp-config.php" ]; then
 fi
 # Keep only this runner's own default site; a branch suite's override copy stays temporary.
 case "$SSPA_SCENARIO" in
-    tests-cache-enabler|tests-cache-nocache|tests-cache-nowoo) "$WORKSPACE/tools/parallel-dev/bin/keep-site.sh" "$PLUGIN_SLUG" "$SSPA_SCENARIO" "SSPA cache performance regression ($KIND, cases 126 to 130)" || exit 1 ;;
+    tests-cache-enabler|tests-cache-nocache|tests-cache-nowoo|tests-cache-upgrader-basket) "$WORKSPACE/tools/parallel-dev/bin/keep-site.sh" "$PLUGIN_SLUG" "$SSPA_SCENARIO" "SSPA cache performance regression ($KIND, cases 126 to 130)" || exit 1 ;;
 esac
 link="$SSPA_SITE_DIR/wp-content/plugins/$PLUGIN_SLUG"
 [ -L "$link" ] || { echo 'FAIL: expected an isolated source symlink'; exit 1; }
@@ -72,6 +75,29 @@ fi
 
 cli option delete sspa_cache_delivery_report --quiet 2>/dev/null || true
 cli option delete sspa_cache_delivery_pending --quiet 2>/dev/null || true
+
+if [ "$KIND" = upgrader ]; then
+    # Cache Upgrader for WooCommerce and Super Speedy Ajax from their workspace checkouts, and
+    # Cache Enabler skipping WooCommerce's basket and session cookies as GridPane's nginx does.
+    # Its shoppers hold only a renamed session cookie; the check's basket visitor and the
+    # traffic collector must follow that (reported 7 December 2026, red on 0.75.1).
+    for dep in super-speedy-ajax-prices ssap-addon-cache-optimisation; do
+        [ -d "$WORKSPACE/$dep" ] || { echo "FAIL: $WORKSPACE/$dep is missing"; exit 1; }
+        ln -sfn "$WORKSPACE/$dep" "$SSPA_SITE_DIR/wp-content/plugins/$dep" || exit 1
+    done
+    fetch_wporg cache-enabler
+    cli plugin activate cache-enabler super-speedy-ajax-prices ssap-addon-cache-optimisation --quiet || exit 1
+    cli config set WP_CACHE true --raw --anchor='if ( ! defined(' --placement=before --quiet || exit 1
+    mkdir -p "$SSPA_SITE_DIR/wp-content/cache" && chmod 777 "$SSPA_SITE_DIR/wp-content/cache"
+    cli eval-file "$PLUGIN_DIR/.tests/fixtures/cache-upgrader-basket-setup.php" || exit 1
+    sleep 3 # php-fpm opcache revalidation
+    export SSPA_FLEET_OUTPUT="$PLUGIN_DIR/.data/cache-performance/upgrader"
+    mkdir -p "$SSPA_FLEET_OUTPUT"
+    { cli eval-file "$HERE/assert-upgrader-basket.php"; cli eval-file "$HERE/assert-upgrader-traffic.php"; } 2>&1 | tee "$SSPA_FLEET_OUTPUT/assert.log"
+    if grep -q '^FAIL' "$SSPA_FLEET_OUTPUT/assert.log" || ! grep -q '^PASS' "$SSPA_FLEET_OUTPUT/assert.log"; then exit 1; fi
+    echo "Evidence: $SSPA_FLEET_OUTPUT (site $SSPA_SITE_URL)"
+    exit 0
+fi
 
 if [ "$KIND" = enabler ]; then
     # The first pass needs a theme that prints no basket refresh mechanism: a new site's

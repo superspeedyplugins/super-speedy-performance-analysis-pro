@@ -289,19 +289,38 @@ class SSPA_Cache_Delivery {
     /**
      * The cookies each audience presents. None of them is ever stored in the report.
      *
-     * The basket audience carries only the two cookies WooCommerce sets once something is in
-     * a basket. There is no session cookie and no basket behind them, and WooCommerce answers
-     * an empty basket by clearing the two cookies, so no basket or session is created.
+     * The basket audience carries the cookies a shopper with a basket holds on THIS store.
+     * On a stock store those are WooCommerce's two basket flags. A cache layer that takes
+     * WooCommerce's cookies off the cacheable page (Cache Upgrader for WooCommerce) refuses the
+     * flags through woocommerce_set_cookie_enabled and renames the session cookie through
+     * woocommerce_cookie, so its shoppers carry only the renamed session cookie; sending the
+     * flags there measured a shopper that store never has. Both filters are asked, so the
+     * visitor matches whatever the store really sets.
+     *
+     * There is no basket behind any of them: WooCommerce answers an empty basket by clearing
+     * the flags, and rejects the session value (a bare hash, not its four-part signed form), so
+     * no basket or session is created.
      */
     private static function cookies_for_audience($audience, $pending, $page_key = '') {
         if ('returning' === $audience) {
             return isset($pending['returning_cookies'][$page_key]) ? (array) $pending['returning_cookies'][$page_key] : array();
         }
         if ('basket' === $audience) {
-            return array(
-                'woocommerce_items_in_cart' => '1',
-                'woocommerce_cart_hash' => (string) $pending['basket_cart_hash'],
-            );
+            $hash = (string) $pending['basket_cart_hash'];
+            $cookies = array();
+            foreach (array('woocommerce_items_in_cart' => '1', 'woocommerce_cart_hash' => $hash) as $name => $value) {
+                // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- asks WooCommerce's own cookie gate whether this store sets the cookie.
+                if (apply_filters('woocommerce_set_cookie_enabled', true, $name, $value, time() + HOUR_IN_SECONDS, is_ssl())) {
+                    $cookies[$name] = $value;
+                }
+            }
+            $session = 'wp_woocommerce_session_' . COOKIEHASH;
+            // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- reads WooCommerce's session-cookie naming API.
+            $renamed = (string) apply_filters('woocommerce_cookie', $session);
+            if ('' !== $renamed && $renamed !== $session) {
+                $cookies[$renamed] = $hash;
+            }
+            return $cookies;
         }
         if ('customer' === $audience) {
             $cookies = SSPA_Auth::cookies_for('customer', 0);

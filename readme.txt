@@ -2,8 +2,8 @@
 Contributors: dhilditch
 Tags: speed, performance, profiling, database, analysis
 Requires at least: 6.9
-Tested up to: 7.1
-Stable tag: 0.76.0
+Tested up to: 7.2
+Stable tag: 0.76.1
 Requires PHP: 7.4
 License: GPLv3
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
@@ -112,6 +112,9 @@ Apache ECharts 6.1.0 uses Apache-2.0; zrender 6.1.0 and the bundled d3 quantile 
 The chart bundle includes the licence and notice files; its reproducible source is in the public repository's `.build/echarts/` directory.
 
 == Changelog ==
+
+= 0.76.1 (23rd December 2026) =
+* Tested up to WordPress 7.2.
 
 = 0.76.0 (23rd December 2026) =
 * Fixed the Cache performance check reporting "Visitors with a basket: not cached" on a store using Cache Upgrader for WooCommerce basket caching: the basket visitor now carries the cookies a real shopper on that store holds. Thanks to Nathan for raising this. (email support)

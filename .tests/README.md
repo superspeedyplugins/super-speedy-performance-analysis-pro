@@ -117,6 +117,14 @@ fixture is not installed automatically by the suite and is excluded from custome
 For package smoke tests from a parallel worktree, supply a unique `SSPA_SMOKE_TAG` to
 `.build/smoke-test.sh` so another checkout's retained edition site is not reset.
 
+**A kept site moved between checkouts can hold the old checkout's paths.** The generated
+`wp-content/db.php` and `wp-content/mu-plugins/sspa-*.php` name the checkout they were installed
+from. If they still name another one after the plugin link moves, the site either fatals
+("critical error" from the first WP-CLI call) or captures almost no SQL, which looks like a plugin
+failure (case 131 with about 0.5 ms of SQL on every page, 23 December 2026). Before believing such a
+failure, compare the paths in those files with the plugin link. To fix the site, correct the paths
+and reset PHP-FPM's opcache, then rerun.
+
 Run these from **bash**, not zsh: `env.sh` derives the plugin directory from `BASH_SOURCE`,
 which zsh does not set when the file is sourced interactively.
 

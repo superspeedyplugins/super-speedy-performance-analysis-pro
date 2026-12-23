@@ -32,7 +32,7 @@ $sspa_backfill_restart = $sspa_inventory['remaining'] > 0 && 0 === $sspa_invento
             <input type="checkbox" id="sspa-share-optin" value="1" <?php checked($sspa_optin); ?>>
             <strong><?php esc_html_e('Share every analysis I run with superspeedy.org', 'super-speedy-performance-analysis'); ?></strong>
         </label>
-        <?php // The only permanent opt-out from the share panel on the result and Compare screens. Per user, undoable here. ?>
+        <?php // The same choice as Don't show again on the share panel (result and Compare screens). Per user, undoable here. ?>
         <label class="sspa-share-prompt-never">
             <input type="checkbox" id="sspa-share-prompt-never" value="1" <?php checked(SSPA_Share_Prompt::never_asked()); ?>>
             <?php esc_html_e('Don\'t ask me again', 'super-speedy-performance-analysis'); ?>

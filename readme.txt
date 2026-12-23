@@ -113,6 +113,10 @@ The chart bundle includes the licence and notice files; its reproducible source 
 
 == Changelog ==
 
+= 0.76.2 (24th December 2026) =
+* Added a Don't show again button to the share panel, which hides it for you for good. The Share tab can bring it back.
+* The share panel now says that nothing is sent unless you choose to share.
+
 = 0.76.1 (23rd December 2026) =
 * Tested up to WordPress 7.2.
 

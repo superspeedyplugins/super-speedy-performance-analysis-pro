@@ -8,9 +8,9 @@ defined('ABSPATH') || exit;
  * the rest of the screen works with it there.
  *
  * Its primary button posts the Share tab checkbox's own action, so the option and the consent
- * record are exactly the ones the checkbox writes. Its other button hides it for this user for
- * 24 hours. Turning sharing on hides it for good; the only other permanent opt-out is the Share
- * tab's "Don't ask me again", which can be undone there.
+ * record are exactly the ones the checkbox writes. "Don't share for 24 hours" hides it for this
+ * user until then, and "Don't show again" hides it for this user for good. That is the same choice
+ * as the Share tab's "Don't ask me again", which can undo it. Turning sharing on also hides it.
  */
 class SSPA_Share_Prompt {
 
@@ -72,7 +72,7 @@ class SSPA_Share_Prompt {
         wp_send_json_success(array('snoozed_until' => $until));
     }
 
-    /** The Share tab's "Don't ask me again", on or off. */
+    /** "Don't show again" on the panel, and the Share tab's "Don't ask me again", on or off. */
     public static function ajax_never() {
         check_ajax_referer('sspa_admin', 'nonce');
         if (!current_user_can('manage_options')) { wp_send_json_error(__('Permission denied.', 'super-speedy-performance-analysis'), 403); }

@@ -108,9 +108,10 @@ sspa_135_t(isset($sspa_135_rendered['compare']) && sspa_135_prompted($sspa_135_r
 sspa_135_t(isset($sspa_135_rendered['share']) && !sspa_135_prompted($sspa_135_rendered['share']), 'the Share tab itself has no panel, only its own controls');
 // The panel itself, not the rest of the tab around it.
 $sspa_135_panel = isset($sspa_135_rendered['compare']) && preg_match('/<section class="sspa-share-prompt".*?<\/section>/s', $sspa_135_rendered['compare'], $sspa_135_match) ? $sspa_135_match[0] : '';
-sspa_135_t(2 === substr_count($sspa_135_panel, '<button'), 'the panel has exactly two buttons');
-sspa_135_t(false !== strpos($sspa_135_panel, 'Share anonymised results automatically') && false !== strpos($sspa_135_panel, 'Don&#039;t share for 24 hours'), 'the panel offers exactly the two buttons');
+sspa_135_t(3 === substr_count($sspa_135_panel, '<button'), 'the panel has exactly three buttons');
+sspa_135_t(false !== strpos($sspa_135_panel, 'Share anonymised results automatically') && false !== strpos($sspa_135_panel, 'Don&#039;t share for 24 hours') && false !== strpos($sspa_135_panel, 'Don&#039;t show again'), 'the panel offers sharing, 24 hours off, and Don\'t show again');
 sspa_135_t(false !== strpos($sspa_135_panel, 'operated by WP Intense OÜ, which also runs superspeedyplugins.com') && false !== strpos($sspa_135_panel, 'https://superspeedy.org/privacy-and-terms/'), 'the panel names the operator and links the privacy page');
+sspa_135_t(false !== strpos($sspa_135_panel, 'Nothing is sent unless you choose to share.'), 'the panel says nothing is sent unless you choose to share');
 sspa_135_t(false === stripos($sspa_135_panel, 'must share') && false === stripos($sspa_135_panel, 'unlock') && false === stripos($sspa_135_panel, 'checked'), 'the panel never says sharing is required and has nothing pre-ticked');
 sspa_135_t(isset($sspa_135_rendered['share']) && 'unticked' === sspa_135_never_box($sspa_135_rendered['share']), 'the Share tab has an unticked Don\'t ask me again');
 

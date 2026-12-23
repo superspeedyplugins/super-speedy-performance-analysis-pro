@@ -65,7 +65,7 @@ async function selected(page, slug) {
     await expect(overviewPanel).toBeVisible({ timeout: 60000 });
     const first = await tab(page, "overview").evaluate((node) => node.firstElementChild && node.firstElementChild.classList.contains("sspa-share-prompt"));
     if (!first) throw Error("the share panel is not at the top of the Overview result");
-    await expect(overviewPanel.locator("button")).toHaveCount(2);
+    await expect(overviewPanel.locator("button")).toHaveCount(3);
     await expect(overviewPanel.locator("input[type=checkbox]")).toHaveCount(0);
     await shot(page, "01-overview-after-analysis");
     pass("after analysis " + run.id + " the Overview result opens with the share panel at the top");
@@ -170,6 +170,24 @@ async function selected(page, slug) {
     await expect(compare.locator(".sspa-share-prompt")).toBeVisible({ timeout: 60000 });
     await shot(page, "07-compare-asked-again");
     pass("unticking it brings the panel back");
+
+    // The panel's own permanent opt-out is that same choice: gone after a reload, undone on the Share tab.
+    await Promise.all([ajax(page, "sspa_share_prompt_never"), compare.getByRole("button", { name: "Don't show again" }).click()]);
+    await expect(page.locator(".sspa-share-prompt:visible")).toHaveCount(0);
+    await page.reload();
+    await selected(page, "compare");
+    await expect(compare.locator("#sspa-community-figures-load")).toBeVisible({ timeout: 60000 });
+    await expect(page.locator(".sspa-share-prompt")).toHaveCount(0);
+    if (Number(php("echo (int) get_user_meta(1, 'sspa_share_prompt_snoozed_until', true);")) > Date.now() / 1000) throw Error("the panel is only snoozed, not dismissed");
+    await page.locator('#sspa_main .nav-tab[data-tab="share"]').click();
+    await expect(page.locator("#sspa-share-prompt-never")).toBeChecked({ timeout: 60000 });
+    await expect(page.locator("#sspa-share-optin")).not.toBeChecked();
+    await shot(page, "08-dismissed-from-panel");
+    await Promise.all([ajax(page, "sspa_share_prompt_never"), page.locator("#sspa-share-prompt-never").uncheck()]);
+    await page.goto(site + "/wp-admin/admin.php?page=sspa#compare");
+    await selected(page, "compare");
+    await expect(compare.locator(".sspa-share-prompt")).toBeVisible({ timeout: 60000 });
+    pass("Don't show again on the panel hides it for good without turning sharing on, and the Share tab undoes it");
 
     // Never on other admin screens.
     for (const screen of ["index.php", "plugins.php", "edit.php?post_type=product"]) {

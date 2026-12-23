@@ -3,7 +3,7 @@ Contributors: dhilditch
 Tags: speed, performance, profiling, database, analysis
 Requires at least: 6.9
 Tested up to: 7.1
-Stable tag: 0.75.0
+Stable tag: 0.76.0
 Requires PHP: 7.4
 License: GPLv3
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
@@ -113,7 +113,7 @@ The chart bundle includes the licence and notice files; its reproducible source 
 
 == Changelog ==
 
-= 0.75.2 (8th December 2026) =
+= 0.76.0 (23rd December 2026) =
 * Fixed the Cache performance check reporting "Visitors with a basket: not cached" on a store using Cache Upgrader for WooCommerce basket caching: the basket visitor now carries the cookies a real shopper on that store holds. Thanks to Nathan for raising this. (email support)
 * Fixed traffic collection on a Cache Upgrader for WooCommerce store counting every add to an existing basket as a new basket started. Thanks to Nathan for raising this. (email support)
 

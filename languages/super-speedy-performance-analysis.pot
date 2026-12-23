@@ -2,14 +2,14 @@
 # This file is distributed under the GPLv3.
 msgid ""
 msgstr ""
-"Project-Id-Version: Super Speedy Performance Analysis Pro 0.75.0\n"
+"Project-Id-Version: Super Speedy Performance Analysis Pro 0.76.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/super-speedy-performance-analysis\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-11-30T10:31:05+00:00\n"
+"POT-Creation-Date: 2026-12-23T13:06:15+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: super-speedy-performance-analysis\n"
@@ -3020,12 +3020,12 @@ msgid "WooCommerce is not active, so there is no basket to represent."
 msgstr ""
 
 #: includes/admin/tabs/cache.php:38
-#: includes/class-sspa-cache-delivery.php:310
+#: includes/class-sspa-cache-delivery.php:329
 msgid "The synthetic test customer account could not be created."
 msgstr ""
 
 #: includes/admin/tabs/cache.php:39
-#: includes/class-sspa-cache-delivery.php:312
+#: includes/class-sspa-cache-delivery.php:331
 msgid "Logged-in customers are not measured: that needs a customer account's login, and this plugin does not create one."
 msgstr ""
 
@@ -3159,7 +3159,7 @@ msgstr ""
 #: includes/admin/tabs/cache.php:162
 #: includes/admin/tabs/cache.php:163
 #: includes/admin/tabs/cache.php:476
-#: includes/class-sspa-cache-delivery.php:1387
+#: includes/class-sspa-cache-delivery.php:1406
 msgid "no cache status"
 msgstr ""
 
@@ -6108,22 +6108,22 @@ msgid "You are not allowed to run this check."
 msgstr ""
 
 #: includes/class-sspa-cache-delivery.php:122
-#: includes/class-sspa-cache-delivery.php:1110
+#: includes/class-sspa-cache-delivery.php:1129
 msgid "Home"
 msgstr ""
 
 #: includes/class-sspa-cache-delivery.php:123
-#: includes/class-sspa-cache-delivery.php:1111
+#: includes/class-sspa-cache-delivery.php:1130
 msgid "Shop"
 msgstr ""
 
 #: includes/class-sspa-cache-delivery.php:124
-#: includes/class-sspa-cache-delivery.php:1112
+#: includes/class-sspa-cache-delivery.php:1131
 msgid "Product category"
 msgstr ""
 
 #: includes/class-sspa-cache-delivery.php:125
-#: includes/class-sspa-cache-delivery.php:1113
+#: includes/class-sspa-cache-delivery.php:1132
 msgid "Product"
 msgstr ""
 
@@ -6144,125 +6144,125 @@ msgstr ""
 msgid "The cache check requests must run in their fixed order."
 msgstr ""
 
-#: includes/class-sspa-cache-delivery.php:331
+#: includes/class-sspa-cache-delivery.php:350
 msgid "The server-side cache checks have not finished."
 msgstr ""
 
-#: includes/class-sspa-cache-delivery.php:370
+#: includes/class-sspa-cache-delivery.php:389
 msgid "This report contains exact public page URLs, software versions and local aggregate counts. It contains no response HTML, cookie values, nonce values, customer records or snippet source."
 msgstr ""
 
-#: includes/class-sspa-cache-delivery.php:374
+#: includes/class-sspa-cache-delivery.php:393
 msgid "Browser visitor-path timing, server-loopback timing for each audience and profiled origin generation are reported as separate measured boundaries."
 msgstr ""
 
-#: includes/class-sspa-cache-delivery.php:439
+#: includes/class-sspa-cache-delivery.php:458
 msgid "No completed cache performance check was found."
 msgstr ""
 
-#: includes/class-sspa-cache-delivery.php:442
+#: includes/class-sspa-cache-delivery.php:461
 msgid "The saved cache performance check belongs to a different analysis run."
 msgstr ""
 
-#: includes/class-sspa-cache-delivery.php:453
+#: includes/class-sspa-cache-delivery.php:472
 msgid "This cache check is missing or has been replaced."
 msgstr ""
 
-#: includes/class-sspa-cache-delivery.php:457
+#: includes/class-sspa-cache-delivery.php:476
 msgid "This cache check expired. Start it again."
 msgstr ""
 
-#: includes/class-sspa-cache-delivery.php:574
+#: includes/class-sspa-cache-delivery.php:593
 msgid "The canonical page redirected outside the allowed public site routes."
 msgstr ""
 
-#: includes/class-sspa-cache-delivery.php:715
+#: includes/class-sspa-cache-delivery.php:734
 msgid "The browser did not return every visitor-path measurement."
 msgstr ""
 
-#: includes/class-sspa-cache-delivery.php:721
+#: includes/class-sspa-cache-delivery.php:740
 msgid "The browser returned an invalid check result."
 msgstr ""
 
-#: includes/class-sspa-cache-delivery.php:729
+#: includes/class-sspa-cache-delivery.php:748
 msgid "The browser returned a result outside the fixed check targets."
 msgstr ""
 
 #. translators: 1: cookie name, 2: plugin or theme name and version
-#: includes/class-sspa-cache-delivery.php:1340
+#: includes/class-sspa-cache-delivery.php:1359
 #, php-format
 msgid "%1$s set by %2$s"
 msgstr ""
 
 #. translators: %s: cookie name
-#: includes/class-sspa-cache-delivery.php:1343
+#: includes/class-sspa-cache-delivery.php:1362
 #, php-format
 msgid "%s (run an analysis to name the code that sets it)"
 msgstr ""
 
 #. translators: %s: cookie name
-#: includes/class-sspa-cache-delivery.php:1346
+#: includes/class-sspa-cache-delivery.php:1365
 #, php-format
 msgid "%s, set outside any code the profiler could name"
 msgstr ""
 
 #. translators: %s: cookies and who sets them, e.g. "_fbp set by Example Tracker 1.2.3"
-#: includes/class-sspa-cache-delivery.php:1352
+#: includes/class-sspa-cache-delivery.php:1371
 #, php-format
 msgid "Not cached for new visitors: %s"
 msgstr ""
 
 #. translators: %s: cookies and who sets them
-#: includes/class-sspa-cache-delivery.php:1354
+#: includes/class-sspa-cache-delivery.php:1373
 #, php-format
 msgid "Cached for new visitors although the first response sets a cookie: %s"
 msgstr ""
 
 #. translators: 1: page list, 2: cache statuses, e.g. "MISS", 3: cookie list
-#: includes/class-sspa-cache-delivery.php:1398
+#: includes/class-sspa-cache-delivery.php:1417
 #, php-format
 msgid "The Cache performance check observed: two cookie-less requests to %1$s were not served from cache (%2$s), and each response set %3$s."
 msgstr ""
 
 #. translators: 1: page list, 2: cache statuses, 3: cookie list
-#: includes/class-sspa-cache-delivery.php:1407
+#: includes/class-sspa-cache-delivery.php:1426
 #, php-format
 msgid "The Cache performance check observed: cookie-less requests to %1$s were served from cache (%2$s) even though the first response set %3$s, so this page cache stores or strips that response."
 msgstr ""
 
 #. translators: 1: page list, 2: cache statuses, e.g. "MISS, HIT"
-#: includes/class-sspa-cache-delivery.php:1418
+#: includes/class-sspa-cache-delivery.php:1437
 #, php-format
 msgid "A returning visitor carrying only that cookie was served from cache on %1$s (%2$s), which is why a check from a browser that already has the cookie looks healthy."
 msgstr ""
 
 #. translators: 1: page list, 2: cache statuses
-#: includes/class-sspa-cache-delivery.php:1426
+#: includes/class-sspa-cache-delivery.php:1445
 #, php-format
 msgid "A returning visitor carrying only that cookie was not served from cache on %1$s either (%2$s)."
 msgstr ""
 
-#: includes/class-sspa-cache-delivery.php:1453
+#: includes/class-sspa-cache-delivery.php:1472
 msgid "Page caching confirmed for anonymous visitors on every checked page"
 msgstr ""
 
-#: includes/class-sspa-cache-delivery.php:1454
+#: includes/class-sspa-cache-delivery.php:1473
 msgid "Page caching confirmed for anonymous visitors on some checked pages"
 msgstr ""
 
-#: includes/class-sspa-cache-delivery.php:1455
+#: includes/class-sspa-cache-delivery.php:1474
 msgid "The checked anonymous requests were bypassed by the observed cache layer"
 msgstr ""
 
-#: includes/class-sspa-cache-delivery.php:1456
+#: includes/class-sspa-cache-delivery.php:1475
 msgid "No page cache was observed on the checked pages"
 msgstr ""
 
-#: includes/class-sspa-cache-delivery.php:1457
+#: includes/class-sspa-cache-delivery.php:1476
 msgid "Page-cache reuse was not observed"
 msgstr ""
 
-#: includes/class-sspa-cache-delivery.php:1458
+#: includes/class-sspa-cache-delivery.php:1477
 msgid "The cache performance check is inconclusive"
 msgstr ""
 

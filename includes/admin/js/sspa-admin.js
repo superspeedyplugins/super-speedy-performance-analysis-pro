@@ -1320,17 +1320,29 @@ jQuery(document).on('click', '.sspa-share-prompt-share', function () {
 	}).fail(function (xhr, textStatus) { sspa_share_prompt_failed(button, SSPAFeedback.xhr(xhr, failed, textStatus)); });
 });
 
-jQuery(document).on('click', '.sspa-share-prompt-snooze', function () {
-	var button = jQuery(this);
+// The panel's two ways to hide it: for 24 hours, or for good (the Share tab's own choice).
+function sspa_share_prompt_hide(button, data, done) {
 	var failed = wp.i18n.__("Could not hide this panel. Please try again.", "super-speedy-performance-analysis");
 	jQuery('.sspa-share-prompt button').prop('disabled', true);
-	jQuery.post(ajaxurl, { action: 'sspa_share_prompt_snooze', nonce: sspa_admin.nonce }, function (resp) {
+	jQuery.post(ajaxurl, jQuery.extend({ nonce: sspa_admin.nonce }, data), function (resp) {
 		if (!resp || !resp.success) {
 			sspa_share_prompt_failed(button, SSPAFeedback.response(resp, failed));
 			return;
 		}
 		jQuery('.sspa-share-prompt').remove();
+		if (done) { done(); }
 	}).fail(function (xhr, textStatus) { sspa_share_prompt_failed(button, SSPAFeedback.xhr(xhr, failed, textStatus)); });
+}
+
+jQuery(document).on('click', '.sspa-share-prompt-snooze', function () {
+	sspa_share_prompt_hide(jQuery(this), { action: 'sspa_share_prompt_snooze' });
+});
+
+jQuery(document).on('click', '.sspa-share-prompt-dismiss', function () {
+	sspa_share_prompt_hide(jQuery(this), { action: 'sspa_share_prompt_never', never: 1 }, function () {
+		// The Share tab may already be loaded: show the choice there, where it is undone.
+		jQuery('#sspa-share-prompt-never').prop('checked', true);
+	});
 });
 
 // The Share tab's quiet, undoable "Don't ask me again".

@@ -3,7 +3,7 @@ Contributors: dhilditch
 Tags: speed, performance, profiling, database, analysis
 Requires at least: 6.9
 Tested up to: 7.2
-Stable tag: 0.76.1
+Stable tag: 0.77.0
 Requires PHP: 7.4
 License: GPLv3
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
@@ -112,6 +112,10 @@ Apache ECharts 6.1.0 uses Apache-2.0; zrender 6.1.0 and the bundled d3 quantile 
 The chart bundle includes the licence and notice files; its reproducible source is in the public repository's `.build/echarts/` directory.
 
 == Changelog ==
+
+= 0.77.0 (24th December 2026) =
+* Added a Don't show again button to the share panel, which hides it for you for good. The Share tab can bring it back.
+* The share panel now says that nothing is sent unless you choose to share.
 
 = 0.76.1 (23rd December 2026) =
 * Tested up to WordPress 7.2.

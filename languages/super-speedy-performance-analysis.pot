@@ -2,14 +2,14 @@
 # This file is distributed under the GPLv3.
 msgid ""
 msgstr ""
-"Project-Id-Version: Super Speedy Performance Analysis Pro 0.76.0\n"
+"Project-Id-Version: Super Speedy Performance Analysis Pro 0.77.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/super-speedy-performance-analysis\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-23T13:06:15+00:00\n"
+"POT-Creation-Date: 2026-12-24T14:39:32+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: super-speedy-performance-analysis\n"
@@ -430,7 +430,7 @@ msgid "Super Speedy Plugins"
 msgstr ""
 
 #: includes/admin/class-sspa-admin-page.php:319
-#: includes/admin/js/sspa-admin.js:1769
+#: includes/admin/js/sspa-admin.js:1781
 msgid "Analysis running"
 msgstr ""
 
@@ -2625,7 +2625,7 @@ msgid "You can browse what superspeedy.org already publishes:"
 msgstr ""
 
 #: includes/admin/partials/community-figures.php:17
-#: includes/admin/js/sspa-admin.js:1982
+#: includes/admin/js/sspa-admin.js:1994
 msgid "The community figures could not be loaded."
 msgstr ""
 
@@ -2824,7 +2824,7 @@ msgid "Add this site to the public performance comparison"
 msgstr ""
 
 #: includes/admin/partials/share-prompt.php:11
-msgid "Sharing adds this site's anonymised analysis results to the public comparison at superspeedy.org, where anyone can see how plugins, themes and setups perform on real sites rather than one benchmark box. Everything in this plugin, Compare included, works the same whether you share or not."
+msgid "Sharing adds this site's anonymised analysis results to the public comparison at superspeedy.org, where anyone can see how plugins, themes and setups perform on real sites rather than one benchmark box. Everything in this plugin, Compare included, works the same whether you share or not. Nothing is sent unless you choose to share."
 msgstr ""
 
 #: includes/admin/partials/share-prompt.php:12
@@ -2852,8 +2852,12 @@ msgstr ""
 msgid "Don't share for 24 hours"
 msgstr ""
 
-#: includes/admin/partials/share-prompt.php:21
-msgid "Automatic sharing is the Share tab's \"Share every analysis I run\" setting: it covers each analysis as it finishes, from now on, and you can turn it off there at any time."
+#: includes/admin/partials/share-prompt.php:19
+msgid "Don't show again"
+msgstr ""
+
+#: includes/admin/partials/share-prompt.php:22
+msgid "Automatic sharing is the Share tab's \"Share every analysis I run\" setting: it covers each analysis as it finishes, from now on, and you can turn it off there at any time. \"Don't show again\" hides this panel for you; the Share tab can bring it back."
 msgstr ""
 
 #: includes/admin/tabs/ajax.php:8
@@ -3739,7 +3743,7 @@ msgid "(this run only)"
 msgstr ""
 
 #: includes/admin/tabs/compare.php:284
-#: includes/admin/js/sspa-admin.js:1460
+#: includes/admin/js/sspa-admin.js:1472
 msgid "Preview data"
 msgstr ""
 
@@ -9619,259 +9623,259 @@ msgstr ""
 msgid "Could not hide this panel. Please try again."
 msgstr ""
 
-#: includes/admin/js/sspa-admin.js:1344
-#: includes/admin/js/sspa-admin.js:1354
+#: includes/admin/js/sspa-admin.js:1356
+#: includes/admin/js/sspa-admin.js:1366
 msgid "Could not save this choice."
 msgstr ""
 
-#: includes/admin/js/sspa-admin.js:1370
-#: includes/admin/js/sspa-admin.js:1376
+#: includes/admin/js/sspa-admin.js:1382
+#: includes/admin/js/sspa-admin.js:1388
 msgid "Could not update this plugin."
 msgstr ""
 
-#: includes/admin/js/sspa-admin.js:1391
+#: includes/admin/js/sspa-admin.js:1403
 msgid "Building the exact payload…"
 msgstr ""
 
-#: includes/admin/js/sspa-admin.js:1395
-#: includes/admin/js/sspa-admin.js:1414
+#: includes/admin/js/sspa-admin.js:1407
+#: includes/admin/js/sspa-admin.js:1426
 msgid "Could not build the payload."
 msgstr ""
 
 #. translators: 1: analysis type, 2: payload size in kilobytes.
-#: includes/admin/js/sspa-admin.js:1423
+#: includes/admin/js/sspa-admin.js:1435
 #, js-format
 msgid "This is everything that would be sent for this %1$s analysis (%2$s KB)."
 msgstr ""
 
 #. translators: Payload size in kilobytes.
-#: includes/admin/js/sspa-admin.js:1423
+#: includes/admin/js/sspa-admin.js:1435
 #, js-format
 msgid "This is everything that would be sent (%s KB)."
 msgstr ""
 
 #. translators: 1: list of included fields, 2: number of active components.
-#: includes/admin/js/sspa-admin.js:1427
+#: includes/admin/js/sspa-admin.js:1439
 #, js-format
 msgid "%1$s, and the names and versions of %2$s active components"
 msgstr ""
 
 #. translators: List of included fields.
-#: includes/admin/js/sspa-admin.js:1428
+#: includes/admin/js/sspa-admin.js:1440
 #, js-format
 msgid "It contains: %s."
 msgstr ""
 
 #. translators: List of plugin names.
-#: includes/admin/js/sspa-admin.js:1431
+#: includes/admin/js/sspa-admin.js:1443
 #, js-format
 msgid "These plugins have opted in to publishing their own performance settings: %s."
 msgstr ""
 
 #. translators: List of excluded fields.
-#: includes/admin/js/sspa-admin.js:1434
+#: includes/admin/js/sspa-admin.js:1446
 #, js-format
 msgid "It does not contain %s."
 msgstr ""
 
-#: includes/admin/js/sspa-admin.js:1436
+#: includes/admin/js/sspa-admin.js:1448
 msgid "Download this file"
 msgstr ""
 
-#: includes/admin/js/sspa-admin.js:1446
+#: includes/admin/js/sspa-admin.js:1458
 msgid "Preparing the anonymised payload…"
 msgstr ""
 
-#: includes/admin/js/sspa-admin.js:1453
-#: includes/admin/js/sspa-admin.js:1464
+#: includes/admin/js/sspa-admin.js:1465
+#: includes/admin/js/sspa-admin.js:1476
 msgid "Could not share this analysis."
 msgstr ""
 
 #. translators: Compressed payload size in bytes.
-#: includes/admin/js/sspa-admin.js:1459
+#: includes/admin/js/sspa-admin.js:1471
 #, js-format
 msgid "Queued to share (this run only) - %s bytes."
 msgstr ""
 
-#: includes/admin/js/sspa-admin.js:1472
+#: includes/admin/js/sspa-admin.js:1484
 msgid "Queued locally. Delivery runs in the background and retries automatically."
 msgstr ""
 
-#: includes/admin/js/sspa-admin.js:1472
-#: includes/admin/js/sspa-admin.js:1476
+#: includes/admin/js/sspa-admin.js:1484
+#: includes/admin/js/sspa-admin.js:1488
 msgid "Could not queue the submission."
 msgstr ""
 
-#: includes/admin/js/sspa-admin.js:1489
+#: includes/admin/js/sspa-admin.js:1501
 msgid "Building a bounded batch of historical payloads…"
 msgstr ""
 
-#: includes/admin/js/sspa-admin.js:1496
+#: includes/admin/js/sspa-admin.js:1508
 msgid "Historical queueing failed."
 msgstr ""
 
 #. translators: 1: number queued, 2: number of historical runs remaining.
-#: includes/admin/js/sspa-admin.js:1502
+#: includes/admin/js/sspa-admin.js:1514
 #, js-format
 msgid "Queued %1$s; %2$s historical run(s) remain."
 msgstr ""
 
 #. translators: 1: number queued, 2: number needing review.
-#: includes/admin/js/sspa-admin.js:1507
+#: includes/admin/js/sspa-admin.js:1519
 #, js-format
 msgid "Historical queueing finished: %1$s queued, %2$s requiring review."
 msgstr ""
 
-#: includes/admin/js/sspa-admin.js:1511
+#: includes/admin/js/sspa-admin.js:1523
 msgid "Historical queueing request failed. Progress has been saved; press the button to resume."
 msgstr ""
 
-#: includes/admin/js/sspa-admin.js:1522
+#: includes/admin/js/sspa-admin.js:1534
 msgid "Pause this submission? Its exact local payload will be retained and can be resumed later."
 msgstr ""
 
-#: includes/admin/js/sspa-admin.js:1533
-#: includes/admin/js/sspa-admin.js:1540
+#: includes/admin/js/sspa-admin.js:1545
+#: includes/admin/js/sspa-admin.js:1552
 msgid "Could not update the submission."
 msgstr ""
 
 #. translators: Plugin identifier.
-#: includes/admin/js/sspa-admin.js:1568
+#: includes/admin/js/sspa-admin.js:1580
 #, js-format
 msgid "Measure \"%s\" on every profiled page with the plugin disabled for the test requests only? Visitors are unaffected."
 msgstr ""
 
-#: includes/admin/js/sspa-admin.js:1583
+#: includes/admin/js/sspa-admin.js:1595
 msgid "Could not start the analysis."
 msgstr ""
 
-#: includes/admin/js/sspa-admin.js:1590
+#: includes/admin/js/sspa-admin.js:1602
 msgid "Could not start the analysis (request failed)."
 msgstr ""
 
-#: includes/admin/js/sspa-admin.js:1596
+#: includes/admin/js/sspa-admin.js:1608
 msgid "Cancel the running analysis?"
 msgstr ""
 
-#: includes/admin/js/sspa-admin.js:1601
-#: includes/admin/js/sspa-admin.js:1607
+#: includes/admin/js/sspa-admin.js:1613
+#: includes/admin/js/sspa-admin.js:1619
 msgid "The analysis could not be cancelled."
 msgstr ""
 
 #. translators: 1: hours, 2: minutes.
-#: includes/admin/js/sspa-admin.js:1656
+#: includes/admin/js/sspa-admin.js:1668
 #, js-format
 msgid "%1$sh %2$sm"
 msgstr ""
 
 #. translators: Minutes.
-#: includes/admin/js/sspa-admin.js:1659
+#: includes/admin/js/sspa-admin.js:1671
 #, js-format
 msgid "%sm"
 msgstr ""
 
 #. translators: Seconds.
-#: includes/admin/js/sspa-admin.js:1661
+#: includes/admin/js/sspa-admin.js:1673
 #, js-format
 msgid "%ss"
 msgstr ""
 
 #. translators: 1: completed count, 2: total count, 3: progress percentage.
-#: includes/admin/js/sspa-admin.js:1736
+#: includes/admin/js/sspa-admin.js:1748
 #, js-format
 msgid "%1$s / %2$s measurements (%3$s%%)"
 msgstr ""
 
-#: includes/admin/js/sspa-admin.js:1738
+#: includes/admin/js/sspa-admin.js:1750
 msgid "Phase 1/2, screening"
 msgstr ""
 
-#: includes/admin/js/sspa-admin.js:1738
+#: includes/admin/js/sspa-admin.js:1750
 msgid "Phase 2/2, confirming"
 msgstr ""
 
 #. translators: Current measurement label.
-#: includes/admin/js/sspa-admin.js:1755
+#: includes/admin/js/sspa-admin.js:1767
 #, js-format
 msgid "Now testing: %s"
 msgstr ""
 
-#: includes/admin/js/sspa-admin.js:1755
+#: includes/admin/js/sspa-admin.js:1767
 msgid "Analysing results…"
 msgstr ""
 
 #. translators: Formatted elapsed duration.
-#: includes/admin/js/sspa-admin.js:1761
+#: includes/admin/js/sspa-admin.js:1773
 #, js-format
 msgid "Elapsed %s"
 msgstr ""
 
 #. translators: Formatted remaining duration.
-#: includes/admin/js/sspa-admin.js:1765
+#: includes/admin/js/sspa-admin.js:1777
 #, js-format
 msgid "~%s left in screening"
 msgstr ""
 
 #. translators: Formatted remaining duration.
-#: includes/admin/js/sspa-admin.js:1765
-#: includes/admin/js/sspa-admin.js:1768
+#: includes/admin/js/sspa-admin.js:1777
+#: includes/admin/js/sspa-admin.js:1780
 #, js-format
 msgid "~%s left"
 msgstr ""
 
-#: includes/admin/js/sspa-admin.js:1769
+#: includes/admin/js/sspa-admin.js:1781
 msgid "Plugin impact analysis running"
 msgstr ""
 
-#: includes/admin/js/sspa-admin.js:1769
+#: includes/admin/js/sspa-admin.js:1781
 msgid "Cache impact analysis running"
 msgstr ""
 
-#: includes/admin/js/sspa-admin.js:1771
+#: includes/admin/js/sspa-admin.js:1783
 msgid " - phase 1/2: screening all plugins"
 msgstr ""
 
-#: includes/admin/js/sspa-admin.js:1771
+#: includes/admin/js/sspa-admin.js:1783
 msgid " - phase 2/2: confirming impacted plugins"
 msgstr ""
 
-#: includes/admin/js/sspa-admin.js:1794
+#: includes/admin/js/sspa-admin.js:1806
 msgid "Analysis complete ✓ loading results…"
 msgstr ""
 
 #. translators: Analysis status returned by the server.
-#: includes/admin/js/sspa-admin.js:1794
+#: includes/admin/js/sspa-admin.js:1806
 #, js-format
 msgid "Analysis %s - loading results…"
 msgstr ""
 
 #. translators: Consecutive connection-failure count.
-#: includes/admin/js/sspa-admin.js:1914
+#: includes/admin/js/sspa-admin.js:1926
 #, js-format
 msgid "Connection hiccup, retrying… (%s)"
 msgstr ""
 
-#: includes/admin/js/sspa-admin.js:1958
-#: includes/admin/js/sspa-admin.js:1963
+#: includes/admin/js/sspa-admin.js:1970
+#: includes/admin/js/sspa-admin.js:1975
 msgid "The profiler setting could not be changed."
 msgstr ""
 
-#: includes/admin/js/sspa-admin.js:1974
+#: includes/admin/js/sspa-admin.js:1986
 msgid "Downloading the public figures from superspeedy.org…"
 msgstr ""
 
 #. translators: %s: HTTP or network error detail.
-#: includes/admin/js/sspa-admin.js:1985
+#: includes/admin/js/sspa-admin.js:1997
 #, js-format
 msgid "The community figures could not be loaded: %s"
 msgstr ""
 
-#: includes/admin/js/sspa-admin.js:2044
+#: includes/admin/js/sspa-admin.js:2056
 msgid "Checking, this takes up to 25 seconds..."
 msgstr ""
 
-#: includes/admin/js/sspa-admin.js:2050
-#: includes/admin/js/sspa-admin.js:2054
+#: includes/admin/js/sspa-admin.js:2062
+#: includes/admin/js/sspa-admin.js:2066
 msgid "The DNS check failed."
 msgstr ""
 

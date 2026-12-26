@@ -28,7 +28,7 @@ if [ "$part" = all ] || [ "$part" = case ]; then
     output=$(cli eval-file "$PLUGIN_DIR/.tests/query-context/assert-query-context.php" 2>&1)
     code=$?
     echo "$output" | tee "$SSPA_FLEET_OUTPUT/case.log"
-    if [ "$code" -ne 0 ] || echo "$output" | grep -q '^FAIL' || ! echo "$output" | grep -q '^PASS'; then result=1; fi
+    if [ "$code" -ne 0 ] || grep -q '^FAIL' <<< "$output" || ! grep -q '^PASS' <<< "$output"; then result=1; fi
 fi
 if [ "$part" = all ] || [ "$part" = journey ]; then
     export SSPA_E2E_USER="$ADMIN_USER" SSPA_E2E_PASSWORD="$ADMIN_PASS"

@@ -2,40 +2,40 @@
 # This file is distributed under the GPLv3.
 msgid ""
 msgstr ""
-"Project-Id-Version: Super Speedy Performance Analysis Pro 0.77.0\n"
-"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/super-speedy-performance-analysis\n"
-"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
-"Language-Team: LANGUAGE <LL@li.org>\n"
-"MIME-Version: 1.0\n"
-"Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-24T14:39:32+00:00\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"X-Generator: WP-CLI 2.12.0\n"
+"POT-Creation-Date: 2026-12-26T14:10:03+00:00\n"
+"Project-Id-Version: Super Speedy Performance Analysis Pro 0.77.1\n"
+"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/super-speedy-performance-analysis\n"
 "X-Domain: super-speedy-performance-analysis\n"
+"X-Generator: WP-CLI 3.0.1\n"
 
 #. Plugin Name of the plugin
-#: super-speedy-performance-analysis.php
+#: super-speedy-performance-analysis.php:3
 msgid "Super Speedy Performance Analysis Pro"
 msgstr ""
 
 #. Plugin URI of the plugin
-#: super-speedy-performance-analysis.php
+#: super-speedy-performance-analysis.php:4
 msgid "https://www.superspeedyplugins.com/product/super-speedy-performance-analysis/"
 msgstr ""
 
 #. Description of the plugin
-#: super-speedy-performance-analysis.php
+#: super-speedy-performance-analysis.php:5
 msgid "Analyses your site's performance the way an expert would: profiles your key pages, attributes SQL time, row counts, RAM and query counts to individual plugins and your theme, then isolates the culprits."
 msgstr ""
 
 #. Author of the plugin
-#: super-speedy-performance-analysis.php
+#: super-speedy-performance-analysis.php:7
 msgid "Dave Hilditch"
 msgstr ""
 
 #. Author URI of the plugin
-#: super-speedy-performance-analysis.php
+#: super-speedy-performance-analysis.php:8
 msgid "https://www.superspeedyplugins.com"
 msgstr ""
 
@@ -551,26 +551,26 @@ msgstr ""
 #: includes/class-sspa-history.php:286
 #: includes/class-sspa-history.php:292
 #: includes/class-sspa-offers.php:454
-#: includes/class-sspa-run-controller.php:2527
-#: includes/class-sspa-run-controller.php:2584
-#: includes/class-sspa-run-controller.php:2618
-#: includes/class-sspa-run-controller.php:2633
-#: includes/class-sspa-run-controller.php:2655
-#: includes/class-sspa-run-controller.php:2678
-#: includes/class-sspa-run-controller.php:2688
-#: includes/class-sspa-run-controller.php:2695
-#: includes/class-sspa-run-controller.php:2705
-#: includes/class-sspa-run-controller.php:2720
-#: includes/class-sspa-run-controller.php:2744
-#: includes/class-sspa-run-controller.php:2771
-#: includes/class-sspa-run-controller.php:2812
-#: includes/class-sspa-run-controller.php:2825
-#: includes/class-sspa-run-controller.php:2852
-#: includes/class-sspa-run-controller.php:2864
-#: includes/class-sspa-run-controller.php:2878
-#: includes/class-sspa-run-controller.php:2893
-#: includes/class-sspa-run-controller.php:2903
-#: includes/class-sspa-run-controller.php:2924
+#: includes/class-sspa-run-controller.php:2497
+#: includes/class-sspa-run-controller.php:2554
+#: includes/class-sspa-run-controller.php:2588
+#: includes/class-sspa-run-controller.php:2603
+#: includes/class-sspa-run-controller.php:2625
+#: includes/class-sspa-run-controller.php:2648
+#: includes/class-sspa-run-controller.php:2658
+#: includes/class-sspa-run-controller.php:2665
+#: includes/class-sspa-run-controller.php:2675
+#: includes/class-sspa-run-controller.php:2690
+#: includes/class-sspa-run-controller.php:2714
+#: includes/class-sspa-run-controller.php:2741
+#: includes/class-sspa-run-controller.php:2782
+#: includes/class-sspa-run-controller.php:2795
+#: includes/class-sspa-run-controller.php:2822
+#: includes/class-sspa-run-controller.php:2834
+#: includes/class-sspa-run-controller.php:2848
+#: includes/class-sspa-run-controller.php:2863
+#: includes/class-sspa-run-controller.php:2873
+#: includes/class-sspa-run-controller.php:2894
 #: includes/class-sspa-watchdog.php:1356
 #: includes/class-sspa-watchdog.php:1377
 #: includes/class-sspa-workflow-analysis.php:265
@@ -627,7 +627,7 @@ msgstr ""
 #. translators: %s: test configuration identifier.
 #: includes/admin/class-sspa-history-chart.php:132
 #: includes/admin/js/sspa-history-chart.js:68
-#, php-format,js-format
+#, js-format,php-format
 msgid "Test configuration: %s"
 msgstr ""
 
@@ -940,7 +940,6 @@ msgstr ""
 msgid "(work done in %s, charged here because this is what called it)"
 msgstr ""
 
-#. translators: %s: the MySQL query plan note, e.g. "full table scan on wp_postmeta"
 #: includes/admin/class-sspa-insights.php:180
 #, php-format
 msgid "Query plan: %s. (Row counts are MySQL's estimate, not a measurement.)"
@@ -1142,7 +1141,6 @@ msgstr ""
 msgid "%1$d shared-cache page type(s) scanned. Estimated review difficulty: %2$s. %3$d hazard class(es) and %4$d component candidate(s) were recorded."
 msgstr ""
 
-#. translators: %s: review difficulty, e.g. "low"
 #: includes/admin/class-sspa-insights.php:365
 #: includes/admin/partials/cache-safety-scan.php:30
 #: includes/admin/partials/cache-safety-scan.php:119
@@ -1166,13 +1164,11 @@ msgstr ""
 msgid "%1$s and %2$s"
 msgstr ""
 
-#. translators: %s: cookie name, e.g. "_fbp"
 #: includes/admin/class-sspa-insights.php:411
 #, php-format
 msgid "the %s cookie"
 msgstr ""
 
-#. translators: %s: list of cookie names, e.g. "_fbp and _fbc"
 #: includes/admin/class-sspa-insights.php:413
 #, php-format
 msgid "the %s cookies"
@@ -1396,37 +1392,31 @@ msgid_plural "no measurable impact on %1$d pages (±%2$sms noise)"
 msgstr[0] ""
 msgstr[1] ""
 
-#. translators: 1: milliseconds saved, 2: page key
 #: includes/admin/class-sspa-plugins-table.php:471
 #, php-format
 msgid "saves %1$sms on %2$s"
 msgstr ""
 
-#. translators: 1: milliseconds added, 2: page key
 #: includes/admin/class-sspa-plugins-table.php:473
 #, php-format
 msgid "adds %1$sms on %2$s"
 msgstr ""
 
-#. translators: %s: milliseconds saved, formatted
 #: includes/admin/class-sspa-plugins-table.php:477
 #, php-format
 msgid "saves %sms typically"
 msgstr ""
 
-#. translators: %s: milliseconds added, formatted
 #: includes/admin/class-sspa-plugins-table.php:479
 #, php-format
 msgid "adds %sms typically"
 msgstr ""
 
-#. translators: 1: milliseconds saved, 2: page key
 #: includes/admin/class-sspa-plugins-table.php:484
 #, php-format
 msgid "up to %1$sms saved on %2$s"
 msgstr ""
 
-#. translators: 1: milliseconds added, 2: page key
 #: includes/admin/class-sspa-plugins-table.php:486
 #, php-format
 msgid "up to %1$sms on %2$s"
@@ -1516,13 +1506,11 @@ msgstr ""
 msgid "measured %s, before the analysis above - re-measure to trust this"
 msgstr ""
 
-#. translators: 1: date measured, 2: plugin version measured
 #: includes/admin/class-sspa-plugins-table.php:761
 #, php-format
 msgid "measured %1$s on version %2$s"
 msgstr ""
 
-#. translators: %1$s: date measured
 #: includes/admin/class-sspa-plugins-table.php:763
 #, php-format
 msgid "measured %1$s"
@@ -1693,7 +1681,6 @@ msgstr ""
 msgid "An earlier analysis reported a block but did not record which request or why. Re-run this page to verify; its saved successful measurements remain available."
 msgstr ""
 
-#. translators: %s: the HTTP transport's own error message
 #: includes/admin/class-sspa-profile-panel.php:465
 #, php-format
 msgid "Measurement transport error: %s"
@@ -1707,7 +1694,6 @@ msgstr ""
 msgid "The profiling request went directly to the origin server, not through Cloudflare - CDN-added headers (visitor country, WAF marks) were absent on this measurement. Costs that only occur without those headers (such as WooCommerce's MaxMind lookup) may not apply to real visitors."
 msgstr ""
 
-#. translators: %s: two-letter country code
 #: includes/admin/class-sspa-profile-panel.php:489
 #, php-format
 msgid "Profiled through Cloudflare (visitor country header: %s)."
@@ -1813,7 +1799,6 @@ msgstr ""
 msgid "Served by"
 msgstr ""
 
-#. translators: 1: PHP version, 2: PHP server API name
 #: includes/admin/class-sspa-profile-panel.php:631
 #, php-format
 msgid "PHP %1$s (%2$s)"
@@ -1850,7 +1835,6 @@ msgstr ""
 msgid "OPcache memory"
 msgstr ""
 
-#. translators: 1: used, 2: free, 3: wasted memory, 4: wasted percentage
 #: includes/admin/class-sspa-profile-panel.php:645
 #, php-format
 msgid "%1$s used, %2$s free, %3$s wasted (%4$s%%)"
@@ -1861,7 +1845,6 @@ msgstr ""
 msgid "OPcache scripts"
 msgstr ""
 
-#. translators: 1: cached scripts, 2: opcache.max_accelerated_files, 3: keys used, 4: key limit
 #: includes/admin/class-sspa-profile-panel.php:650
 #, php-format
 msgid "%1$s cached; max_accelerated_files %2$s; keys %3$s of %4$s"
@@ -1872,7 +1855,6 @@ msgstr ""
 msgid "This request's files in OPcache"
 msgstr ""
 
-#. translators: 1: this request's files found in opcache, 2: files this request included
 #: includes/admin/class-sspa-profile-panel.php:654
 #, php-format
 msgid "%1$s of %2$s"
@@ -1883,7 +1865,6 @@ msgstr ""
 msgid "OPcache hit rate"
 msgstr ""
 
-#. translators: 1: hit rate percentage, 2: hits, 3: misses
 #: includes/admin/class-sspa-profile-panel.php:659
 #, php-format
 msgid "%1$s%% (%2$s hits, %3$s misses since start)"
@@ -1894,7 +1875,6 @@ msgstr ""
 msgid "OPcache restarts"
 msgstr ""
 
-#. translators: 1: out-of-memory restarts, 2: hash-table restarts, 3: manual restarts
 #: includes/admin/class-sspa-profile-panel.php:661
 #, php-format
 msgid "%1$s out of memory, %2$s out of keys, %3$s manual"
@@ -1905,7 +1885,6 @@ msgstr ""
 msgid "OPcache interned strings"
 msgstr ""
 
-#. translators: 1: interned strings memory used, 2: buffer size
 #: includes/admin/class-sspa-profile-panel.php:665
 #, php-format
 msgid "%1$s used of a %2$s buffer"
@@ -1928,7 +1907,6 @@ msgstr ""
 msgid "Database round trip"
 msgstr ""
 
-#. translators: 1: number of queries, 2: median, 3: p95
 #: includes/admin/class-sspa-profile-panel.php:687
 #, php-format
 msgid "SELECT 1 x%1$s: median %2$s, p95 %3$s"
@@ -1955,7 +1933,6 @@ msgstr ""
 msgid "Object cache round trip"
 msgstr ""
 
-#. translators: 1: number of lookups, 2: median, 3: p95
 #: includes/admin/class-sspa-profile-panel.php:697
 #, php-format
 msgid "%1$s misses: median %2$s, p95 %3$s"
@@ -1966,7 +1943,6 @@ msgstr ""
 msgid "Object cache this request"
 msgstr ""
 
-#. translators: 1: hits, 2: misses
 #: includes/admin/class-sspa-profile-panel.php:701
 #, php-format
 msgid "%1$s hits, %2$s misses"
@@ -2253,7 +2229,6 @@ msgstr ""
 msgid "yes"
 msgstr ""
 
-#. translators: %s: number of matching rows
 #: includes/admin/class-sspa-profile-panel.php:1168
 msgid "no"
 msgstr ""
@@ -2364,23 +2339,21 @@ msgstr ""
 #. translators: Noise threshold in milliseconds.
 #: includes/admin/class-sspa-profile-panel.php:1386
 #: includes/admin/js/sspa-admin.js:1242
-#, php-format,js-format
+#, js-format,php-format
 msgid "within ±%sms noise"
 msgstr ""
 
-#. translators: %s: milliseconds
 #. translators: Time saved in milliseconds.
 #: includes/admin/class-sspa-profile-panel.php:1396
 #: includes/admin/js/sspa-admin.js:1246
-#, php-format,js-format
+#, js-format,php-format
 msgid "saves %sms"
 msgstr ""
 
-#. translators: %s: milliseconds
 #. translators: Time added in milliseconds.
 #: includes/admin/class-sspa-profile-panel.php:1398
 #: includes/admin/js/sspa-admin.js:1246
-#, php-format,js-format
+#, js-format,php-format
 msgid "adds %sms"
 msgstr ""
 
@@ -2388,7 +2361,7 @@ msgstr ""
 #. translators: 1: signed SQL-time difference in milliseconds, 2: signed query-count difference.
 #: includes/admin/class-sspa-profile-panel.php:1402
 #: includes/admin/js/sspa-admin.js:1249
-#, php-format,js-format
+#, js-format,php-format
 msgid "SQL %1$sms · %2$s queries"
 msgstr ""
 
@@ -3396,7 +3369,6 @@ msgstr ""
 msgid "Page cache plugins"
 msgstr ""
 
-#. translators: %s: plugin name
 #: includes/admin/tabs/cache.php:497
 #, php-format
 msgid "%s (cache integration)"
@@ -3535,7 +3507,6 @@ msgid "View the %s service"
 msgstr ""
 
 #. translators: %s: plugin name
-#. translators: %s: product or service name
 #: includes/admin/tabs/cache.php:680
 #: includes/class-sspa-offers.php:945
 #, php-format
@@ -4209,7 +4180,6 @@ msgstr ""
 msgid "Current consent text version %1$d%2$s. Turning sharing off stops new payload creation and delivery attempts; it does not delete already archived evidence."
 msgstr ""
 
-#. translators: 1: accepted consent text version, 2: the UTC acceptance date.
 #: includes/admin/tabs/share.php:50
 #, php-format
 msgid "accepted version %1$d on %2$s UTC"
@@ -5216,7 +5186,7 @@ msgid "No analysis has finished yet: call run-analysis first."
 msgstr ""
 
 #: includes/class-sspa-abilities-control.php:703
-#: includes/class-sspa-run-controller.php:2753
+#: includes/class-sspa-run-controller.php:2723
 msgid "No measured impacts for this plugin yet - run a plugin impact analysis."
 msgstr ""
 
@@ -5500,7 +5470,7 @@ msgstr ""
 
 #: includes/class-sspa-abilities.php:639
 #: includes/class-sspa-checkout-flow.php:63
-#: includes/class-sspa-run-controller.php:119
+#: includes/class-sspa-run-controller.php:89
 #: includes/admin/js/sspa-checkout.js:79
 msgid "WooCommerce is not active, so there is no checkout to profile."
 msgstr ""
@@ -5701,7 +5671,6 @@ msgstr ""
 msgid "Super Speedy Performance Analysis - nothing analysed yet"
 msgstr ""
 
-#. translators: %d: score out of 100
 #: includes/class-sspa-admin-bar.php:88
 #, php-format
 msgid "Super Speedy Performance Analysis - last score %d/100"
@@ -5837,18 +5806,15 @@ msgstr ""
 msgid "%1$s page cache purge failed: %2$s"
 msgstr ""
 
-#. translators: 1: page cache plugin name, 2: backend refusal or error.
 #: includes/class-sspa-admin-bar.php:410
 msgid "the backend refused the purge"
 msgstr ""
 
-#. translators: %s: page cache plugin name
 #: includes/class-sspa-admin-bar.php:414
 #, php-format
 msgid "Requested a whole page-cache purge from %s."
 msgstr ""
 
-#. translators: 1: page cache plugin name, 2: URL purged
 #: includes/class-sspa-admin-bar.php:416
 #, php-format
 msgid "Requested a page-cache purge from %1$s for %2$s."
@@ -5977,8 +5943,8 @@ msgstr ""
 
 #: includes/class-sspa-admin-save.php:320
 #: includes/class-sspa-checkout-flow.php:66
-#: includes/class-sspa-run-controller.php:57
-#: includes/class-sspa-run-controller.php:289
+#: includes/class-sspa-run-controller.php:27
+#: includes/class-sspa-run-controller.php:259
 #: includes/class-sspa-workflow-analysis.php:170
 msgid "An analysis is already running."
 msgstr ""
@@ -6210,13 +6176,11 @@ msgstr ""
 msgid "%s, set outside any code the profiler could name"
 msgstr ""
 
-#. translators: %s: cookies and who sets them, e.g. "_fbp set by Example Tracker 1.2.3"
 #: includes/class-sspa-cache-delivery.php:1371
 #, php-format
 msgid "Not cached for new visitors: %s"
 msgstr ""
 
-#. translators: %s: cookies and who sets them
 #: includes/class-sspa-cache-delivery.php:1373
 #, php-format
 msgid "Cached for new visitors although the first response sets a cookie: %s"
@@ -6310,7 +6274,6 @@ msgstr ""
 msgid "Measures everything the store does around the payment, including order emails, stock and every integration. Does NOT measure your payment provider's own latency."
 msgstr ""
 
-#. translators: %s: the sandbox payment gateway label
 #: includes/class-sspa-checkout-flow.php:384
 #, php-format
 msgid "Sandbox payment - %s"
@@ -6722,7 +6685,6 @@ msgstr ""
 msgid "The database refused the analysis: %s"
 msgstr ""
 
-#. translators: %s: database error message
 #: includes/class-sspa-explain.php:285
 msgid "no result"
 msgstr ""
@@ -6915,8 +6877,6 @@ msgid_plural "%d setup changes"
 msgstr[0] ""
 msgstr[1] ""
 
-#. translators: %s: newly installed component version
-#. translators: %s: previously installed component version
 #: includes/class-sspa-history-view.php:94
 #: includes/class-sspa-history-view.php:96
 msgid "unknown version"
@@ -7012,16 +6972,16 @@ msgstr ""
 msgid "%ds"
 msgstr ""
 
-#: includes/class-sspa-install.php:48
+#: includes/class-sspa-install.php:57
 msgid "Cancelled because Performance Analysis was deactivated."
 msgstr ""
 
-#: includes/class-sspa-install.php:74
+#: includes/class-sspa-install.php:83
 msgid "Performance Analysis removed obsolete checkout email settings; synthetic emails now go to the administrator."
 msgstr ""
 
 #. translators: %s: the migration error reported by the failing operation.
-#: includes/class-sspa-install.php:82
+#: includes/class-sspa-install.php:91
 #, php-format
 msgid "Performance Analysis upgrade failed: %s. It will retry on your next wp-admin request."
 msgstr ""
@@ -7095,7 +7055,6 @@ msgstr ""
 msgid "1 measured request per page after a warm-up"
 msgstr ""
 
-#. translators: %d: number of measured requests per page.
 #: includes/class-sspa-measurement.php:111
 #, php-format
 msgid "median of %d measured request after a warm-up"
@@ -7103,7 +7062,6 @@ msgid_plural "median of %d measured requests after a warm-up"
 msgstr[0] ""
 msgstr[1] ""
 
-#. translators: %d: number of measured requests per page.
 #: includes/class-sspa-measurement.php:113
 #, php-format
 msgid "median of %d measured request, no warm-up"
@@ -7232,13 +7190,11 @@ msgstr ""
 msgid "Unknown offer."
 msgstr ""
 
-#. translators: %s: comma-separated names of active search plugins
 #: includes/class-sspa-offers.php:572
 #, php-format
 msgid "Active search plugin: %s. The slow query above ran with it active."
 msgstr ""
 
-#. translators: %s: comma-separated names of active product filter plugins
 #: includes/class-sspa-offers.php:576
 #, php-format
 msgid "Active product filter plugin: %s."
@@ -7478,13 +7434,11 @@ msgstr ""
 msgid "Sample variance is unavailable."
 msgstr ""
 
-#. translators: %s: generation time in milliseconds.
 #: includes/class-sspa-page-summary.php:236
 #, php-format
 msgid "One measured request: %s ms, cold (no warm-up)."
 msgstr ""
 
-#. translators: %s: generation time in milliseconds.
 #: includes/class-sspa-page-summary.php:238
 #, php-format
 msgid "One measured request: %s ms."
@@ -7708,256 +7662,251 @@ msgid "No traffic collection was found."
 msgstr ""
 
 #. translators: %s: Tools tab URL.
-#: includes/class-sspa-run-controller.php:71
+#: includes/class-sspa-run-controller.php:41
 #, php-format
 msgid "DISALLOW_FILE_MODS prevents installing the profiler loader. Enable profiler in Tools after the site owner permits file changes: %s"
 msgstr ""
 
 #. translators: %s: Tools tab URL.
-#: includes/class-sspa-run-controller.php:77
+#: includes/class-sspa-run-controller.php:47
 #, php-format
 msgid "Enable profiler in Tools before starting an analysis: %s"
 msgstr ""
 
-#: includes/class-sspa-run-controller.php:172
-#: includes/class-sspa-run-controller.php:841
+#: includes/class-sspa-run-controller.php:142
+#: includes/class-sspa-run-controller.php:811
 msgid "No pages found to profile."
 msgstr ""
 
-#: includes/class-sspa-run-controller.php:188
+#: includes/class-sspa-run-controller.php:158
 msgid "Administrator pages are measured with your own login, so they are measured only when the analysis is started from the Performance Analysis screen."
 msgstr ""
 
-#: includes/class-sspa-run-controller.php:284
+#: includes/class-sspa-run-controller.php:254
 msgid "An analysis is already starting or running."
 msgstr ""
 
-#: includes/class-sspa-run-controller.php:313
+#: includes/class-sspa-run-controller.php:283
 msgid "The analysis run could not be created."
 msgstr ""
 
-#: includes/class-sspa-run-controller.php:399
+#: includes/class-sspa-run-controller.php:369
 msgid "Another plugin currently owns wp-content/db.php. Plugin Impact Analysis needs SSPA's own drop-in to guard excluded-plugin requests; the existing drop-in is never replaced."
 msgstr ""
 
-#: includes/class-sspa-run-controller.php:400
+#: includes/class-sspa-run-controller.php:370
 msgid "It is installed by Enable profiler in Tools; if Enable profiler reports an error, wp-content is not writable."
 msgstr ""
 
 #. translators: %s: what to do about the missing drop-in
-#: includes/class-sspa-run-controller.php:403
+#: includes/class-sspa-run-controller.php:373
 #, php-format
 msgid "Plugin impact analysis needs this plugin's own database drop-in in place - it is what refuses destructive database statements if a plugin reacts to another being excluded during a measurement. %s"
 msgstr ""
 
-#: includes/class-sspa-run-controller.php:419
+#: includes/class-sspa-run-controller.php:389
 msgid "Run a normal analysis first - plugin impact analysis sweeps the pages it profiled."
 msgstr ""
 
-#: includes/class-sspa-run-controller.php:428
+#: includes/class-sspa-run-controller.php:398
 msgid "That plugin cannot be safely excluded (it is a dependency of another active plugin, or on the fragile list)."
 msgstr ""
 
-#: includes/class-sspa-run-controller.php:432
+#: includes/class-sspa-run-controller.php:402
 msgid "No plugins are eligible for isolation testing."
 msgstr ""
 
-#: includes/class-sspa-run-controller.php:462
+#: includes/class-sspa-run-controller.php:432
 msgid "None of those pages were profiled by the last analysis, so there is no baseline to compare against."
 msgstr ""
 
-#: includes/class-sspa-run-controller.php:469
+#: includes/class-sspa-run-controller.php:439
 msgid "No profiled pages from the last analysis could be resolved - run a fresh analysis first."
 msgstr ""
 
-#: includes/class-sspa-run-controller.php:795
+#: includes/class-sspa-run-controller.php:765
 msgid "no plugin (db.php is absent)"
 msgstr ""
 
 #. translators: %s: owner of the database drop-in
-#: includes/class-sspa-run-controller.php:798
+#: includes/class-sspa-run-controller.php:768
 #, php-format
 msgid "Cache Impact Analysis requires SSPA's own db.php for per-request cache toggling; the current owner is %s. The existing db.php and object-cache.php will not be displaced."
 msgstr ""
 
-#: includes/class-sspa-run-controller.php:804
+#: includes/class-sspa-run-controller.php:774
 msgid "No persistent object cache detected - there is nothing to toggle. Install Redis/Memcached first."
 msgstr ""
 
-#. translators: %s: the security layer that blocked the request
-#: includes/class-sspa-run-controller.php:901
+#: includes/class-sspa-run-controller.php:871
 #, php-format
 msgid "The checkout entry point was blocked by %s before any order was created."
 msgstr ""
 
-#: includes/class-sspa-run-controller.php:902
+#: includes/class-sspa-run-controller.php:872
 msgid "The checkout pre-flight failed before any order was created."
 msgstr ""
 
 #. translators: %s: page key
-#: includes/class-sspa-run-controller.php:1052
+#: includes/class-sspa-run-controller.php:1022
 #, php-format
 msgid "%s with every plugin active"
 msgstr ""
 
 #. translators: 1: page key, 2: plugin slug
-#: includes/class-sspa-run-controller.php:1064
+#: includes/class-sspa-run-controller.php:1034
 #, php-format
 msgid "%1$s with %2$s disabled"
 msgstr ""
 
-#: includes/class-sspa-run-controller.php:1071
+#: includes/class-sspa-run-controller.php:1041
 msgid "object cache off"
 msgstr ""
 
-#: includes/class-sspa-run-controller.php:1072
+#: includes/class-sspa-run-controller.php:1042
 msgid "priming cache"
 msgstr ""
 
-#: includes/class-sspa-run-controller.php:1073
+#: includes/class-sspa-run-controller.php:1043
 msgid "warm cache"
 msgstr ""
 
 #. translators: %s: transport error
-#: includes/class-sspa-run-controller.php:1205
+#: includes/class-sspa-run-controller.php:1175
 #, php-format
 msgid "the request failed before reaching the site (%s)"
 msgstr ""
 
-#: includes/class-sspa-run-controller.php:1215
+#: includes/class-sspa-run-controller.php:1185
 msgid "the site is behind HTTP authentication (401) at the server level"
 msgstr ""
 
-#: includes/class-sspa-run-controller.php:1223
+#: includes/class-sspa-run-controller.php:1193
 msgid "an unknown security layer"
 msgstr ""
 
 #. translators: %s: the security layer that refused the request
-#: includes/class-sspa-run-controller.php:1225
+#: includes/class-sspa-run-controller.php:1195
 #, php-format
 msgid "the request was refused with HTTP 403 by %s"
 msgstr ""
 
 #. translators: %d: HTTP status
-#: includes/class-sspa-run-controller.php:1229
+#: includes/class-sspa-run-controller.php:1199
 #, php-format
 msgid "the host is rate limiting the site's own requests (HTTP %d)"
 msgstr ""
 
 #. translators: 1: HTTP status, 2: redirect target
-#: includes/class-sspa-run-controller.php:1234
+#: includes/class-sspa-run-controller.php:1204
 #, php-format
 msgid "a server-level redirect (HTTP %1$d to %2$s) intercepts the request"
 msgstr ""
 
-#. translators: 1: HTTP status, 2: redirect target
-#: includes/class-sspa-run-controller.php:1234
+#: includes/class-sspa-run-controller.php:1204
 msgid "an unknown target"
 msgstr ""
 
-#: includes/class-sspa-run-controller.php:1237
+#: includes/class-sspa-run-controller.php:1207
 msgid "the response came back HTTP 200 but WordPress never ran (no profiler canary) - a page cache, CDN or firewall answered instead of PHP"
 msgstr ""
 
 #. translators: %d: HTTP status
-#: includes/class-sspa-run-controller.php:1240
+#: includes/class-sspa-run-controller.php:1210
 #, php-format
 msgid "the home page returned HTTP %d"
 msgstr ""
 
 #. translators: 1: page label, 2: exact preflight failure
-#: includes/class-sspa-run-controller.php:1256
+#: includes/class-sspa-run-controller.php:1226
 #, php-format
 msgid "Plugin impact analysis did not start because the target \"%1$s\" is blocked: %2$s. No isolation measurements were queued. Whitelist this site's own loopback requests and try again."
 msgstr ""
 
-#. translators: %s: preflight failure reason
-#: includes/class-sspa-run-controller.php:1295
+#: includes/class-sspa-run-controller.php:1265
 #, php-format
 msgid "This site cannot fetch its own pages: %s. Start the analysis from the Performance Analysis screen (or the Scalability Pro popover) - your browser will make the page requests itself."
 msgstr ""
 
-#. translators: %s: preflight failure reason
-#: includes/class-sspa-run-controller.php:1297
+#: includes/class-sspa-run-controller.php:1267
 #, php-format
 msgid "This site cannot fetch its own pages: %s. This analysis type needs working loopback requests - fix the block, then run it again."
 msgstr ""
 
-#: includes/class-sspa-run-controller.php:1362
+#: includes/class-sspa-run-controller.php:1332
 msgid "The run's job queue was missing, so the analysis could not continue."
 msgstr ""
 
-#: includes/class-sspa-run-controller.php:1369
+#: includes/class-sspa-run-controller.php:1339
 msgid "This legacy Cache Impact Analysis used site-wide cache toggling. Site-wide toggling is no longer supported; start a new analysis using SSPA's own db.php."
 msgstr ""
 
-#: includes/class-sspa-run-controller.php:2303
+#: includes/class-sspa-run-controller.php:2273
 msgid "Cancelled"
 msgstr ""
 
 #. translators: %s: checkout outcome code, for example place_order_failed.
-#: includes/class-sspa-run-controller.php:2316
+#: includes/class-sspa-run-controller.php:2286
 #, php-format
 msgid "The checkout flow did not complete (outcome: %s)."
 msgstr ""
 
-#: includes/class-sspa-run-controller.php:2322
+#: includes/class-sspa-run-controller.php:2292
 msgid "The cache-off measurements still used a persistent object cache, so the Cache Impact Analysis could not be verified."
 msgstr ""
 
-#: includes/class-sspa-run-controller.php:2323
+#: includes/class-sspa-run-controller.php:2293
 msgid "The Cache Impact Analysis could not confirm the cache was off during its cache-off measurements."
 msgstr ""
 
-#: includes/class-sspa-run-controller.php:2329
+#: includes/class-sspa-run-controller.php:2299
 msgid "Failed"
 msgstr ""
 
 #. translators: %s: why the synthetic test customer could not be saved, including WordPress's own reason.
-#: includes/class-sspa-run-controller.php:2342
+#: includes/class-sspa-run-controller.php:2312
 #, php-format
 msgid "The logged-in customer pages were skipped; every other page was measured. %s"
 msgstr ""
 
-#: includes/class-sspa-run-controller.php:2388
+#: includes/class-sspa-run-controller.php:2358
 msgid "The analysis made no progress for 3 hours, so it was stopped. Keep the Performance Analysis screen open while a run is in progress, or check that WP-Cron runs."
 msgstr ""
 
-#: includes/class-sspa-run-controller.php:2393
+#: includes/class-sspa-run-controller.php:2363
 msgid "The analysis never recorded any progress within 2 hours of starting, so it was stopped."
 msgstr ""
 
-#: includes/class-sspa-run-controller.php:2587
+#: includes/class-sspa-run-controller.php:2557
 msgid "Choose Enable or Disable profiler."
 msgstr ""
 
-#: includes/class-sspa-run-controller.php:2606
+#: includes/class-sspa-run-controller.php:2576
 msgid "Finish or cancel the active analysis before changing the profiler."
 msgstr ""
 
-#: includes/class-sspa-run-controller.php:2671
+#: includes/class-sspa-run-controller.php:2641
 msgid "No such tab."
 msgstr ""
 
-#: includes/class-sspa-run-controller.php:2698
+#: includes/class-sspa-run-controller.php:2668
 msgid "Cancelled from the Performance Analysis screen."
 msgstr ""
 
-#: includes/class-sspa-run-controller.php:2726
+#: includes/class-sspa-run-controller.php:2696
 msgid "There is no completed analysis to attribute yet."
 msgstr ""
 
-#: includes/class-sspa-run-controller.php:2907
+#: includes/class-sspa-run-controller.php:2877
 msgid "Invalid submission action."
 msgstr ""
 
 #. translators: 1: run ID, 2: error message
-#: includes/class-sspa-run-controller.php:2972
+#: includes/class-sspa-run-controller.php:2942
 #, php-format
 msgid "Detailed data was not deleted because run %1$d could not be preserved for sharing: %2$s"
 msgstr ""
 
-#. translators: %s: the security service or plugin suspected of blocking the request.
 #: includes/class-sspa-security-detect.php:38
 #, php-format
 msgid "%s (probable)"
@@ -8524,13 +8473,11 @@ msgstr ""
 msgid "%s output no longer matches the output approved in Compare"
 msgstr ""
 
-#. translators: 1: page or step, 2: plugin or theme slug.
 #: includes/class-sspa-watchdog.php:1107
 #, php-format
 msgid "%1$s: new PHP fatal error in %2$s"
 msgstr ""
 
-#. translators: %s: page or step.
 #: includes/class-sspa-watchdog.php:1109
 #, php-format
 msgid "%s: new PHP fatal error"
@@ -8546,19 +8493,16 @@ msgstr ""
 msgid "an unknown component"
 msgstr ""
 
-#. translators: 1: page, 2: milliseconds, 3: the update.
 #: includes/class-sspa-watchdog.php:1128
 #, php-format
 msgid "%1$s %2$d ms slower after %3$s"
 msgstr ""
 
-#. translators: 1: page, 2: milliseconds.
 #: includes/class-sspa-watchdog.php:1130
 #, php-format
 msgid "%1$s %2$d ms slower than last week"
 msgstr ""
 
-#. translators: %s: the update.
 #: includes/class-sspa-watchdog.php:1134
 #, php-format
 msgid "Checkout test failed after %s"
@@ -8568,7 +8512,6 @@ msgstr ""
 msgid "Checkout test failed"
 msgstr ""
 
-#. translators: 1: the finding, 2: the update.
 #: includes/class-sspa-watchdog.php:1139
 #, php-format
 msgid "%1$s after %2$s"
@@ -8586,7 +8529,6 @@ msgstr ""
 msgid "Weekly check: no regressions this week"
 msgstr ""
 
-#. translators: %s: the update.
 #: includes/class-sspa-watchdog.php:1160
 #, php-format
 msgid "No regressions after %s"

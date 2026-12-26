@@ -13,36 +13,6 @@ class SSPA_Run_Controller {
 
     /** Caught reactions waiting to be shown to the site owner, cleared when he dismisses. */
 
-    public static function register() {
-        add_action('sspa_process_batch_event', array(__CLASS__, 'process_batch'));
-        add_action('sspa_cleanup_event', array(__CLASS__, 'cleanup'));
-        add_action('plugins_loaded', array('SSPA_Helper_Files', 'stale_hold_check'), 20);
-
-        add_action('wp_ajax_sspa_start_run', array(__CLASS__, 'ajax_start_run'));
-        add_action('wp_ajax_sspa_process_batch', array(__CLASS__, 'ajax_process_batch'));
-        add_action('wp_ajax_sspa_run_status', array(__CLASS__, 'ajax_run_status'));
-        add_action('wp_ajax_sspa_cancel_run', array(__CLASS__, 'ajax_cancel_run'));
-        add_action('wp_ajax_sspa_plugin_detail', array(__CLASS__, 'ajax_plugin_detail'));
-        add_action('wp_ajax_sspa_attribution', array(__CLASS__, 'ajax_attribution'));
-        add_action('wp_ajax_sspa_render_tab', array(__CLASS__, 'ajax_render_tab'));
-        add_action('wp_ajax_sspa_submission_tick', array(__CLASS__, 'ajax_submission_tick'));
-        add_action('wp_ajax_sspa_prune_blobs', array(__CLASS__, 'ajax_prune_blobs'));
-        add_action('wp_ajax_sspa_tools_recheck', array(__CLASS__, 'ajax_tools_recheck'));
-        // SSPA-PRO-START
-        add_action('wp_ajax_sspa_dns_check', array(__CLASS__, 'ajax_dns_check'));
-        // SSPA-PRO-END
-        add_action('wp_ajax_sspa_share_optin', array(__CLASS__, 'ajax_share_optin'));
-        add_action('wp_ajax_sspa_publisher_toggle', array(__CLASS__, 'ajax_publisher_toggle'));
-        add_action('wp_ajax_sspa_payload_preview', array(__CLASS__, 'ajax_payload_preview'));
-        add_action('wp_ajax_sspa_submit_now', array(__CLASS__, 'ajax_submit_now'));
-        add_action('wp_ajax_sspa_community_backfill', array(__CLASS__, 'ajax_community_backfill'));
-        add_action('wp_ajax_sspa_outbox_action', array(__CLASS__, 'ajax_outbox_action'));
-        add_action('wp_ajax_sspa_share_run', array(__CLASS__, 'ajax_share_run'));
-        if (!wp_next_scheduled('sspa_cleanup_event')) {
-            wp_schedule_event(time() + HOUR_IN_SECONDS, 'hourly', 'sspa_cleanup_event');
-        }
-    }
-
     // ---------------- run lifecycle ----------------
 
     /**

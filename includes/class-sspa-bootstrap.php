@@ -69,6 +69,7 @@ class SSPA_Bootstrap {
         $is_cli = defined('WP_CLI') && WP_CLI;
         if (is_admin() || wp_doing_cron() || $is_cli) {
             SSPA_Change_Set::register();
+            add_action('init', array('SSPA_Install', 'schedule_cleanup'), 99);
         }
 
         if ($flags['sspa_dropin_hold'] || $flags['sspa_oc_hold']) {

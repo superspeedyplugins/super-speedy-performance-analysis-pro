@@ -43,6 +43,8 @@ $code = $request('/');
 sspa_170_check(200 === $code && !$scheduled(), 'a visitor request does no scheduling work (HTTP ' . $code . ')');
 
 $code = $request('/wp-cron.php?doing_wp_cron');
+// wp-cron.php answers before it loads WordPress, so the work follows the response.
+for ($i = 0; $i < 10 && !$scheduled(); $i++) { sleep(1); }
 sspa_170_check(200 === $code && (bool) $scheduled(), 'a WP-Cron request puts the event back (HTTP ' . $code . ')');
 
 wp_cache_flush();

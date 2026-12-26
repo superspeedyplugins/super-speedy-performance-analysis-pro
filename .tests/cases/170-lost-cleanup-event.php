@@ -39,9 +39,13 @@ sspa_170_check($backlog === $count(true), 'fixture: ' . $backlog . ' leftover ro
 wp_clear_scheduled_hook('sspa_cleanup_event');
 sspa_170_check(!$scheduled(), 'fixture: the event is lost');
 
+// Hold WordPress's cron lock, so this visitor does not start a second WP-Cron run. Two overlapping runs that both
+// add the event in the same second can lose it again until the next request, which is WordPress's own race.
+set_transient('doing_cron', sprintf('%.22F', microtime(true)));
 $code = $request('/');
 sspa_170_check(200 === $code && !$scheduled(), 'a visitor request does no scheduling work (HTTP ' . $code . ')');
 
+delete_transient('doing_cron');
 $code = $request('/wp-cron.php?doing_wp_cron');
 // wp-cron.php answers before it loads WordPress, so the work follows the response.
 for ($i = 0; $i < 10 && !$scheduled(); $i++) { sleep(1); }

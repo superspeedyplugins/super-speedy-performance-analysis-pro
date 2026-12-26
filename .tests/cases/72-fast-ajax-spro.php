@@ -12,12 +12,14 @@ function sspa_spro_rule($keep){$r=SPRO_Fast_Ajax::save_choices(array(array('tran
     sleep(3);}
 $owner='zz-ajax-owner/fixture.php';$slow='zz-ajax-slow/fixture.php';
 sspa_spro_rule(array($owner,$slow));
-$before=SSPA_Ajax_Profile::start(array('scenario'=>'SPro repeated fixture','label'=>'SPro before','detail'=>false));
+// Only the fixture's action: the site's own background requests may start in a window and end after it.
+$only=array('admin_ajax:zz_ajax_workflow_fixture');
+$before=SSPA_Ajax_Profile::start(array('scenario'=>'SPro repeated fixture','label'=>'SPro before','detail'=>false,'endpoints'=>$only));
 if(is_wp_error($before)){echo 'FAIL: '.$before->get_error_message()."\n";return;}
 for($i=0;$i<3;$i++)wp_remote_post(admin_url('admin-ajax.php'),array('body'=>array('action'=>'zz_ajax_workflow_fixture'),'timeout'=>30));
 SSPA_Ajax_Profile::stop($before['uuid']);
 sspa_spro_rule(array($owner));
-$after=SSPA_Ajax_Profile::start(array('scenario'=>'SPro repeated fixture','label'=>'SPro after','detail'=>false));
+$after=SSPA_Ajax_Profile::start(array('scenario'=>'SPro repeated fixture','label'=>'SPro after','detail'=>false,'endpoints'=>$only));
 if(is_wp_error($after)){echo 'FAIL: '.$after->get_error_message()."\n";return;}
 for($i=0;$i<3;$i++)wp_remote_post(admin_url('admin-ajax.php'),array('body'=>array('action'=>'zz_ajax_workflow_fixture'),'timeout'=>30));
 SSPA_Ajax_Profile::stop($after['uuid']);
@@ -30,7 +32,7 @@ sspa_spro_check(($bs['spro']['policy_fingerprint']??'')!==($as['spro']['policy_f
 sspa_spro_check(($page['delta']['absolute']??0)<-80,'real selective AJAX loading measurably removes the fixture delay');
 sspa_spro_check(in_array($slow,get_option('active_plugins'),true),'endpoint optimisation leaves the plugin active for ordinary requests');
 // Change the policy inside another window: retain separate periods but refuse mixed headline delta.
-$mixed=SSPA_Ajax_Profile::start(array('scenario'=>'SPro repeated fixture','label'=>'SPro mixed setup'));
+$mixed=SSPA_Ajax_Profile::start(array('scenario'=>'SPro repeated fixture','label'=>'SPro mixed setup','endpoints'=>$only));
 wp_remote_post(admin_url('admin-ajax.php'),array('body'=>array('action'=>'zz_ajax_workflow_fixture'),'timeout'=>30));
 sspa_spro_rule(array($owner,$slow));
 wp_remote_post(admin_url('admin-ajax.php'),array('body'=>array('action'=>'zz_ajax_workflow_fixture'),'timeout'=>30));

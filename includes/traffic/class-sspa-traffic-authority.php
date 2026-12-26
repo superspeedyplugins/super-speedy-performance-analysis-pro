@@ -220,8 +220,9 @@ class SSPA_Traffic_Authority {
         });
     }
 
+    /** This copy, in whichever folder it is installed: Pro's folder is not the wordpress.org edition's. */
     private static function plugin_active() {
-        return !is_multisite() && in_array('super-speedy-performance-analysis/super-speedy-performance-analysis.php', (array) get_option('active_plugins', array()), true);
+        return !is_multisite() && in_array(plugin_basename(SSPA_PLUGIN_FILE), (array) get_option('active_plugins', array()), true);
     }
 
     public static function permits($generation) {

@@ -37,7 +37,7 @@ class SSPA_Digests {
      * Current digest counters for THIS database, keyed by our own fingerprint of the
      * digest text so they can be joined to what we captured.
      *
-     * MySQL's DIGEST_TEXT already parameterises literals to "?", and sspa_sql_fingerprint()
+     * MySQL's DIGEST_TEXT already parameterises literals to "?", and sspa_query_fingerprint()
      * does the same, so running ours over theirs converges the two shapes onto one key.
      *
      * @return array|null Null when unreadable.
@@ -74,7 +74,7 @@ class SSPA_Digests {
                 $snapshot['_overflow'] = true;
                 continue;
             }
-            $key = md5(sspa_sql_fingerprint(self::normalise($row['DIGEST_TEXT'])));
+            $key = md5(sspa_query_fingerprint(self::normalise($row['DIGEST_TEXT'])));
             $snapshot['digests'][$key] = array(
                 'text' => $row['DIGEST_TEXT'],
                 'calls' => (int) $row['COUNT_STAR'],

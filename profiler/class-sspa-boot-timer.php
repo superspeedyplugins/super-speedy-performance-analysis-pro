@@ -686,8 +686,8 @@ if (!class_exists('SSPA_Boot_Timer')) {
         private function assets() {
             $out = array();
             // Where WordPress says plugin and theme files are served from, not a literal wp-content.
-            $plugins_base = untrailingslashit(sspa_url_path(plugins_url())) . '/';
-            $themes_base = untrailingslashit(sspa_url_path(get_theme_root_uri())) . '/';
+            $plugins_base = untrailingslashit(sspa_location_path(plugins_url())) . '/';
+            $themes_base = untrailingslashit(sspa_location_path(get_theme_root_uri())) . '/';
             foreach (array('scripts' => 'wp_scripts', 'styles' => 'wp_styles') as $kind => $global_key) {
                 if (empty($GLOBALS[$global_key]) || !is_object($GLOBALS[$global_key])) {
                     continue;
@@ -701,7 +701,7 @@ if (!class_exists('SSPA_Boot_Timer')) {
                     if (empty($registry->registered[$handle]) || empty($registry->registered[$handle]->src)) {
                         continue; // alias handles (dependency bundles) carry no src
                     }
-                    $src = sspa_url_path(str_replace('\\', '/', (string) $registry->registered[$handle]->src));
+                    $src = sspa_location_path(str_replace('\\', '/', (string) $registry->registered[$handle]->src));
                     if (0 === strpos($src, $plugins_base) && '' !== ($slug = (string) strtok(substr($src, strlen($plugins_base)), '/'))) {
                         $component = $slug;
                     } elseif (0 === strpos($src, $themes_base)) {

@@ -614,7 +614,7 @@ if (!class_exists('SSPA_Capture')) {
                     // many components appear in its attribution chain.
                     'event_id' => 'q-' . ($i + 1),
                     'sql' => $full ? $e['sql'] : null,
-                    'fp' => sspa_sql_fingerprint($e['sql']),
+                    'fp' => sspa_query_fingerprint($e['sql']),
                     'ms' => round($e['ms'], 3),
                     'rows' => $e['rows'],
                     'err' => $e['err'],

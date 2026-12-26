@@ -371,7 +371,7 @@ class SSPA_Crawler {
                 break;
             }
             $location = wp_remote_retrieve_header($response, 'location');
-            if (!$location || sspa_is_login_url($location)) {
+            if (!$location || sspa_location_is_login($location)) {
                 break; // login bounce: hand to the blocked classifier below
             }
             $next_url = (0 === strpos($location, '/')) ? home_url($location) : $location;

@@ -17,8 +17,8 @@ require_once WP_PLUGIN_DIR . '/super-speedy-performance-analysis/profiler/finger
 
 $mysql_style = "SELECT `ID` FROM `wp_posts`   WHERE `post_type` = ? AND `post_status` = ?";
 $our_style = "SELECT ID FROM wp_posts WHERE post_type = 'product' AND post_status = 'publish'";
-$a = md5(sspa_sql_fingerprint(SSPA_Digests::normalise($mysql_style)));
-$b = md5(sspa_sql_fingerprint(SSPA_Digests::normalise($our_style)));
+$a = md5(sspa_query_fingerprint(SSPA_Digests::normalise($mysql_style)));
+$b = md5(sspa_query_fingerprint(SSPA_Digests::normalise($our_style)));
 sspa_t($a === $b, 'MySQL digest text and our captured SQL converge on one fingerprint key');
 
 sspa_t(SSPA_Digests::normalise('SELECT  `a`   FROM `b`') === 'SELECT a FROM b', 'normalise strips backticks and collapses whitespace');

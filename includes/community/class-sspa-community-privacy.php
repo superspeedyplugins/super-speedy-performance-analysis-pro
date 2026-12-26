@@ -78,7 +78,7 @@ class SSPA_Community_Privacy {
     public static function sql_fingerprint($sql) {
         require_once SSPA_PLUGIN_DIR . 'profiler/fingerprint.php';
         global $wpdb;
-        $fingerprint = sspa_sql_fingerprint((string) $sql);
+        $fingerprint = sspa_query_fingerprint((string) $sql);
         if (!empty($wpdb->prefix)) {
             $fingerprint = str_ireplace($wpdb->prefix, 'wp_', $fingerprint);
         }

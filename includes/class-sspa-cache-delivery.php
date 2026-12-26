@@ -502,7 +502,7 @@ class SSPA_Cache_Delivery {
             || isset($parts['user']) || isset($parts['pass']) || isset($parts['fragment'])) {
             return false;
         }
-        if (sspa_is_admin_url($url) || sspa_is_login_url($url) || sspa_is_rest_url($url)) {
+        if (sspa_location_is_admin($url) || sspa_location_is_login($url) || sspa_location_is_rest($url)) {
             return false;
         }
         if (function_exists('wc_get_page_permalink')) {

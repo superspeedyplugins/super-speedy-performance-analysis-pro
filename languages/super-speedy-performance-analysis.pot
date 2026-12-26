@@ -8,8 +8,8 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-26T14:10:03+00:00\n"
-"Project-Id-Version: Super Speedy Performance Analysis Pro 0.78.0\n"
+"POT-Creation-Date: 2026-12-26T19:19:27+00:00\n"
+"Project-Id-Version: Super Speedy Performance Analysis Pro 0.79.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/super-speedy-performance-analysis\n"
 "X-Domain: super-speedy-performance-analysis\n"
 "X-Generator: WP-CLI 3.0.1\n"
@@ -6972,16 +6972,16 @@ msgstr ""
 msgid "%ds"
 msgstr ""
 
-#: includes/class-sspa-install.php:57
+#: includes/class-sspa-install.php:66
 msgid "Cancelled because Performance Analysis was deactivated."
 msgstr ""
 
-#: includes/class-sspa-install.php:83
+#: includes/class-sspa-install.php:92
 msgid "Performance Analysis removed obsolete checkout email settings; synthetic emails now go to the administrator."
 msgstr ""
 
 #. translators: %s: the migration error reported by the failing operation.
-#: includes/class-sspa-install.php:91
+#: includes/class-sspa-install.php:100
 #, php-format
 msgid "Performance Analysis upgrade failed: %s. It will retry on your next wp-admin request."
 msgstr ""
@@ -9166,6 +9166,12 @@ msgstr ""
 msgid "Could not activate the traffic file atomically."
 msgstr ""
 
+#. translators: %s: the error reported by the failing operation.
+#: includes/traffic/class-sspa-traffic-helper.php:208
+#, php-format
+msgid "Performance Analysis could not take over the traffic recording started by the free plugin: %s It will retry on your next wp-admin request."
+msgstr ""
+
 #: super-speedy-performance-analysis.php:47
 msgid "Super Speedy Performance Analysis Pro is active, so the free Super Speedy Performance Analysis plugin is switched off and does nothing. Please deactivate and delete the free plugin. Pro keeps all your analyses and settings."
 msgstr ""
@@ -9177,11 +9183,11 @@ msgid "Two copies of Super Speedy Performance Analysis are active. Only the one 
 msgstr ""
 
 #: super-speedy-performance-analysis.php:57
-#: super-speedy-performance-analysis.php:178
+#: super-speedy-performance-analysis.php:179
 msgid "Go to Plugins"
 msgstr ""
 
-#: super-speedy-performance-analysis.php:176
+#: super-speedy-performance-analysis.php:177
 msgid "The free Super Speedy Performance Analysis plugin is still installed. Pro replaces it and keeps all your analyses and settings, so please delete the free plugin."
 msgstr ""
 

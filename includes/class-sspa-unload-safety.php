@@ -57,7 +57,7 @@ class SSPA_Unload_Safety {
         $slug = (string) $slug;
         $reasons = array();
 
-        if ('super-speedy-performance-analysis' === $slug || 'scalability-pro' === $slug) {
+        if (sspa_is_own_plugin($slug) || 'scalability-pro' === $slug) {
             return array('classification' => 'never', 'reasons' => array('self'));
         }
 

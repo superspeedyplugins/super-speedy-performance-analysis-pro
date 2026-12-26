@@ -15,6 +15,13 @@ if (!defined('SSPA_CORE_DIR')) {
     define('SSPA_CORE_DIR', ABSPATH);
 }
 
+if (!function_exists('sspa_is_own_plugin')) {
+    /** Whether a plugin folder is this plugin's: Pro and the free copy have different ones, and an owner can rename it. */
+    function sspa_is_own_plugin($folder) {
+        return in_array((string) $folder, array('super-speedy-performance-analysis', 'super-speedy-performance-analysis-pro', basename(dirname(__DIR__))), true);
+    }
+}
+
 // URL tests against the locations WordPress reports, never against literal core paths: the admin,
 // the login page and the REST prefix can all be moved or renamed (wp.org review round 3,
 // 19 November 2026). Loaded by the main plugin, the profiler and the traffic observer.

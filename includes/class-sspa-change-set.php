@@ -77,7 +77,7 @@ class SSPA_Change_Set {
         }
 
         $identity = self::plugin_identity($plugin);
-        if (!$identity || 'super-speedy-performance-analysis' === $identity['slug']) {
+        if (!$identity || sspa_is_own_plugin($identity['slug'])) {
             return null;
         }
         $action = sanitize_key($action);

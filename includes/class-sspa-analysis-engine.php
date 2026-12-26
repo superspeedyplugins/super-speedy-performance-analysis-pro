@@ -829,7 +829,7 @@ class SSPA_Analysis_Engine {
     }
 
     private function skip_component($component) {
-        return in_array($component, array('super-speedy-performance-analysis', 'mu:sspa-loader'), true);
+        return 'mu:sspa-loader' === $component || sspa_is_own_plugin($component);
     }
 
     /** The measured URL of a page key in this run: its base (full plugin set) profile's. */

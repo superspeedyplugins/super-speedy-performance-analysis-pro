@@ -79,7 +79,7 @@ class SSPA_Endpoint_Detail {
                 $callback = $entry['function']; $ref = $this->reflection($callback);
                 if (!$ref || !$ref->getFileName()) { continue; }
                 $plugin = $this->owner($ref->getFileName()); if ($plugin) { $this->ensure($plugin); }
-                if (!$plugin || strpos($plugin, 'super-speedy-performance-analysis/') === 0) { continue; }
+                if (!$plugin || sspa_is_own_plugin(dirname($plugin))) { continue; }
                 // A variadic wrapper cannot promise PHP reference semantics for these callbacks.
                 $references = $ref->returnsReference();
                 foreach ($ref->getParameters() as $parameter) { $references = $references || $parameter->isPassedByReference(); }
@@ -109,7 +109,7 @@ class SSPA_Endpoint_Detail {
                     $ref = $this->reflection($original);
                     if (!$ref || !$ref->getFileName()) { continue; }
                     $plugin = $this->owner($ref->getFileName()); if ($plugin) { $this->ensure($plugin); }
-                    if (!$plugin || strpos($plugin, 'super-speedy-performance-analysis/') === 0) { continue; }
+                    if (!$plugin || sspa_is_own_plugin(dirname($plugin))) { continue; }
                     if ($this->registrations >= 1000) { $this->truncated = true; break 3; }
                     $this->plugins[$plugin]['registered_hooks'][] = array('hook' => substr($hook, 0, 160), 'priority' => (int) $priority, 'accepted_args' => (int) $entry['accepted_args'], 'checkpoint' => $checkpoint);
                     $this->registrations++;

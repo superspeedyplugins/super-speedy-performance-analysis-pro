@@ -3,7 +3,7 @@ Contributors: dhilditch
 Tags: speed, performance, profiling, database, analysis
 Requires at least: 6.9
 Tested up to: 7.2
-Stable tag: 0.79.1
+Stable tag: 0.79.2
 Requires PHP: 7.4
 License: GPLv3
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
@@ -112,6 +112,10 @@ Apache ECharts 6.1.0 uses Apache-2.0; zrender 6.1.0 and the bundled d3 quantile 
 The chart bundle includes the licence and notice files; its reproducible source is in the public repository's `.build/echarts/` directory.
 
 == Changelog ==
+
+= 0.79.2 (26th December 2026) =
+* Fixed Pro including itself in the plugins it measures: it no longer appears in a page's plugin list, gets a Measure button or is offered to be switched off.
+* Fixed Pro's checkout test with "integrations" left out also leaving out the plugin's own marks on the test order.
 
 = 0.79.1 (26th December 2026) =
 * Improved how traffic recording, the profiler's helper files and plugin updates cope with a missing or damaged plugin file: your pages carry on as normal and the administrator is told what is wrong.

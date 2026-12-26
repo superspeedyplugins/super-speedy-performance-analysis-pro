@@ -313,7 +313,7 @@ class SSPA_Checkout_Flow {
     public static function unhook_integrations() {
         require_once SSPA_PLUGIN_DIR . 'profiler/class-sspa-component-map.php';
         $map = new SSPA_Component_Map();
-        $keep = array('core', 'woocommerce', 'super-speedy-performance-analysis', 'mu:sspa-loader');
+        $keep = array('core', 'woocommerce', 'mu:sspa-loader');
 
         foreach (SSPA_Checkout_Preflight::ORDER_HOOKS as $hook) {
             if (empty($GLOBALS['wp_filter'][$hook]) || !isset($GLOBALS['wp_filter'][$hook]->callbacks)) {
@@ -327,7 +327,7 @@ class SSPA_Checkout_Flow {
                         continue;
                     }
                     $cls = $map->classify_file($file);
-                    if (!in_array($cls['component'], $keep, true)) {
+                    if (!in_array($cls['component'], $keep, true) && !sspa_is_own_plugin($cls['component'])) {
                         remove_action($hook, $fn, $priority);
                     }
                 }

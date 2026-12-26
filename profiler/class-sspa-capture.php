@@ -572,7 +572,7 @@ if (!class_exists('SSPA_Capture')) {
             // Preserve the cost explicitly, outside the site's SQL ledger.
             $observer = array('count' => 0, 'total_ms' => 0);
             $entries = array_values(array_filter($entries, function ($entry) use (&$observer) {
-                if (in_array($entry['component'], array('mu:sspa-loader', 'super-speedy-performance-analysis'), true)) {
+                if ('mu:sspa-loader' === $entry['component'] || sspa_is_own_plugin($entry['component'])) {
                     $observer['count']++;
                     $observer['total_ms'] += $entry['ms'];
                     return false;

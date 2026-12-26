@@ -369,7 +369,7 @@ class SSPA_Plugins_Table {
                         ?>
                     </td>
                     <td>
-                        <?php if ('plugin' === $c['component_type'] && 'super-speedy-performance-analysis' !== $c['component'] && strpos($c['component'], 'mu:') !== 0) : ?>
+                        <?php if ('plugin' === $c['component_type'] && !sspa_is_own_plugin($c['component']) && strpos($c['component'], 'mu:') !== 0) : ?>
                             <button type="button" class="button button-small sspa-measure-plugin" data-plugin="<?php echo esc_attr($c['component']); ?>">
                                 <?php esc_html_e('Measure', 'super-speedy-performance-analysis'); ?>
                             </button>

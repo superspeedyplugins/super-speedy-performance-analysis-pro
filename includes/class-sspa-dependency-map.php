@@ -213,7 +213,7 @@ class SSPA_Dependency_Map {
             $active[] = dirname($file) !== '.' ? dirname($file) : basename($file, '.php');
         }
         $fragile = self::fragile();
-        $exclude = array_merge(array('super-speedy-performance-analysis'), $fragile);
+        $exclude = array_merge(array_filter($active, 'sspa_is_own_plugin'), $fragile);
 
         foreach (self::must_exclude_together() as $root => $group) {
             if (array_intersect($group, $fragile)) {

@@ -11,7 +11,7 @@ class SSPA_Page_Summary {
         $site_queries = array();
         foreach ($capture['sql']['queries'] as $query) {
             $owner = isset($query['component']) ? $query['component'] : '';
-            if (!in_array($owner, array('mu:sspa-loader', 'super-speedy-performance-analysis'), true)) { $site_queries[] = $query; continue; }
+            if ('mu:sspa-loader' !== $owner && !sspa_is_own_plugin($owner)) { $site_queries[] = $query; continue; }
             $observer['count']++;
             $observer['total_ms'] += (float) $query['ms'];
             if (!isset($owners[$owner])) $owners[$owner] = array('count' => 0, 'ms' => 0, 'rows' => 0);

@@ -616,7 +616,7 @@ class SSPA_Traffic_Hot_Path {
         if (defined('REST_REQUEST') && REST_REQUEST) {
             return in_array($method, array('GET', 'HEAD', 'OPTIONS'), true) ? SSPA_Traffic_Codes::SURFACE_REST_READ : SSPA_Traffic_Codes::SURFACE_REST_WRITE;
         }
-        if (sspa_is_login_url($path)) {
+        if (sspa_location_is_login($path)) {
             return SSPA_Traffic_Codes::SURFACE_LOGIN_OR_AUTH;
         }
         if (is_admin()) {

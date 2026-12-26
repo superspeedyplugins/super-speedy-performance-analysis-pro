@@ -699,7 +699,7 @@ class SSPA_Analysis_Engine {
                 if (empty($q['fp'])) {
                     continue;
                 }
-                $key = md5(sspa_sql_fingerprint(SSPA_Digests::normalise($q['fp'])));
+                $key = md5(sspa_query_fingerprint(SSPA_Digests::normalise($q['fp'])));
                 if (!isset($owners[$key])) {
                     $owners[$key] = array(
                         'component' => $q['component'],

@@ -76,7 +76,7 @@ foreach (array(
     'SELECT "opaque' => 'SELECT ?',
     'SELECT 1 /* opaque' => 'SELECT ?',
 ) as $sql => $expected) {
-    sspa_fleet_assert($expected === sspa_sql_fingerprint($sql), 'SQL lexical boundaries: ' . $expected);
+    sspa_fleet_assert($expected === sspa_query_fingerprint($sql), 'SQL lexical boundaries: ' . $expected);
 }
 $long_sql = 'SELECT ' . str_repeat('column1, ', 109) . '`abc/*note*/tail` FROM t';
 $long_fp = SSPA_Community_Privacy::sql_fingerprint($long_sql);

@@ -43,6 +43,15 @@ class SSPA_Install {
         SSPA_Probes::sweep_abandoned(true);
         // Remove everything we placed outside the plugin folder and restore any hold.
         SSPA_Traffic_Collection::deactivate();
+        // SSPA-PRO-START
+        // That withdrew permission to record until the next activation. An active wordpress.org copy
+        // takes over without being activated, so it is granted here, for new recordings only.
+        $free = 'super-speedy-performance-analysis/super-speedy-performance-analysis.php';
+        if (plugin_basename(SSPA_PLUGIN_FILE) !== $free && in_array($free, (array) get_option('active_plugins', array()), true)
+            && is_file(WP_PLUGIN_DIR . '/' . $free) && SSPA_Traffic_Authority::exists() && SSPA_Traffic_Authority::named_locks_supported()) {
+            SSPA_Traffic_Authority::activate();
+        }
+        // SSPA-PRO-END
         if ($network_wide || !is_multisite()) { SSPA_Helper_Files::remove_all(); }
         wp_clear_scheduled_hook('sspa_cleanup_event');
         wp_clear_scheduled_hook('sspa_submission_worker_event');

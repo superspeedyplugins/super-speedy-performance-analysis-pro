@@ -1168,7 +1168,7 @@ class SSPA_Markdown_Export {
 
     private static function sql_fingerprint($sql) {
         require_once SSPA_PLUGIN_DIR . 'profiler/fingerprint.php';
-        return sspa_sql_fingerprint((string) $sql);
+        return sspa_query_fingerprint((string) $sql);
     }
 
     private static function safe_detail($value) {

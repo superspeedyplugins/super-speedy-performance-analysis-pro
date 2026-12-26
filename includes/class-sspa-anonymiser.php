@@ -109,7 +109,7 @@ class SSPA_Anonymiser {
                     $safe['fingerprint'] = $evidence['fp'];
                 } elseif (isset($evidence['sql'])) {
                     require_once SSPA_PLUGIN_DIR . 'profiler/fingerprint.php';
-                    $safe['fingerprint'] = sspa_sql_fingerprint($evidence['sql']);
+                    $safe['fingerprint'] = sspa_query_fingerprint($evidence['sql']);
                 }
             }
             unset($f['evidence']);

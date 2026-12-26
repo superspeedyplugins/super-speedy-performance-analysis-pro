@@ -3,7 +3,7 @@ Contributors: dhilditch
 Tags: speed, performance, profiling, database, analysis
 Requires at least: 6.9
 Tested up to: 7.2
-Stable tag: 0.78.1
+Stable tag: 0.78.2
 Requires PHP: 7.4
 License: GPLv3
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
@@ -113,9 +113,9 @@ The chart bundle includes the licence and notice files; its reproducible source 
 
 == Changelog ==
 
-= 0.78.1 (26th December 2026) =
-* Fixed `Cannot redeclare function sspa_url_path()` when Pro is activated while the free plugin has a traffic recording running. The recording now carries on under Pro.
-* Fixed Start recording ending in a critical error in Pro on a site that had never recorded traffic.
+= 0.78.2 (26th December 2026) =
+* Fixed a PHP fatal error that could occur with Pro and the free plugin installed together. A running traffic recording now carries on under Pro.
+* Fixed traffic recordings not starting in Pro on some sites.
 
 = 0.78.0 (26th December 2026) =
 * Fixed the hourly cleanup never running again once its scheduled event was lost, which left old profiling rows in the options table. The event is now put back automatically and the next cleanup clears the leftover rows (customer report).

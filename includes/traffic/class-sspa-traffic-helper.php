@@ -185,6 +185,32 @@ class SSPA_Traffic_Helper {
         finally { SSPA_Ajax_Profile::$pending = $pending; }
     }
 
+    // SSPA-PRO-START
+    /**
+     * admin_init: a recording started by the wordpress.org copy names that copy's folder, and would
+     * stop without a word once the copy is deleted. Rebuild its observer from this copy; the
+     * recording carries on. Moving from another version already does this in the upgrade.
+     */
+    public static function repoint_on_admin() {
+        if (!current_user_can('manage_options') || !self::is_ours()
+            || false !== strpos((string) SSPA_Filesystem::get_contents(self::path()), addslashes(trailingslashit(SSPA_PLUGIN_DIR)) . 'traffic-observer/bootstrap.php')) {
+            return;
+        }
+        try {
+            $result = self::migrate_config();
+            $error = is_wp_error($result) ? $result->get_error_message() : '';
+        } catch (RuntimeException $exception) {
+            $error = $exception->getMessage();
+        }
+        if ('' !== $error) {
+            add_action('admin_notices', static function () use ($error) {
+                /* translators: %s: the error reported by the failing operation. */
+                echo '<div class="notice notice-error"><p>' . esc_html(sprintf(__('Performance Analysis could not take over the traffic recording started by the free plugin: %s It will retry on your next wp-admin request.', 'super-speedy-performance-analysis'), $error)) . '</p></div>';
+            });
+        }
+    }
+    // SSPA-PRO-END
+
     public static function remove($force = false) {
         return SSPA_Traffic_Authority::synchronized(true, static function() use ($force) {
             return self::remove_authorized($force);

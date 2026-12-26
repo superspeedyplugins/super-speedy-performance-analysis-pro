@@ -1,0 +1,99 @@
+#!/usr/bin/env bash
+# The wordpress.org edition and Pro together, and Pro alone, with a traffic recording running. From built zips.
+#
+#   bash .tests/editions/run.sh <wporg.zip> <pro.zip>
+#
+# tests-editions-screen     the wordpress.org edition records and has an analysis in progress; Pro is activated from the Plugins screen
+# tests-editions-cli        the same, with Pro activated by WP-CLI, so visitors arrive before any admin page is opened
+# tests-editions-first-pro  Pro alone starts its first recording, then the wordpress.org edition is activated beside it
+#
+# In each: every page answers 200 with no new PHP fatal, visits go on being recorded, and still are once the free copy is
+# deleted. Recordings are started by the screen's own request. The sites are left as they end; the next run resets them first.
+set -uo pipefail
+FREE_ZIP=$(readlink -f "${1:?wporg zip}"); PRO_ZIP=$(readlink -f "${2:?pro zip}")
+HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"; ROOT="$(cd "$HERE/../.." && pwd)"
+SLUG=super-speedy-performance-analysis; FAILED=0; NAME=
+pass() { echo "PASS: $NAME: $*"; }; fail() { echo "FAIL: $NAME: $*"; FAILED=1; }
+is() { [ "$1" = "$2" ] && pass "$3 ($1)" || fail "$3 (got '$1', expected '$2')"; }
+
+site() { # scenario
+    export SSPA_SCENARIO=$1; source "$ROOT/.tests/env.sh"
+    D=$SSPA_SITE_DIR; U=$SSPA_SITE_URL; LOG=$D/wp-content/debug.log; JAR=$(mktemp); NAME=$1
+    echo "=== $U"
+    case "$D" in /var/www/sites/*|/opt/homebrew/var/www/sites/*) ;; *) fail "refusing to use $D"; exit 1 ;; esac
+    local tool=create-site.sh; [ -f "$D/wp-config.php" ] && tool=reset-site.sh
+    "$WORKSPACE/tools/parallel-dev/bin/$tool" $SLUG "$1" > /dev/null 2>&1
+    # The copies must come from the zips, never from the checkout link a new site starts with.
+    local old f; old=$D/wp-content/checkout-link; mkdir -p "$old"
+    for f in "$D/wp-content/plugins/$SLUG" "$D/wp-content/plugins/$SLUG-pro" "$D"/wp-content/mu-plugins/sspa-*.php; do
+        if [ -e "$f" ] || [ -L "$f" ]; then mv "$f" "$old/"; fi
+    done
+}
+cli() { wp --path="$D" "$@"; }
+login() {
+    curl -s -o /dev/null -c "$JAR" "$U/wp-login.php"
+    curl -s -o /dev/null -b "$JAR" -c "$JAR" --data-urlencode "log=$ADMIN_USER" --data-urlencode "pwd=$ADMIN_PASS" -d "wp-submit=Log+In&testcookie=1" "$U/wp-login.php"
+    grep -q wordpress_logged_in "$JAR" || fail "could not log in"
+}
+record() {
+    local nonce answer
+    nonce=$(curl -s -b "$JAR" "$U/wp-admin/admin.php?page=sspa" | grep -o 'var sspa_admin = {[^;]*' | grep -o '"nonce":"[a-f0-9]*"' | head -1 | cut -d'"' -f4)
+    answer=$(curl -s -b "$JAR" -d "action=sspa_traffic_start&confirmed=1&duration=1h&nonce=$nonce" "$U/wp-admin/admin-ajax.php")
+    case "$answer" in
+        '{"success":true'*'"status":"running"'*) pass "a recording starts from the screen" ;;
+        *) fail "a recording starts from the screen: $(printf '%s' "$answer" | sed 's/<[^>]*>//g' | cut -c1-160)" ;;
+    esac
+}
+fatals() { local n; n=$(grep -ac "PHP Fatal error" "$LOG" 2>/dev/null); echo "${n:-0}"; }
+events() { cli db query "SELECT COUNT(*) FROM wp_sspa_traffic_events WHERE event_code = 14" --skip-column-names 2>/dev/null | tr -d '[:space:]'; }
+pages() { # step
+    local before p; before=$(fatals)
+    for p in / /wp-admin/plugins.php "/wp-admin/admin.php?page=sspa" /; do
+        is "$(curl -s -o /dev/null -b "$JAR" -m 60 -w '%{http_code}' "$U$p")" 200 "$1: $p answers"
+    done
+    is "$(( $(fatals) - before ))" 0 "$1: new PHP fatals"
+    [ "$(fatals)" = "$before" ] || grep -a "PHP Fatal error" "$LOG" | tail -1 | sed "s#$D##g" | cut -c1-300
+}
+# Every visit that arrives with a basket is stored; plain page views are only sampled.
+recorded() { # step
+    local before after i; before=$(events)
+    for i in 1 2 3; do curl -s -o /dev/null -b "woocommerce_items_in_cart=1" "$U/?visit=$i"; done
+    after=$(events); is "$(( ${after:-0} - ${before:-0} ))" 3 "$1: visits with a basket recorded"
+}
+names() { grep -oE "plugins/$SLUG(-pro)?/" "$D/wp-content/mu-plugins/$1" 2>/dev/null | sort -u | tr '\n' ' ' | sed 's/ $//'; }
+delete_free() {
+    cli plugin deactivate $SLUG > /dev/null 2>&1; cli plugin uninstall $SLUG > /dev/null 2>&1
+    [ -e "$D/wp-content/plugins/$SLUG" ] && fail "the free copy is still there"
+    pages "free copy deleted"; recorded "free copy deleted"
+}
+begin_free() {
+    cli plugin install "$FREE_ZIP" --activate > /dev/null 2>&1
+    is "$(cli plugin get $SLUG --field=status 2>/dev/null)" active "the wordpress.org edition is"
+    login; record
+    is "$(cli eval 'wp_set_current_user(1); $id = SSPA_Run_Controller::start(array("type" => "spot", "page_keys" => array("home"), "user_id" => 1)); echo is_wp_error($id) ? $id->get_error_message() : SSPA_Run_Controller::status($id)["status"];' 2>/dev/null | tail -1)" crawling "an analysis is"
+    pages "before Pro"; recorded "before Pro"
+}
+finish() { # the analysis the free copy started, then the takeover
+    is "$(cli eval 'global $wpdb; $id = (int) $wpdb->get_var($wpdb->prepare("SELECT MAX(id) FROM %i", SSPA_Schema::table("runs"))); $end = time() + 120; do { SSPA_Run_Controller::process_batch($id); $s = SSPA_Run_Controller::status($id); } while (in_array($s["status"], array("crawling", "analysing"), true) && time() < $end); echo $id ? $s["status"] . " " . basename(dirname(SSPA_PLUGIN_FILE)) : "none";' 2>/dev/null | tail -1)" "done $SLUG-pro" "the analysis the free copy started ends"
+    is "$(names sspa-traffic-observer.php)" "plugins/$SLUG-pro/" "the recorder names"
+    is "$(names sspa-loader.php)" "plugins/$SLUG-pro/" "the profiler loader names"
+}
+
+site tests-editions-screen; begin_free
+cli plugin install "$PRO_ZIP" > /dev/null 2>&1
+LINK=$(curl -s -b "$JAR" "$U/wp-admin/plugins.php" | grep -o 'href="plugins.php?action=activate[^"]*analysis-pro[^"]*"' | head -1 | sed -E 's/^href="//; s/"$//; s/&amp;/\&/g')
+[ -n "$LINK" ] && pass "the Plugins screen offers to activate Pro" || fail "no Activate link for Pro"
+curl -s -b "$JAR" -o /dev/null "$U/wp-admin/$LINK"
+pages "Pro activated"; recorded "Pro activated"; finish; delete_free
+
+site tests-editions-cli; begin_free
+cli plugin install "$PRO_ZIP" --activate > /dev/null 2>&1
+is "$(curl -s -o /dev/null -m 60 -w '%{http_code}' "$U/")" 200 "Pro activated by WP-CLI: the first visitor gets"
+recorded "before any admin page"; pages "Pro activated by WP-CLI"; finish; delete_free
+
+site tests-editions-first-pro
+cli plugin install "$PRO_ZIP" --activate > /dev/null 2>&1; login; record; pages "Pro alone"; recorded "Pro alone"
+cli plugin install "$FREE_ZIP" --activate > /dev/null 2>&1
+is "$(cli plugin get $SLUG --field=status 2>/dev/null)/$(cli plugin get $SLUG-pro --field=status 2>/dev/null)" active/active "free and Pro are"
+pages "both active"; recorded "both active"; delete_free
+exit $FAILED

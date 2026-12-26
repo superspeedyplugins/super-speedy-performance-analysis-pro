@@ -3,7 +3,7 @@ Contributors: dhilditch
 Tags: speed, performance, profiling, database, analysis
 Requires at least: 6.9
 Tested up to: 7.2
-Stable tag: 0.78.0
+Stable tag: 0.78.1
 Requires PHP: 7.4
 License: GPLv3
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
@@ -112,6 +112,10 @@ Apache ECharts 6.1.0 uses Apache-2.0; zrender 6.1.0 and the bundled d3 quantile 
 The chart bundle includes the licence and notice files; its reproducible source is in the public repository's `.build/echarts/` directory.
 
 == Changelog ==
+
+= 0.78.1 (26th December 2026) =
+* Fixed `Cannot redeclare function sspa_url_path()` when Pro is activated while the free plugin has a traffic recording running. The recording now carries on under Pro.
+* Fixed Start recording ending in a critical error in Pro on a site that had never recorded traffic.
 
 = 0.78.0 (26th December 2026) =
 * Fixed the hourly cleanup never running again once its scheduled event was lost, which left old profiling rows in the options table. The event is now put back automatically and the next cleanup clears the leftover rows (customer report).

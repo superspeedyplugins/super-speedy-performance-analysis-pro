@@ -32,6 +32,7 @@ $sspa_pins = array(
             '1.0.5' => '996e661aa4afa19fcce911a7719ea39fc06f4a33848621e148bd5e0796ed748c',
             '1.0.6' => '8f22c2c15b935e76adfbc70d93d8a75036c0fc4ec9efeddc0bb2313c6d99caf9',
             '1.0.7' => '563b046e8f7974fdde1fb54a0a0984ad93870d96b12738176674dc8522220cf7',
+            '1.0.8' => '8ca42a4bf3ba163661864f27515525553a41ec0a283c8a99043aa1e838c783a2',
         ),
     ),
     'dropins/db.php' => array(
@@ -44,6 +45,7 @@ $sspa_pins = array(
             '1.0.3' => '12f440a0c6d4ce4b1a32c5d054476ae29daeacaa0c708d893434339cfc92d6c7',
             '1.0.4' => 'ec20a09bd12acbae9a8aace04e748737196d89dc9e7f20636ab341d210c18a41',
             '1.0.5' => '4628fdcdfeeb3e2120435bcb19d216713015ae07eb41ed20e4ae674adec7191e',
+            '1.0.6' => 'd42aa33553803fc70a4645e8f7eb646832b4c73a57d63fcb4ddffc1c3c38b075',
         ),
     ),
 );

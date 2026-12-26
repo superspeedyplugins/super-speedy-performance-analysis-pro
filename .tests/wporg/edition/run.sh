@@ -108,7 +108,7 @@ read -r ABIL_N ABIL_W ABIL_SP _ <<<"$ABIL"
 [ "${ABIL_N:-0}" -ge 30 ] && pass "$ABIL_N abilities registered" || fail "abilities registered: $ABIL"
 check "$ABIL_W" "0" "every registered ability is read-only"
 check "$ABIL_SP" "-" "sspa/set-profiler is not registered"
-check "$(cli eval 'echo (has_action("sspa_watchdog_run") || has_action("upgrader_process_complete", array("SSPA_Watchdog", "after_update")) || wp_next_scheduled("sspa_watchdog_weekly")) ? "hooked" : "-";' 2>&1 | tail -1)" "-" "no watchdog hook or weekly event in the wp.org edition"
+check "$(cli eval 'echo (has_action("sspa_watchdog_run") || class_exists("SSPA_Watchdog") || wp_next_scheduled("sspa_watchdog_weekly")) ? "hooked" : "-";' 2>&1 | tail -1)" "-" "no watchdog hook or weekly event in the wp.org edition"
 CAP=$(cli eval '$c = SSPA_Abilities_Control::exec_capabilities(array()); $all = wp_json_encode(array($c["workflows"], $c["notes"], $c["prerequisites"]["wp_cron"])); echo (false === strpos($all, "advance-run") && false === strpos($all, "set-profiler") && false === strpos($all, "run-analysis")) ? "clean" : $all;' 2>&1 | tail -1)
 check "$CAP" "clean" "get-capabilities names no ability this edition does not have"
 

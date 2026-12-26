@@ -18,6 +18,22 @@ class SSPA_Traffic_Helper {
         return dirname(self::config_path()) . '/' . self::STOPPED_FILE;
     }
 
+    /** '' while an older copy's recorder is the one loaded: it does not pause. */
+    private static function paused_path() {
+        return method_exists('SSPA_Traffic_Authority', 'pause_age') ? dirname(self::config_path()) . '/' . SSPA_Traffic_Authority::PAUSED_FILE : '';
+    }
+
+    public static function is_paused() {
+        $path = self::paused_path();
+        return '' !== $path && self::is_ours() && null !== SSPA_Traffic_Authority::pause_age($path);
+    }
+
+    /** How often a collection's recording stood still because the tables it writes to were locked. */
+    public static function pauses($collection_id, $recording) {
+        $path = self::paused_path();
+        return '' === $path ? 0 : SSPA_Traffic_Authority::pauses((string) get_option(SSPA_Traffic_Authority::option($collection_id), ''), $recording ? $path : '');
+    }
+
     public static function is_ours($path = null) {
         $path = $path ?: self::path();
         if (!is_file($path)) {
@@ -97,7 +113,7 @@ class SSPA_Traffic_Helper {
             return new WP_Error('sspa_traffic_config_dir', __('Could not create the traffic configuration directory.', 'super-speedy-performance-analysis'));
         }
         $json = wp_json_encode($safe);
-        $written = self::atomic_write($config_path, $json, 0600);
+        $written = SSPA_File_Replacement::replace($config_path, $json, 0600);
         if (is_wp_error($written)) {
             return $written;
         }
@@ -106,13 +122,12 @@ class SSPA_Traffic_Helper {
             // phpcs:ignore WordPress.WP.AlternativeFunctions.unlink_unlink -- removes only this plugin's own observer stop-flag.
             SSPA_Filesystem::direct()->delete(self::stopped_path());
         }
-        $written = self::atomic_write(self::path(), $content, 0644);
+        $written = SSPA_File_Replacement::replace(self::path(), $content);
         if (is_wp_error($written)) {
             return $written;
         }
-        if (function_exists('opcache_invalidate')) {
-            @opcache_invalidate(self::path(), true);
-        }
+        // The recorder works again, so what the last fault said no longer holds.
+        delete_option(SSPA_Traffic_Fault::OPTION);
         return true;
     }
 
@@ -140,24 +155,6 @@ class SSPA_Traffic_Helper {
     public static function config_path() {
         $uploads = wp_upload_dir(null, false);
         return $uploads['basedir'] . '/super-speedy-performance-analysis/traffic-config.json';
-    }
-
-    private static function atomic_write($path, $content, $mode) {
-        $temporary = $path . '.tmp-' . wp_generate_password(12, false, false);
-        try {
-            if (!SSPA_Filesystem::direct()->touch($temporary) || !SSPA_Filesystem::direct()->chmod($temporary, $mode)) {
-                return new WP_Error('sspa_traffic_permissions', __('Could not secure the temporary traffic file.', 'super-speedy-performance-analysis'));
-            }
-            if (!SSPA_Filesystem::put_contents($temporary, $content, $mode)) {
-                return new WP_Error('sspa_traffic_write', __('Could not write the traffic file with safe permissions.', 'super-speedy-performance-analysis'));
-            }
-            if (!rename($temporary, $path)) { // phpcs:ignore WordPress.WP.AlternativeFunctions.rename_rename -- atomic publish of a fully written file, so the observer never reads a partial configuration; WP_Filesystem::move() is not atomic.
-                return new WP_Error('sspa_traffic_rename', __('Could not activate the traffic file atomically.', 'super-speedy-performance-analysis'));
-            }
-            return true;
-        } finally {
-            if (is_file($temporary)) { SSPA_Filesystem::direct()->delete($temporary); }
-        }
     }
 
     /** Rebuild old generated configuration from durable collection state, never eval it. */
@@ -241,9 +238,10 @@ class SSPA_Traffic_Helper {
             // phpcs:ignore WordPress.WP.AlternativeFunctions.unlink_unlink -- removes only the observer mu-plugin this plugin wrote.
             $removed = @SSPA_Filesystem::direct()->delete(self::path()) && $removed;
         }
-        if (is_file(self::stopped_path())) {
-            // phpcs:ignore WordPress.WP.AlternativeFunctions.unlink_unlink -- removes only this plugin's own observer stop-flag.
-            @SSPA_Filesystem::direct()->delete(self::stopped_path());
+        foreach (array(self::stopped_path(), self::paused_path()) as $marker) {
+            if (is_file($marker)) {
+                @SSPA_Filesystem::direct()->delete($marker);
+            }
         }
         if (function_exists('opcache_invalidate')) {
             @opcache_invalidate(self::path(), true);
@@ -264,12 +262,13 @@ class SSPA_Traffic_Helper {
     }
 
     public static function state() {
-        if (self::is_ours(self::path())) {
+        // An observer that could not delete itself has no configuration left, and does nothing.
+        if (self::is_ours(self::path()) && !(is_file(self::stopped_path()) && !is_file(self::config_path()))) {
             return 'active';
         }
         if (is_file(self::stopped_path())) {
             $reason = sanitize_key((string) SSPA_Filesystem::get_contents(self::stopped_path()));
-            return in_array($reason, array('event_limit', 'database_error'), true) ? $reason : 'stopped';
+            return isset(SSPA_Traffic_Fault::recorder_stops()[$reason]) ? $reason : 'stopped';
         }
         return 'absent';
     }

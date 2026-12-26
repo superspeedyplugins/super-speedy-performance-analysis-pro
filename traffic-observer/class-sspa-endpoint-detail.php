@@ -21,23 +21,23 @@ class SSPA_Endpoint_Detail {
         }
         $this->actions = array('plugins_loaded', 'after_setup_theme', 'init', 'wp_loaded', 'admin_init', 'rest_api_init');
         if ($action) { $this->actions[] = $action; if (strpos($action, 'wp_ajax_') === 0) { $this->actions[] = 'wp_ajax_nopriv_' . substr($action, 8); } }
-        add_action('muplugins_loaded', function () { $this->last = microtime(true); }, PHP_INT_MAX);
-        add_action('plugin_loaded', array($this, 'included'), PHP_INT_MIN);
-        add_action('all', array($this, 'dispatch'), PHP_INT_MIN, 1);
+        add_action('muplugins_loaded', SSPA_Traffic_Hot_Path::guard(function () { $this->last = microtime(true); }), PHP_INT_MAX);
+        add_action('plugin_loaded', SSPA_Traffic_Hot_Path::guard(array($this, 'included')), PHP_INT_MIN);
+        add_action('all', SSPA_Traffic_Hot_Path::guard(array($this, 'dispatch')), PHP_INT_MIN, 1);
         foreach (array('plugins_loaded', 'wp_loaded') as $checkpoint) {
-            add_action($checkpoint, function () use ($checkpoint) { $this->snapshot($checkpoint); }, PHP_INT_MAX);
+            add_action($checkpoint, SSPA_Traffic_Hot_Path::guard(function () use ($checkpoint) { $this->snapshot($checkpoint); }), PHP_INT_MAX);
         }
-        add_filter('query', function ($sql) { $this->io('sql_count'); return $sql; }, PHP_INT_MIN);
-        add_filter('pre_http_request', function ($pre, $args, $url) {
+        add_filter('query', SSPA_Traffic_Hot_Path::guard(function ($sql) { $this->io('sql_count'); return $sql; }), PHP_INT_MIN);
+        add_filter('pre_http_request', SSPA_Traffic_Hot_Path::guard(function ($pre, $args, $url) {
             $plugin = $this->caller();
             if ($plugin) { $this->plugins[$plugin]['io']['http_count']++; $this->http[hash('sha256', $url)][] = array($plugin, microtime(true)); }
             return $pre;
-        }, PHP_INT_MIN, 3);
-        add_action('http_api_debug', function ($response, $context, $class, $args, $url) {
+        }), PHP_INT_MIN, 3);
+        add_action('http_api_debug', SSPA_Traffic_Hot_Path::guard(function ($response, $context, $class, $args, $url) {
             $key = hash('sha256', $url);
             if (!empty($this->http[$key])) { $start = array_pop($this->http[$key]); $this->plugins[$start[0]]['io']['http_timed_count']++; $this->plugins[$start[0]]['io']['http_ms'] += (microtime(true) - $start[1]) * 1000; }
-        }, PHP_INT_MAX, 5);
-        add_filter('wp_mail', function ($args) { $this->io('mail_count'); return $args; }, PHP_INT_MIN);
+        }), PHP_INT_MAX, 5);
+        add_filter('wp_mail', SSPA_Traffic_Hot_Path::guard(function ($args) { $this->io('mail_count'); return $args; }), PHP_INT_MIN);
     }
     public function included($file) {
         $start = microtime(true); $plugin = plugin_basename($file);

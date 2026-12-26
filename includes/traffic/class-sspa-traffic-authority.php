@@ -24,6 +24,15 @@ class SSPA_Traffic_Authority {
     const READER_TIMEOUT = 1;
     const WRITER_TIMEOUT = 30;
     const SKIPS_PREFIX = 'sspa_traffic_lock_skips_';
+    const PAUSES_PREFIX = 'sspa_traffic_lock_pauses_';
+    const PAUSED_FILE = 'sspa-traffic-observer.paused';
+    /** After a write waited for a locked table, nothing is recorded for this many seconds. */
+    const PAUSE = 60;
+    /** This request is the one trying again after a pause. */
+    private static $retrying = false;
+    private static $short_waits = false;
+    /** An error has stopped the recording in this request. */
+    private static $stopped = false;
     /** @var string[] Lock names held by this request, in acquisition order. */
     private static $held = array();
     private static $exclusive = false;
@@ -204,7 +213,12 @@ class SSPA_Traffic_Authority {
     /** Called under the start exclusive lock, before creating any collection row. */
     public static function generation() {
         return self::synchronized(true, static function() {
-            $state = self::read();
+            try {
+                $state = self::read();
+            } catch (RuntimeException $damaged) {
+                // Already reported when it stopped the recording. An administrator is starting again.
+                $state = null;
+            }
             if (!$state) {
                 // First start after upgrading an already-active plugin.
                 if (!self::plugin_active()) {
@@ -237,44 +251,166 @@ class SSPA_Traffic_Authority {
      * The reader lock remains held through both event and endpoint writes. A request that cannot
      * get a reader slot within READER_TIMEOUT is not observed, and is counted for its collection
      * so the loss is reported (skips()), never silent.
+     *
+     * Everything the recorder does runs in here, inside visitors' requests, so nothing thrown leaves
+     * it: a locked table pauses the recording, and any other error stops it (SSPA_Traffic_Fault).
      */
     public static function observe($config, $callback) {
-        if (empty($config['generation'])) {
+        if (empty($config['generation']) || self::$stopped) {
             return false;
         }
         try {
+            if (self::paused($config)) {
+                return false;
+            }
             return self::synchronized(false, static function() use ($config, $callback) {
-                if (!self::permits($config['generation'])) {
+                // Asked again: another request may have found a locked table while this one waited.
+                if (!self::permits($config['generation']) || self::paused($config)) {
                     return false;
                 }
                 return call_user_func($callback);
             });
         } catch (SSPA_Traffic_Lock_Busy $busy) {
-            self::count_skip($config['generation']);
+            try {
+                if (!self::paused($config)) {
+                    self::count_up(self::counter(self::SKIPS_PREFIX, $config['generation']));
+                }
+            } catch (Throwable $error) {
+                self::stop($config, $error);
+            }
             return false;
         } catch (SSPA_Traffic_Lock_Unsupported $unsupported) {
+            return false;
+        } catch (SSPA_Traffic_Tables_Locked $locked) {
+            self::pause($config);
+            return false;
+        } catch (Throwable $error) {
+            self::stop($config, $error);
             return false;
         }
     }
 
-    private static function skips_option($generation) {
-        return self::SKIPS_PREFIX . substr(md5((string) $generation), 0, 24);
+    /** Stop the recording because of an error, once per request. */
+    public static function stop($config, $error) {
+        if (self::$stopped) {
+            return;
+        }
+        self::$stopped = true;
+        $file = __DIR__ . '/class-sspa-traffic-fault.php';
+        if (class_exists('SSPA_Traffic_Fault', false) || (is_readable($file) && false !== include_once $file)) {
+            SSPA_Traffic_Fault::stop($config, $error, $error instanceof SSPA_Traffic_Write_Failed ? 'database_error' : SSPA_Traffic_Fault::REASON);
+        } else {
+            error_log('Super Speedy Performance Analysis did not record this request: ' . $error->getMessage()); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log -- only when an error meets a missing file of our own, and the recorder cannot remove itself.
+        }
     }
 
-    /** One atomic statement, so concurrent skipped requests are all counted. */
-    private static function count_skip($generation) {
+    public static function is_stopped() {
+        return self::$stopped;
+    }
+
+    /**
+     * Run the recorder's own writes with a one second limit on waiting for a locked table or row, then
+     * put back whatever limits the connection had: other plugins go on using it.
+     */
+    public static function with_short_waits($callback) {
         global $wpdb;
-        $wpdb->query($wpdb->prepare(
-            "INSERT INTO {$wpdb->options} (option_name, option_value, autoload) VALUES (%s, '1', 'off')
-             ON DUPLICATE KEY UPDATE option_value = option_value + 1",
-            self::skips_option($generation)
-        ));
+        if (self::$short_waits) {
+            return call_user_func($callback);
+        }
+        $suppressed = $wpdb->suppress_errors(true);
+        self::$short_waits = true;
+        $limited = false;
+        try {
+            $limited = false !== $wpdb->query('SET @sspa_table_wait = @@SESSION.lock_wait_timeout, @sspa_row_wait = @@SESSION.innodb_lock_wait_timeout, SESSION lock_wait_timeout = 1, SESSION innodb_lock_wait_timeout = 1');
+            if (!$limited) {
+                throw new RuntimeException('The database refused a limit on lock waits: ' . $wpdb->last_error);
+            }
+            return call_user_func($callback);
+        } finally {
+            if ($limited) {
+                // Fails, harmlessly, only when the connection was replaced: a new one has its own limits.
+                $wpdb->query('SET SESSION lock_wait_timeout = @sspa_table_wait, SESSION innodb_lock_wait_timeout = @sspa_row_wait');
+            }
+            self::$short_waits = false;
+            $wpdb->suppress_errors($suppressed);
+        }
+    }
+
+    private static function paused_file($config) {
+        return empty($config['stopped_path']) || !is_string($config['stopped_path']) ? '' : dirname($config['stopped_path']) . '/' . self::PAUSED_FILE;
+    }
+
+    /** Seconds since the recording was paused, or null when it is not. */
+    public static function pause_age($file) {
+        clearstatcache(true, $file);
+        return '' !== $file && is_file($file) ? max(0, time() - (int) filemtime($file)) : null;
+    }
+
+    private static function paused($config) {
+        if (self::$retrying) {
+            return false;
+        }
+        $file = self::paused_file($config);
+        $age = self::pause_age($file);
+        if (null === $age) {
+            return false;
+        }
+        if ($age < self::PAUSE) {
+            return true;
+        }
+        // One request tries again; touching the file keeps the others out meanwhile.
+        self::$retrying = true;
+        @touch($file); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_touch -- this plugin's own marker, inside a visitor's request.
+        return false;
+    }
+
+    private static function pause($config) {
+        $file = self::paused_file($config);
+        if ('' === $file || !@touch($file)) { // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_touch -- this plugin's own marker, inside a visitor's request.
+            self::stop($config, new RuntimeException('The recording tables are locked and the recording could not be paused.'));
+        }
+    }
+
+    /** The write after a pause worked: carry on, and count the pause for the report. */
+    public static function resumed($config) {
+        if (!self::$retrying) {
+            return;
+        }
+        self::$retrying = false;
+        if (wp_delete_file(self::paused_file($config)) !== false) {
+            self::count_up(self::counter(self::PAUSES_PREFIX, $config['generation']));
+        }
+    }
+
+    /** Pauses that have ended, plus one still going on. */
+    public static function pauses($generation, $file) {
+        return self::counted(self::counter(self::PAUSES_PREFIX, $generation)) + (null === self::pause_age($file) ? 0 : 1);
+    }
+
+    private static function counter($prefix, $generation) {
+        return $prefix . substr(md5((string) $generation), 0, 24);
+    }
+
+    /** One atomic statement, so concurrent requests are all counted. */
+    private static function count_up($option) {
+        self::with_short_waits(static function () use ($option) {
+            global $wpdb;
+            $wpdb->query($wpdb->prepare(
+                "INSERT INTO {$wpdb->options} (option_name, option_value, autoload) VALUES (%s, '1', 'off')
+                 ON DUPLICATE KEY UPDATE option_value = option_value + 1",
+                $option
+            ));
+        });
+    }
+
+    private static function counted($option) {
+        global $wpdb;
+        return (int) $wpdb->get_var($wpdb->prepare("SELECT option_value FROM {$wpdb->options} WHERE option_name = %s", $option));
     }
 
     /** Requests a collection could not observe because every attempt timed out on its reader slot. */
     public static function skips($generation) {
-        global $wpdb;
-        return (int) $wpdb->get_var($wpdb->prepare("SELECT option_value FROM {$wpdb->options} WHERE option_name = %s", self::skips_option($generation)));
+        return self::counted(self::counter(self::SKIPS_PREFIX, $generation));
     }
 
     public static function option($collection_id) {
@@ -284,6 +420,12 @@ class SSPA_Traffic_Authority {
 
 /** A reader could not get its slot in time: skip observing this request. */
 class SSPA_Traffic_Lock_Busy extends RuntimeException {}
+
+/** A table the recorder writes to stayed locked: pause the recording. */
+class SSPA_Traffic_Tables_Locked extends RuntimeException {}
+
+/** The database refused a write for any other reason. */
+class SSPA_Traffic_Write_Failed extends RuntimeException {}
 
 /** The database has no named locks (SQLite): Traffic collection does not run here. */
 class SSPA_Traffic_Lock_Unsupported extends RuntimeException {}

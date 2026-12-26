@@ -26,11 +26,11 @@ class SSPA_Admin_Bar {
     const BYPASS_COOKIE = 'sspa_bypass_cache';
 
     public static function register() {
-        add_action('admin_bar_menu', array(__CLASS__, 'nodes'), 80);
+        add_action('admin_bar_menu', SSPA_Bootstrap::late(__CLASS__, 'nodes'), 80);
         add_action('admin_post_' . self::ACTION, array(__CLASS__, 'handle'));
-        add_action('admin_enqueue_scripts', array(__CLASS__, 'styles'));
-        add_action('wp_enqueue_scripts', array(__CLASS__, 'styles'));
-        add_action('admin_notices', array(__CLASS__, 'result_notice'));
+        add_action('admin_enqueue_scripts', SSPA_Bootstrap::late(__CLASS__, 'styles'));
+        add_action('wp_enqueue_scripts', SSPA_Bootstrap::late(__CLASS__, 'styles'));
+        add_action('admin_notices', SSPA_Bootstrap::late(__CLASS__, 'result_notice'));
     }
 
     private static function allowed() {

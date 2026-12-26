@@ -108,7 +108,7 @@ class SSPA_Adhoc {
             wp_enqueue_script('sspa-adhoc');
         } elseif (!has_action('admin_enqueue_scripts', array(__CLASS__, 'lazy_loader'))) {
             // Late, so an eager enqueue on the same screen (Analyse update/save) wins.
-            add_action('admin_enqueue_scripts', array(__CLASS__, 'lazy_loader'), 999);
+            add_action('admin_enqueue_scripts', SSPA_Bootstrap::late(__CLASS__, 'lazy_loader'), 999);
         }
         wp_set_script_translations('sspa-adhoc', 'super-speedy-performance-analysis');
         $sspa_logo = '';

@@ -30,7 +30,11 @@ class SSPA_Traffic_Hot_Path {
         if (empty($config['generation']) && !empty($config['collection_id'])) {
             add_action('plugins_loaded', static function() use ($config) {
                 if (class_exists('SSPA_Traffic_Collection')) {
-                    SSPA_Traffic_Collection::retire_legacy_observer((int) $config['collection_id']);
+                    try {
+                        SSPA_Traffic_Collection::retire_legacy_observer((int) $config['collection_id']);
+                    } catch (Throwable $error) {
+                        SSPA_Traffic_Authority::stop($config, $error);
+                    }
                 }
             });
         }
@@ -38,16 +42,49 @@ class SSPA_Traffic_Hot_Path {
         if (!SSPA_Traffic_Authority::observe($config, static function() { return true; })) {
             return;
         }
+        self::$config = $config;
+        call_user_func(self::step('start'), $config, $observer_entry);
+    }
+
+    /**
+     * Everything the recorder hooks runs inside a visitor's request, so every callback is wrapped in this:
+     * an error stops the recording and leaves the request alone, and a filter passes its value through.
+     */
+    public static function guard($callback) {
+        return static function(...$arguments) use ($callback) {
+            if (!SSPA_Traffic_Authority::is_stopped()) {
+                try {
+                    return $callback(...$arguments);
+                } catch (Throwable $error) {
+                    SSPA_Traffic_Authority::stop(self::$config, $error);
+                }
+            }
+            return isset($arguments[0]) ? $arguments[0] : null;
+        };
+    }
+
+    private static function step($step) {
+        return self::guard(array(__CLASS__, $step));
+    }
+
+    /** Load one of the recorder's own files. Checked first, because PHP 7.4 cannot catch a require that finds nothing. */
+    public static function load($file) {
+        if (!is_readable(plugin_dir_path(__DIR__) . $file)) {
+            throw new RuntimeException(esc_html(basename($file) . ' is missing.'));
+        }
+        require_once plugin_dir_path(__DIR__) . $file;
+    }
+
+    private static function start($config, $observer_entry) {
         if (!is_array($config) || empty($config['collection_id']) || empty($config['table'])) {
             return;
         }
         if (is_multisite() || (int) get_current_blog_id() !== (int) $config['blog_id']) {
             return;
         }
-        self::$config = $config;
         self::$started_ns = function_exists('hrtime') ? hrtime(true) : (int) round(microtime(true) * 1000000000);
         if (!empty($config['ajax_profile']) && time() <= (int) $config['collect_until']) {
-            require_once __DIR__ . '/class-sspa-ajax-measurement.php';
+            self::load('traffic-observer/class-sspa-ajax-measurement.php');
             self::$ajax_measurement = new SSPA_Ajax_Measurement($config['ajax_profile'], $observer_entry);
         }
         self::$started_usage = function_exists('getrusage') ? getrusage() : null;
@@ -60,12 +97,12 @@ class SSPA_Traffic_Hot_Path {
             );
         }
 
-        add_action('plugins_loaded', array(__CLASS__, 'register_woo_hooks'), 100);
-		add_action('init', array(__CLASS__, 'resolve_ajax_endpoint'), PHP_INT_MAX);
-		add_filter('rest_request_before_callbacks', array(__CLASS__, 'rest_endpoint_start'), PHP_INT_MIN, 3);
-		add_filter('rest_request_after_callbacks', array(__CLASS__, 'rest_endpoint_finish'), PHP_INT_MAX, 3);
-		add_filter('wp_die_ajax_handler', array(__CLASS__, 'wrap_ajax_die_handler'), PHP_INT_MAX);
-        add_action('wp', array(__CLASS__, 'capture_context'), PHP_INT_MAX);
+        add_action('plugins_loaded', self::step('register_woo_hooks'), 100);
+		add_action('init', self::step('resolve_ajax_endpoint'), PHP_INT_MAX);
+		add_filter('rest_request_before_callbacks', self::step('rest_endpoint_start'), PHP_INT_MIN, 3);
+		add_filter('rest_request_after_callbacks', self::step('rest_endpoint_finish'), PHP_INT_MAX, 3);
+		add_filter('wp_die_ajax_handler', self::step('wrap_ajax_die_handler'), PHP_INT_MAX);
+        add_action('wp', self::step('capture_context'), PHP_INT_MAX);
         add_action('shutdown', array(__CLASS__, 'flush'), PHP_INT_MAX);
     }
 
@@ -75,16 +112,16 @@ class SSPA_Traffic_Hot_Path {
         }
         if (self::collecting_requests()) {
             if (!self::$basket_was_non_empty) {
-                add_action('woocommerce_cart_loaded_from_session', array(__CLASS__, 'basket_loaded'), 100);
+                add_action('woocommerce_cart_loaded_from_session', self::step('basket_loaded'), 100);
             }
-            add_action('woocommerce_add_to_cart', array(__CLASS__, 'basket_added'), 100, 6);
-            add_action('woocommerce_cart_emptied', array(__CLASS__, 'basket_emptied'), 100);
-            add_action('woocommerce_checkout_order_created', array(__CLASS__, 'order_created'), 100);
-            add_action('woocommerce_store_api_checkout_order_processed', array(__CLASS__, 'order_created'), 100);
+            add_action('woocommerce_add_to_cart', self::step('basket_added'), 100, 6);
+            add_action('woocommerce_cart_emptied', self::step('basket_emptied'), 100);
+            add_action('woocommerce_checkout_order_created', self::step('order_created'), 100);
+            add_action('woocommerce_store_api_checkout_order_processed', self::step('order_created'), 100);
         }
         // These may arrive asynchronously during the bounded outcome window.
-        add_action('woocommerce_payment_complete', array(__CLASS__, 'payment_completed'), 100);
-        add_action('woocommerce_order_status_changed', array(__CLASS__, 'order_status_changed'), 100, 4);
+        add_action('woocommerce_payment_complete', self::step('payment_completed'), 100);
+        add_action('woocommerce_order_status_changed', self::step('order_status_changed'), 100, 4);
     }
 
     public static function capture_context() {
@@ -221,10 +258,18 @@ class SSPA_Traffic_Hot_Path {
                 $rows[] = self::event_row($event, $context, $surface, $page_class, $ssf_protection, $observer_us);
             }
         }
-		if ($rows) {
-			self::insert_rows($rows);
+		// The page is already sent, but this request still holds a PHP worker: never wait long.
+		$queries = isset($GLOBALS['wpdb']->num_queries) ? (int) $GLOBALS['wpdb']->num_queries : null;
+		$endpoint = self::collecting_requests() && self::$endpoint_identity;
+		if ($rows || $endpoint) {
+			SSPA_Traffic_Authority::with_short_waits(static function() use ($rows, $observer_us, $queries) {
+				if ($rows) {
+					self::insert_rows($rows);
+				}
+				self::insert_endpoint_observation($observer_us, $queries);
+			});
 		}
-		self::insert_endpoint_observation($observer_us);
+		SSPA_Traffic_Authority::resumed(self::$config);
     }
 
 	/** Resolve only registered AJAX action identities; arbitrary request values never persist. */
@@ -271,7 +316,7 @@ class SSPA_Traffic_Hot_Path {
 		if (self::$endpoint_identity) { return; }
 		self::$endpoint_identity = $identity;
 		if ($hook) {
-			add_action($hook, array(__CLASS__, 'endpoint_handler_start'), PHP_INT_MIN);
+			add_action($hook, self::step('endpoint_handler_start'), PHP_INT_MIN);
 		}
 	}
 
@@ -328,7 +373,7 @@ class SSPA_Traffic_Hot_Path {
 		return '';
 	}
 
-	private static function insert_endpoint_observation($observer_us) {
+	private static function insert_endpoint_observation($observer_us, $queries) {
 		if (!self::collecting_requests() || !self::$endpoint_identity || empty(self::$config['endpoint_table']) || empty(self::$config['endpoint_id_stop'])) { return; }
 		global $wpdb;
 		$now_ns = function_exists('hrtime') ? hrtime(true) : (int) round(microtime(true) * 1000000000);
@@ -349,13 +394,13 @@ class SSPA_Traffic_Hot_Path {
 			'status_code' => min(999, max(0, (int) http_response_code())),
 			'wall_ms' => $wall_ms,
 			'cpu_us' => self::cpu_delta_us(),
-			'query_count' => isset($GLOBALS['wpdb']->num_queries) ? min(16777215, max(0, (int) $GLOBALS['wpdb']->num_queries)) : null,
+			'query_count' => null === $queries ? null : min(16777215, max(0, $queries)),
 			'handler_ms' => $handler_ms,
 			'observer_us' => min(16777215, max(0, (int) $observer_us)),
 			'boundary' => self::$endpoint_boundary,
             'measurement_json' => $measurement ? wp_json_encode($measurement) : null,
 		));
-		if (false === $inserted) { self::retire('database_error'); return; }
+		if (false === $inserted) { self::write_failed(); }
 		if ((int) $wpdb->insert_id >= (int) self::$config['endpoint_id_stop']) { self::retire('event_limit'); }
 	}
 
@@ -780,8 +825,7 @@ class SSPA_Traffic_Hot_Path {
                 'flags' => (int) $row['flags'],
             ), array('%d', '%d', '%s', '%s', '%s', '%s', '%d', '%d', '%d', '%d', '%d', '%d', '%d', '%d', '%d', '%d', '%d', '%d', '%s', '%d'));
             if (false === $inserted) {
-                self::retire('database_error');
-                return;
+                self::write_failed();
             }
             // Each insert supplies its own actual id, including non-unit increment setups.
             if ((int) $wpdb->insert_id >= (int) self::$config['event_id_stop']) {
@@ -792,17 +836,18 @@ class SSPA_Traffic_Hot_Path {
     }
 
     private static function retire($reason) {
-        $observer = self::$config['observer_path'];
-        $stopped = self::$config['stopped_path'];
-        if (is_file($observer)) {
-            // phpcs:ignore WordPress.WP.AlternativeFunctions.rename_rename -- retirement path inside the observer's hot path; runs before the plugin (and WP_Filesystem) is available and must stay dependency-free.
-            require_once plugin_dir_path(__DIR__) . 'includes/class-sspa-filesystem.php';
-            if (!SSPA_Filesystem::put_contents($stopped, sanitize_key($reason), 0600) || !SSPA_Filesystem::direct()->delete($observer)) {
-                update_option('sspa_traffic_retirement_error', 'Could not retire the traffic observer.', false);
-            }
+        self::load('includes/traffic/class-sspa-traffic-fault.php');
+        SSPA_Traffic_Fault::retire(self::$config, $reason);
+    }
+
+    /** A write failed: say whether the table was only locked, which pauses the recording. */
+    private static function write_failed() {
+        global $wpdb;
+        // 1205 is a wait for a locked table or row that reached its limit; the text covers other database layers.
+        $locked = (is_object($wpdb->dbh) && isset($wpdb->dbh->errno) && 1205 === (int) $wpdb->dbh->errno) || false !== stripos($wpdb->last_error, 'lock wait timeout');
+        if ($locked) {
+            throw new SSPA_Traffic_Tables_Locked('The recording tables are locked.');
         }
-        if (function_exists('opcache_invalidate')) {
-            @opcache_invalidate($observer, true);
-        }
+        throw new SSPA_Traffic_Write_Failed('Could not store a traffic row: ' . esc_html($wpdb->last_error));
     }
 }

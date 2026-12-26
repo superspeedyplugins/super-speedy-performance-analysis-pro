@@ -289,6 +289,8 @@ class SSPA_Traffic_Collection {
                 'table_bytes' => self::event_table_bytes(),
                 'observer_state' => SSPA_Traffic_Helper::state(),
                 'observer_version' => (int) $row['observer_version'],
+                // Times the recording stood still because the tables it writes to were locked.
+                'pauses' => SSPA_Traffic_Helper::pauses((int) $row['id'], in_array($status, array('running', 'outcome'), true)),
                 'preflight_insert_ms_p95' => $row['preflight_insert_ms'] !== null ? round((float) $row['preflight_insert_ms'], 3) : null,
                 'observer_us_average' => !empty($summary['request_count']) ? round((float) $summary['observer_us_sum'] / (int) $summary['request_count'], 1) : null,
                 'observer_us_max' => isset($summary['observer_us_max']) ? (int) $summary['observer_us_max'] : null,
@@ -500,11 +502,8 @@ class SSPA_Traffic_Collection {
             $terminal = null;
             if ((int) $row['observer_version'] !== SSPA_Traffic_Codes::OBSERVER_VERSION) {
                 $terminal = array(SSPA_Traffic_Codes::COLLECTION_INCOMPLETE, SSPA_Traffic_Codes::STOP_PLUGIN_UPDATE);
-            } elseif (in_array($helper_state, array('event_limit', 'database_error'), true)) {
-                $terminal = array(
-                    SSPA_Traffic_Codes::COLLECTION_INCOMPLETE,
-                    'event_limit' === $helper_state ? SSPA_Traffic_Codes::STOP_EVENT_LIMIT : SSPA_Traffic_Codes::STOP_DATABASE_ERROR,
-                );
+            } elseif (isset(SSPA_Traffic_Fault::recorder_stops()[$helper_state])) {
+                $terminal = array(SSPA_Traffic_Codes::COLLECTION_INCOMPLETE, SSPA_Traffic_Fault::recorder_stops()[$helper_state]);
             } elseif ('absent' === $helper_state) {
                 $terminal = array(SSPA_Traffic_Codes::COLLECTION_INCOMPLETE, SSPA_Traffic_Codes::STOP_OBSERVER_MISSING);
             } else {
@@ -718,7 +717,7 @@ class SSPA_Traffic_Collection {
             'commercial_value_observations' => $values,
             // Requests not observed because every reader slot stayed busy past its timeout.
             'observer_lock_skips' => $lock_skips,
-            'limitations' => array_merge($lock_skips ? array('requests_skipped_while_the_traffic_lock_was_busy') : array(), array(
+            'limitations' => array_merge($lock_skips ? array('requests_skipped_while_the_traffic_lock_was_busy') : array(), $status['collection']['pauses'] ? array('recording_paused_while_its_tables_were_locked') : array(), array(
                 'experimental_phase_3_observations_not_a_traffic_performance_report',
                 'anonymous_origin_requests_are_sampled',
                 'edge_cache_hits_are_not_visible',

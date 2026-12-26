@@ -166,7 +166,7 @@ class SSPA_Helper_Files {
                     $results['mu'] = true;
                 // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_is_writable -- a pre-flight check, not a write; initialising WP_Filesystem just to answer it can prompt for FTP credentials.
                 } elseif (SSPA_Filesystem::direct()->is_writable(SSPA_MU_DIR) || (file_exists(self::mu_path()) && SSPA_Filesystem::direct()->is_writable(self::mu_path()))) {
-                    $results['mu'] = (bool) SSPA_Filesystem::put_contents(self::mu_path(), $mu_content);
+                    $results['mu'] = true === SSPA_File_Replacement::replace(self::mu_path(), $mu_content);
                 }
             }
 
@@ -181,7 +181,7 @@ class SSPA_Helper_Files {
                     $results['dropin'] = true;
                 // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_is_writable -- a pre-flight check, not a write; initialising WP_Filesystem just to answer it can prompt for FTP credentials.
                 } elseif (SSPA_Filesystem::direct()->is_writable(SSPA_CONTENT_DIR) || (file_exists(self::dropin_path()) && SSPA_Filesystem::direct()->is_writable(self::dropin_path()))) {
-                    $results['dropin'] = (bool) SSPA_Filesystem::put_contents(self::dropin_path(), $dropin_content);
+                    $results['dropin'] = true === SSPA_File_Replacement::replace(self::dropin_path(), $dropin_content);
                 }
             }
         }

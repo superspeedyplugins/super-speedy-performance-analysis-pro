@@ -3,7 +3,7 @@ Contributors: dhilditch
 Tags: speed, performance, profiling, database, analysis
 Requires at least: 6.9
 Tested up to: 7.2
-Stable tag: 0.79.0
+Stable tag: 0.79.1
 Requires PHP: 7.4
 License: GPLv3
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
@@ -112,6 +112,11 @@ Apache ECharts 6.1.0 uses Apache-2.0; zrender 6.1.0 and the bundled d3 quantile 
 The chart bundle includes the licence and notice files; its reproducible source is in the public repository's `.build/echarts/` directory.
 
 == Changelog ==
+
+= 0.79.1 (26th December 2026) =
+* Improved how traffic recording, the profiler's helper files and plugin updates cope with a missing or damaged plugin file: your pages carry on as normal and the administrator is told what is wrong.
+* Traffic recording now stops by itself when it meets an error, and says why on the Dashboard, Plugins and Performance Analysis screens.
+* Traffic recording now pauses while its database tables are locked, for example by a backup, and carries on by itself. The Traffic tab shows how often.
 
 = 0.79.0 release (26th December 2026) =
 * Fixed a PHP fatal error that could occur with Pro and the free plugin installed together. A running traffic recording now carries on under Pro.

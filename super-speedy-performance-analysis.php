@@ -3,7 +3,7 @@
  * Plugin Name: Super Speedy Performance Analysis Pro
  * Plugin URI: https://www.superspeedyplugins.com/product/super-speedy-performance-analysis/
  * Description: Analyses your site's performance the way an expert would: profiles your key pages, attributes SQL time, row counts, RAM and query counts to individual plugins and your theme, then isolates the culprits.
- * Version: 0.79.0
+ * Version: 0.79.1
  * Author: Dave Hilditch
  * Author URI: https://www.superspeedyplugins.com
  * License: GPLv3
@@ -63,18 +63,31 @@ if ($sspa_pro_wins || defined('SSPA_PLUGIN_FILE')) {
 }
 unset($sspa_pro_main, $sspa_pro_wins);
 
+// WordPress loads this file on every request, so a missing or damaged file of ours must not leave here: it
+// happens for a moment whenever the plugin is replaced, and lastingly after an interrupted upload.
+// Everything needed at this point is loaded before any hook is registered, or nothing is.
+// $last is the last thing the file declares: a file cut short can still be valid PHP.
+$sspa_load = static function ($file, $last) {
+    if (!is_readable(__DIR__ . '/' . $file) || false === (include_once __DIR__ . '/' . $file) || !(function_exists($last) || class_exists($last, false))) {
+        throw new RuntimeException($file . ' is missing or incomplete.');
+    }
+};
+try {
+
 // Read from the plugin header rather than duplicated, because the two drifted: the header
 // said 0.29.15 while this constant still said 0.29.10, and this constant is what the Markdown
 // export, the generated helper files and the download filenames tell the user they are running.
 $sspa_header = get_file_data(__FILE__, array('Version' => 'Version'), 'plugin');
-define('SSPA_VERSION', '' !== $sspa_header['Version'] ? $sspa_header['Version'] : '0.0.0');
+if ('' === $sspa_header['Version']) {
+    throw new RuntimeException(basename(__FILE__) . ' is missing.');
+}
+define('SSPA_VERSION', $sspa_header['Version']);
 define('SSPA_PLUGIN_FILE', __FILE__);
 define('SSPA_PLUGIN_DIR', plugin_dir_path(__FILE__));
 define('SSPA_PLUGIN_URL', plugin_dir_url(__FILE__));
 // The location constants are shared with the standalone profiler, which loads without this file.
-require_once SSPA_PLUGIN_DIR . 'includes/locations.php';
-
-require_once SSPA_PLUGIN_DIR . 'defines.php';
+$sspa_load('includes/locations.php', 'sspa_location_is_rest');
+$sspa_load('defines.php', 'sspa_update_option');
 
 // Read-only substring detection of the request path: it decides which libraries and agent
 // surfaces load. Defined outside the updater block because the wordpress.org build deletes that.
@@ -131,7 +144,34 @@ if (((is_admin() && !wp_doing_ajax()) || $sspa_mcp_request || $sspa_update_reque
 }
 // SSPA-SELFHOSTED-UPDATER-END
 
-require_once SSPA_PLUGIN_DIR . 'includes/class-sspa-bootstrap.php';
+$sspa_load('includes/class-sspa-bootstrap.php', 'SSPA_Bootstrap');
+SSPA_Bootstrap::load();
+if (defined('WP_CLI') && WP_CLI) {
+    $sspa_load('includes/cli/class-sspa-cli.php', 'SSPA_CLI');
+    $sspa_load('includes/traffic/class-sspa-traffic-cli.php', 'SSPA_Traffic_CLI');
+    $sspa_load('includes/cli/class-sspa-profiler-cli.php', 'SSPA_Profiler_CLI');
+}
+
+} catch (Throwable $sspa_error) {
+    $sspa_message = $sspa_error->getMessage() . ($sspa_error instanceof ParseError ? ' (' . basename($sspa_error->getFile()) . ' is damaged).' : '');
+    if (defined('WP_CLI') && WP_CLI) {
+        WP_CLI::warning('Super Speedy Performance Analysis is not running because one of its files could not be loaded: ' . $sspa_message);
+    }
+    add_action('admin_notices', static function () use ($sspa_message) {
+        if (current_user_can('activate_plugins')) {
+            /* translators: %s: the file that is missing, or the PHP error. */
+            echo '<div class="notice notice-error"><p>' . esc_html(sprintf(__('Super Speedy Performance Analysis is not running because one of its files could not be loaded: %s Your site is not affected. If this does not clear within a few minutes, install the plugin again.', 'super-speedy-performance-analysis'), $sspa_message)) . '</p></div>';
+        }
+    });
+    // Activating it like this must still fail, with the real error.
+    register_activation_hook(__FILE__, static function () use ($sspa_error) {
+        throw $sspa_error;
+    });
+    unset($sspa_load, $sspa_error, $sspa_message);
+    return;
+}
+unset($sspa_load);
+
 SSPA_Bootstrap::register();
 
 add_action('before_woocommerce_init', function () {
@@ -145,14 +185,11 @@ add_action('before_woocommerce_init', function () {
 $sspa_agent_request = (defined('WP_CLI') && WP_CLI)
     || sspa_location_is_rest($sspa_request_uri);
 if ($sspa_agent_request && function_exists('wp_register_ability')) {
-    add_action('wp_abilities_api_categories_init', array('SSPA_Abilities', 'register_category'));
-    add_action('wp_abilities_api_init', array('SSPA_Abilities', 'register_abilities'));
-    add_filter('user_has_cap', array('SSPA_Abilities', 'grant_admin_caps'), 10, 3);
+    add_action('wp_abilities_api_categories_init', SSPA_Bootstrap::late('SSPA_Abilities', 'register_category'));
+    add_action('wp_abilities_api_init', SSPA_Bootstrap::late('SSPA_Abilities', 'register_abilities'));
+    add_filter('user_has_cap', SSPA_Bootstrap::late('SSPA_Abilities', 'grant_admin_caps'), 10, 3);
 }
 if (defined('WP_CLI') && WP_CLI) {
-    require_once SSPA_PLUGIN_DIR . 'includes/cli/class-sspa-cli.php';
-    require_once SSPA_PLUGIN_DIR . 'includes/traffic/class-sspa-traffic-cli.php';
-    require_once SSPA_PLUGIN_DIR . 'includes/cli/class-sspa-profiler-cli.php';
     WP_CLI::add_command('sspa', 'SSPA_CLI');
     WP_CLI::add_command('sspa traffic', 'SSPA_Traffic_CLI');
     WP_CLI::add_command('sspa profiler', 'SSPA_Profiler_CLI');
@@ -162,8 +199,8 @@ register_activation_hook(__FILE__, array('SSPA_Install', 'activate'));
 // SSPA-PRO-START
 // Pro installs and refreshes the profiler without the Enable click (SSPA_Helper_Files::auto_enable()),
 // including a loader the wordpress.org copy installed, which names that copy's folder.
-add_action('admin_init', array('SSPA_Helper_Files', 'auto_enable_on_admin'));
-add_action('admin_init', array('SSPA_Traffic_Helper', 'repoint_on_admin'));
+add_action('admin_init', SSPA_Bootstrap::late('SSPA_Helper_Files', 'auto_enable_on_admin'));
+add_action('admin_init', SSPA_Bootstrap::late('SSPA_Traffic_Helper', 'repoint_on_admin'));
 // The free copy, switched off but still installed: ask for it to be deleted. While it is active
 // it shows its own notice instead (the stand-down branch above).
 add_action('admin_notices', static function () {
@@ -184,6 +221,6 @@ add_action('admin_notices', static function () {
 register_deactivation_hook(__FILE__, array('SSPA_Install', 'deactivate'));
 
 if (is_admin()) {
-    add_action('admin_menu', array('SSPA_Admin_Page', 'addmenu'), 20);
+    add_action('admin_menu', SSPA_Bootstrap::late('SSPA_Admin_Page', 'addmenu'), 20);
     SSPA_Admin_Page::register_toggle_prompt();
 }

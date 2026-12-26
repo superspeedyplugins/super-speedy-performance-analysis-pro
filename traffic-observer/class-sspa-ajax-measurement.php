@@ -10,13 +10,13 @@ class SSPA_Ajax_Measurement {
     public function __construct($config, $observer_entry = null) {
         $this->config = $config;
         $this->pre_mu = self::pre_mu($observer_entry);
-        add_action('plugin_loaded', function ($file) {
+        add_action('plugin_loaded', SSPA_Traffic_Hot_Path::guard(function ($file) {
             $header = get_file_data($file, array('Version' => 'Version'));
             $this->loaded[plugin_basename($file)] = $header['Version'];
-        }, PHP_INT_MAX);
-        add_action('muplugins_loaded', function () {
+        }), PHP_INT_MAX);
+        add_action('muplugins_loaded', SSPA_Traffic_Hot_Path::guard(function () {
             if (function_exists('spro_fast_ajax_measurement_context')) { $this->context = spro_fast_ajax_measurement_context(); }
-        }, PHP_INT_MAX);
+        }), PHP_INT_MAX);
         if (!empty($config['detail'])) {
             // phpcs:ignore WordPress.Security.NonceVerification.Recommended, WordPress.Security.ValidatedSanitizedInput.MissingUnslash, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- observes the existing request only; endpoint identity is strictly regex-validated and allowlisted below, never dispatched by this observer.
             $action = filter_var(wp_unslash($_REQUEST['action'] ?? ''), FILTER_VALIDATE_REGEXP, array('options' => array('regexp' => '/\A[a-zA-Z0-9_.-]{1,120}\z/'))) ?: '';
@@ -32,7 +32,7 @@ class SSPA_Ajax_Measurement {
                 if ($claimed) {
                     for ($i = 0; $i < 20; $i++) {
                         if (add_option($prefix . 'total_' . $i, 1, '', false)) {
-                            require_once __DIR__ . '/class-sspa-endpoint-detail.php';
+                            SSPA_Traffic_Hot_Path::load('traffic-observer/class-sspa-endpoint-detail.php');
                             $hook = $wc ? 'wc_ajax_' . $wc : ('wp_ajax_' . $action);
                             $this->detail = new SSPA_Endpoint_Detail($hook); break;
                         }

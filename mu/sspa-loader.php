@@ -297,8 +297,14 @@ if (!isset($GLOBALS['sspa_option_reads'])) {
 }
 
 $sspa_bootstrap = '%%SSPA_PLUGIN_DIR%%profiler/bootstrap.php';
-if (file_exists($sspa_bootstrap)) {
-    require_once $sspa_bootstrap;
-    sspa_profiler_boot($sspa_tok['id'], $sspa_tok['flags']);
+// A measured request can be an administrator's real save, so a profiler that will not load must not
+// break it: the sample then reports that nothing was captured, and the PHP log says why.
+try {
+    if (is_readable($sspa_bootstrap) && false !== include_once $sspa_bootstrap) {
+        sspa_profiler_boot($sspa_tok['id'], $sspa_tok['flags']);
+    }
+} catch (Throwable $sspa_error) {
+    error_log('Super Speedy Performance Analysis could not measure this request: ' . $sspa_error->getMessage() . ' in ' . $sspa_error->getFile()); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log -- only on a signed measurement request that failed.
+    unset($sspa_error);
 }
 unset($sspa_tok, $sspa_bootstrap);

@@ -9,7 +9,9 @@
  * Option sspa_test_ssorg_mode:
  *   (unset)   observe only; the request continues to the regression boundary, which refuses it
  *   'fixture' GET /api/v1/cohorts and /api/v1/plugin-impact are answered from
- *             .tests/fixtures/superspeedy-org/*.json, the bytes the superspeedy.org build emitted
+ *             .tests/fixtures/superspeedy-org/*.json, the bytes the superspeedy.org build emitted. The build
+ *             put this site's own cohorts under MariaDB; on a MySQL server they are answered as MySQL, or
+ *             no site there could match its exact cohort.
  *   'live'    GET /api/v1/cohorts and /api/v1/plugin-impact are fetched from the real superspeedy.org and
  *             its real status and body are handed back, so the plugin meets what is published today
  * Option sspa_test_ssorg_log: every request, in order, with the answer it received.
@@ -31,9 +33,14 @@ add_filter('pre_http_request', function ($preempt, $args, $url) {
     $answer = false;
     if (isset($documents[$path]) && 'GET' === $entry['method'] && 'fixture' === $mode) {
         $file = WP_PLUGIN_DIR . '/super-speedy-performance-analysis/.tests/fixtures/superspeedy-org/' . $documents[$path];
+        $body = (string) file_get_contents($file);
+        // Asked of the server itself, not of the plugin under test.
+        if (false === stripos((string) $GLOBALS['wpdb']->get_var('SELECT VERSION()'), 'mariadb')) {
+            $body = str_replace('"database_family":"mariadb"', '"database_family":"mysql"', $body);
+        }
         $answer = array(
             'headers' => array('content-type' => 'application/json; charset=utf-8'),
-            'body' => file_get_contents($file),
+            'body' => $body,
             'response' => array('code' => 200, 'message' => 'OK'),
             'cookies' => array(),
             'filename' => null,

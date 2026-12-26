@@ -69,6 +69,23 @@ function sspa_135_tabs($tabs) {
 function sspa_135_prompted($html) {
     return false !== strpos($html, 'sspa-share-prompt"') || false !== strpos($html, 'class="sspa-share-prompt ');
 }
+// Every <$tag> whose attributes have the wanted values, read by name: WordPress 7.2's wp_kses() writes attributes in
+// alphabetical order, earlier versions keep the plugin's. A wanted value is exact, or a pattern when it starts with
+// '/'. Not for a tag nested in itself.
+function sspa_135_elements($html, $tag, $wanted = array()) {
+    $found = array();
+    preg_match_all('/<' . $tag . '((?:\s+[a-z0-9_-]+(?:="[^"]*")?)*)\s*>(.*?)<\/' . $tag . '>/s', (string) $html, $elements, PREG_SET_ORDER);
+    foreach ($elements as $element) {
+        preg_match_all('/([a-z0-9_-]+)(?:="([^"]*)")?/', $element[1], $pairs, PREG_SET_ORDER);
+        $attributes = array();
+        foreach ($pairs as $pair) $attributes[$pair[1]] = html_entity_decode($pair[2] ?? '', ENT_QUOTES);
+        foreach ($wanted as $name => $value) {
+            if (!isset($attributes[$name]) || ('/' === substr($value, 0, 1) ? !preg_match($value, $attributes[$name]) : $value !== $attributes[$name])) continue 2;
+        }
+        $found[] = array('attributes' => $attributes, 'html' => $element[2], 'text' => trim(html_entity_decode(wp_strip_all_tags($element[2]), ENT_QUOTES)));
+    }
+    return $found;
+}
 function sspa_135_never_box($html) {
     if (!preg_match('/<input[^>]*id="sspa-share-prompt-never"[^>]*>/', $html, $match)) return 'missing';
     return preg_match('/\schecked\b/', $match[0]) ? 'ticked' : 'unticked';
@@ -107,12 +124,14 @@ sspa_135_t(isset($sspa_135_rendered['overview']) && sspa_135_prompted($sspa_135_
 sspa_135_t(isset($sspa_135_rendered['compare']) && sspa_135_prompted($sspa_135_rendered['compare']), 'sharing off: Compare carries the share panel');
 sspa_135_t(isset($sspa_135_rendered['share']) && !sspa_135_prompted($sspa_135_rendered['share']), 'the Share tab itself has no panel, only its own controls');
 // The panel itself, not the rest of the tab around it.
-$sspa_135_panel = isset($sspa_135_rendered['compare']) && preg_match('/<section class="sspa-share-prompt".*?<\/section>/s', $sspa_135_rendered['compare'], $sspa_135_match) ? $sspa_135_match[0] : '';
-sspa_135_t(3 === substr_count($sspa_135_panel, '<button'), 'the panel has exactly three buttons');
-sspa_135_t(false !== strpos($sspa_135_panel, 'Share anonymised results automatically') && false !== strpos($sspa_135_panel, 'Don&#039;t share for 24 hours') && false !== strpos($sspa_135_panel, 'Don&#039;t show again'), 'the panel offers sharing, 24 hours off, and Don\'t show again');
-sspa_135_t(false !== strpos($sspa_135_panel, 'operated by WP Intense OÜ, which also runs superspeedyplugins.com') && false !== strpos($sspa_135_panel, 'https://superspeedy.org/privacy-and-terms/'), 'the panel names the operator and links the privacy page');
+$sspa_135_panels = sspa_135_elements($sspa_135_rendered['compare'] ?? '', 'section', array('class' => 'sspa-share-prompt'));
+$sspa_135_panel = 1 === count($sspa_135_panels) ? $sspa_135_panels[0]['html'] : '';
+$sspa_135_buttons = array_column(sspa_135_elements($sspa_135_panel, 'button', array('type' => 'button')), 'text');
+sspa_135_t(3 === count($sspa_135_buttons) && 3 === substr_count($sspa_135_panel, '<button'), 'the panel has exactly three buttons');
+sspa_135_t(array('Share anonymised results automatically', 'Don\'t share for 24 hours', 'Don\'t show again') === $sspa_135_buttons, 'the panel offers sharing, 24 hours off, and Don\'t show again');
+sspa_135_t(false !== strpos($sspa_135_panel, 'operated by WP Intense OÜ, which also runs superspeedyplugins.com') && 1 === count(sspa_135_elements($sspa_135_panel, 'a', array('href' => 'https://superspeedy.org/privacy-and-terms/'))), 'the panel names the operator and links the privacy page');
 sspa_135_t(false !== strpos($sspa_135_panel, 'Nothing is sent unless you choose to share.'), 'the panel says nothing is sent unless you choose to share');
-sspa_135_t(false === stripos($sspa_135_panel, 'must share') && false === stripos($sspa_135_panel, 'unlock') && false === stripos($sspa_135_panel, 'checked'), 'the panel never says sharing is required and has nothing pre-ticked');
+sspa_135_t('' !== $sspa_135_panel && false === stripos($sspa_135_panel, 'must share') && false === stripos($sspa_135_panel, 'unlock') && false === stripos($sspa_135_panel, 'checked'), 'the panel never says sharing is required and has nothing pre-ticked');
 sspa_135_t(isset($sspa_135_rendered['share']) && 'unticked' === sspa_135_never_box($sspa_135_rendered['share']), 'the Share tab has an unticked Don\'t ask me again');
 
 // Snooze: the handler stores a time 24 hours ahead; moving that stored time is what brings it back.
@@ -170,24 +189,19 @@ $sspa_135_html = isset($sspa_135_figures['data']['html']) ? $sspa_135_figures['d
 sspa_135_t(!empty($sspa_135_figures['success']) && 'available' === ($sspa_135_figures['data']['state'] ?? ''), 'the figures loaded');
 
 function sspa_135_cells($row) {
-    preg_match_all('/<td class="sspa-figure-([a-z0-9]+)">(.*?)<\/td>/s', $row, $matches, PREG_SET_ORDER);
     $cells = array();
-    foreach ($matches as $match) $cells[$match[1]] = trim(html_entity_decode(wp_strip_all_tags($match[2])));
+    foreach (sspa_135_elements($row, 'td', array('class' => '/^sspa-figure-[a-z0-9]+$/')) as $cell) $cells[substr($cell['attributes']['class'], 12)] = $cell['text'];
     return $cells;
 }
 // A row of the page table (plugin rows carry data-plugin and no rung).
-function sspa_135_page_row($html, $page_class) {
-    return preg_match_all('/<tr data-page-class="' . preg_quote($page_class, '/') . '" data-rung="[0-5]"[^>]*>(.*?)<\/tr>/s', $html, $matches) ? $matches[1] : array();
-}
-function sspa_135_row($html, $attributes) {
-    $pattern = '/<tr[^>]*' . implode('[^>]*', array_map(function ($name, $value) { return preg_quote($name . '="' . $value . '"', '/'); }, array_keys($attributes), $attributes)) . '[^>]*>(.*?)<\/tr>/s';
-    return preg_match_all($pattern, $html, $matches) ? $matches[1] : array();
+function sspa_135_page_row($html, $page_class, $rung = '/^[0-5]$/') {
+    return array_column(sspa_135_elements($html, 'tr', array('data-page-class' => $page_class, 'data-rung' => $rung)), 'html');
 }
 // Home: the site's own cohort is published at the most specific rung, from one installation.
 $sspa_135_home = sspa_135_page_row($sspa_135_html, 'home');
 $sspa_135_home_cells = $sspa_135_home ? sspa_135_cells($sspa_135_home[0]) : array();
 sspa_135_t(1 === count($sspa_135_home) && '612.4' === ($sspa_135_home_cells['median'] ?? '') && '1 installation' === ($sspa_135_home_cells['n'] ?? '') && 0 === strpos($sspa_135_home_cells['confidence'] ?? '', 'Early data') && '-' === ($sspa_135_home_cells['p75'] ?? ''), 'Home shows the exact-cohort median 612.4 ms from 1 installation, labelled Early data, with no p75: ' . wp_json_encode($sspa_135_home_cells));
-sspa_135_t(false !== strpos($sspa_135_html, 'data-page-class="home" data-rung="5"'), 'Home uses rung 5, this site\'s exact cohort, not the publishing or 1,000-product cohorts');
+sspa_135_t(1 === count(sspa_135_page_row($sspa_135_html, 'home', '5')), 'Home uses rung 5, this site\'s exact cohort, not the publishing or 1,000-product cohorts');
 $sspa_135_own_home = (float) $wpdb->get_var($wpdb->prepare("SELECT page_gen_ms FROM %i WHERE run_id = %d AND page_key = 'home' AND variant = 'anon' AND object_cache_mode = 'normal'", SSPA_Schema::table('profiles'), $sspa_135_run));
 sspa_135_t(number_format_i18n($sspa_135_own_home, 1) === ($sspa_135_home_cells['own'] ?? ''), 'Home shows this site\'s own latest median beside it (' . number_format_i18n($sspa_135_own_home, 1) . ' ms)');
 // Shop: no figures for the exact cohort, so the closest published rung, with what was relaxed.
@@ -200,20 +214,26 @@ $sspa_135_product = sspa_135_page_row($sspa_135_html, 'product-single');
 $sspa_135_product_cells = $sspa_135_product ? sspa_135_cells($sspa_135_product[0]) : array();
 sspa_135_t(1 === count($sspa_135_product) && array('700.0', '910.0', '1,330.0', '21 installations') === array($sspa_135_product_cells['median'] ?? '', $sspa_135_product_cells['p75'] ?? '', $sspa_135_product_cells['p95'] ?? '', $sspa_135_product_cells['n'] ?? '') && 0 === strpos($sspa_135_product_cells['confidence'] ?? '', 'Ranking') && 'All sites' === ($sspa_135_product_cells['cohort'] ?? ''), 'Product page shows all sites: median 700.0, p75 910.0, p95 1,330.0 ms, 21 installations, Ranking: ' . wp_json_encode($sspa_135_product_cells));
 // Coordinator, 21 October 2026: key pages first, in a fixed order; the rest behind an expander.
-$sspa_135_key = preg_match('/<tbody class="sspa-figures-key">(.*?)<\/tbody>/s', $sspa_135_html, $sspa_135_m) ? $sspa_135_m[1] : '';
-$sspa_135_more = preg_match('/<tbody class="sspa-figures-more" hidden>(.*?)<\/tbody>/s', $sspa_135_html, $sspa_135_m) ? $sspa_135_m[1] : '';
-preg_match_all('/<tr data-page-class="([^"]+)" data-rung/', $sspa_135_key, $sspa_135_key_classes);
-preg_match_all('/<tr data-page-class="([^"]+)" data-rung/', $sspa_135_more, $sspa_135_more_classes);
-sspa_135_t(array('home', 'shop', 'product-cat', 'product-single', 'wc-checkout') === $sspa_135_key_classes[1], 'key pages are shown first, in order: ' . implode(', ', $sspa_135_key_classes[1]));
-$sspa_135_rest = $sspa_135_more_classes[1];
+$sspa_135_key = sspa_135_elements($sspa_135_html, 'tbody', array('class' => 'sspa-figures-key'));
+$sspa_135_more = sspa_135_elements($sspa_135_html, 'tbody', array('class' => 'sspa-figures-more', 'hidden' => '/^(hidden)?$/'));
+$sspa_135_classes = function ($groups) {
+    $rows = 1 === count($groups) ? sspa_135_elements($groups[0]['html'], 'tr', array('data-page-class' => '/./', 'data-rung' => '/^[0-5]$/')) : array();
+    return array_column(array_column($rows, 'attributes'), 'data-page-class');
+};
+$sspa_135_key_classes = $sspa_135_classes($sspa_135_key);
+$sspa_135_more_classes = $sspa_135_classes($sspa_135_more);
+sspa_135_t(array('home', 'shop', 'product-cat', 'product-single', 'wc-checkout') === $sspa_135_key_classes, 'key pages are shown first, in order: ' . implode(', ', $sspa_135_key_classes));
+$sspa_135_rest = $sspa_135_more_classes;
 sort($sspa_135_rest);
-sspa_135_t(array('admin-dashboard', 'post-cat', 'post-single') === $sspa_135_rest, 'the other page types are hidden until expanded: ' . implode(', ', $sspa_135_more_classes[1]));
-sspa_135_t(1 === preg_match('/<button type="button" class="button-link sspa-figures-show-all"[^>]*>Show all 8 page types<\/button>/', $sspa_135_html), 'an expander offers Show all 8 page types');
+sspa_135_t(array('admin-dashboard', 'post-cat', 'post-single') === $sspa_135_rest, 'the other page types are hidden until expanded: ' . implode(', ', $sspa_135_more_classes));
+$sspa_135_expander = sspa_135_elements($sspa_135_html, 'button', array('type' => 'button', 'class' => 'button-link sspa-figures-show-all'));
+sspa_135_t(array('Show all 8 page types') === array_column($sspa_135_expander, 'text'), 'an expander offers Show all 8 page types');
 // Plugin isolation evidence, only for plugins active here.
-$sspa_135_woo = sspa_135_row($sspa_135_html, array('data-plugin' => 'woocommerce'));
-sspa_135_t(2 === count($sspa_135_woo) && false !== strpos(implode('', $sspa_135_woo), '85.3') && false !== strpos(implode('', $sspa_135_woo), '142.6') && false !== strpos(implode('', $sspa_135_woo), '4 installations'), 'WooCommerce isolation deltas are shown for Home and Shop with their n');
-sspa_135_t(1 === count(sspa_135_row($sspa_135_html, array('data-plugin' => 'redis-cache'))), 'Redis Object Cache (active) is shown');
-sspa_135_t(array() === sspa_135_row($sspa_135_html, array('data-plugin' => 'akismet')) && false === strpos($sspa_135_html, 'akismet'), 'a plugin that is not active here is not shown');
+$sspa_135_woo = sspa_135_elements($sspa_135_html, 'tr', array('data-plugin' => 'woocommerce'));
+$sspa_135_woo_text = implode('', array_column($sspa_135_woo, 'html'));
+sspa_135_t(2 === count($sspa_135_woo) && false !== strpos($sspa_135_woo_text, '85.3') && false !== strpos($sspa_135_woo_text, '142.6') && false !== strpos($sspa_135_woo_text, '4 installations'), 'WooCommerce isolation deltas are shown for Home and Shop with their n');
+sspa_135_t(1 === count(sspa_135_elements($sspa_135_html, 'tr', array('data-plugin' => 'redis-cache'))), 'Redis Object Cache (active) is shown');
+sspa_135_t(array() === sspa_135_elements($sspa_135_html, 'tr', array('data-plugin' => 'akismet')) && false === strpos($sspa_135_html, 'akismet'), 'a plugin that is not active here is not shown');
 sspa_135_t(false !== strpos($sspa_135_html, 'operated by WP Intense OÜ, which also runs superspeedyplugins.com'), 'the figures name who publishes them');
 
 // ---- 4. What superspeedy.org really serves today ---------------------------------------------
@@ -231,13 +251,13 @@ if (array(404, 404) === $sspa_135_codes) {
 } elseif (array(200, 200) === $sspa_135_codes) {
     $sspa_135_live_html = isset($sspa_135_live['data']['html']) ? $sspa_135_live['data']['html'] : '';
     sspa_135_t('available' === ($sspa_135_live['data']['state'] ?? ''), 'superspeedy.org now publishes both documents and they render');
-    preg_match_all('/<tr data-page-class="[^"]+" data-rung="[0-5]"[^>]*>(.*?)<\/tr>/s', $sspa_135_live_html, $sspa_135_live_rows);
-    $sspa_135_live_ok = array_filter($sspa_135_live_rows[1], function ($row) {
+    $sspa_135_live_rows = array_column(sspa_135_elements($sspa_135_live_html, 'tr', array('data-page-class' => '/./', 'data-rung' => '/^[0-5]$/')), 'html');
+    $sspa_135_live_ok = array_filter($sspa_135_live_rows, function ($row) {
         $cells = sspa_135_cells($row);
         return preg_match('/^[0-9,]+ installations?$/', $cells['n'] ?? '') && '' !== ($cells['confidence'] ?? '') && '' !== ($cells['median'] ?? '');
     });
-    echo 'INFO: live figures show ' . count($sspa_135_live_rows[1]) . " page rows\n";
-    sspa_135_t(count($sspa_135_live_rows[1]) > 0 && count($sspa_135_live_ok) === count($sspa_135_live_rows[1]), 'every live page row shows its median, installation count and confidence label');
+    echo 'INFO: live figures show ' . count($sspa_135_live_rows) . " page rows\n";
+    sspa_135_t(count($sspa_135_live_rows) > 0 && count($sspa_135_live_ok) === count($sspa_135_live_rows), 'every live page row shows its median, installation count and confidence label');
 } else {
     sspa_135_t(2 === count($sspa_135_codes) && 'error' === ($sspa_135_live['data']['state'] ?? '') && '' !== ($sspa_135_live['data']['html'] ?? ''), 'an unexpected answer is reported as an error with its detail');
 }

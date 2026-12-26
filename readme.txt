@@ -113,6 +113,9 @@ The chart bundle includes the licence and notice files; its reproducible source 
 
 == Changelog ==
 
+= 0.77.1 (26th December 2026) =
+* Fixed the hourly cleanup never running again once its scheduled event was lost, which left old profiling rows in the options table. The event is now put back automatically and the next cleanup clears the leftover rows (customer report).
+
 = 0.77.0 (24th December 2026) =
 * Added a Don't show again button to the share panel, which hides it for you for good. The Share tab can bring it back.
 * The share panel now says that nothing is sent unless you choose to share.

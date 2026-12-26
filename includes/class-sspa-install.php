@@ -25,6 +25,15 @@ class SSPA_Install {
         // Pro installs them now, unless the administrator switched the profiler off.
         SSPA_Helper_Files::auto_enable();
         // SSPA-PRO-END
+        self::schedule_cleanup();
+    }
+
+    /**
+     * Keep the hourly cleanup scheduled. WordPress stores every cron event in one option, and two
+     * processes saving it at once can drop an event one of them just added, so scheduling on
+     * activation alone is not enough: this also runs on admin, WP-Cron and WP-CLI requests.
+     */
+    public static function schedule_cleanup() {
         if (!wp_next_scheduled('sspa_cleanup_event')) {
             wp_schedule_event(time() + HOUR_IN_SECONDS, 'hourly', 'sspa_cleanup_event');
         }

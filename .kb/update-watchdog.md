@@ -20,7 +20,9 @@ Updates to Performance Analysis itself do not start a check: they change the mea
 
 ## What a check measures
 
-The watchdog measures the pages your last full analysis measured: the front end as a logged-out visitor, the logged-in customer pages, and the wp-admin screens as the administrator. Nobody needs to be at the screen. It then runs the checkout test: a hidden zero-price order is placed, completed, refunded and moved to Trash, exactly as the checkout analysis does, and its order emails go to the site administrator.
+The watchdog measures the pages your last full analysis measured: the front end as a logged-out visitor, the logged-in customer pages, and the wp-admin screens as the administrator. Nobody needs to be at the screen. It then runs the checkout test: a hidden order for 1.00 is placed without taking payment, completed, refunded and moved to Trash, exactly as the checkout analysis does.
+
+Each checkout test sends the site administrator four order emails: new order, order received, completed and refunded. When a checkout step is slower, the test runs up to four times, so expect up to 16 order emails from one check.
 
 Before measuring, the watchdog refreshes WordPress's own update information, which every update empties. Otherwise the first wp-admin page measured would include WordPress contacting WordPress.org, a cost every administrator pays once after updating rather than a slowdown the update caused.
 
@@ -68,7 +70,7 @@ The settings are in **Performance Analysis > Compare > Advanced Compare settings
 
 - The watchdog's requests are the same signed test requests as every analysis: visitors are never affected and nothing is deactivated.
 - One check runs at a time. When another analysis is running, the watchdog waits and tries again 10 minutes later.
-- The load on the site is the same as pressing Run Analysis for those pages, plus one checkout test.
+- The load on the site is the same as pressing Run Analysis for those pages, plus one checkout test. A slower page or checkout step is measured up to three more times.
 - A check that cannot finish within 4 hours is stopped, and its email says why.
 
 ## WP-Cron

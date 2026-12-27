@@ -8,8 +8,8 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-27T20:49:10+00:00\n"
-"Project-Id-Version: Super Speedy Performance Analysis Pro 0.81.1\n"
+"POT-Creation-Date: 2026-12-27T21:14:14+00:00\n"
+"Project-Id-Version: Super Speedy Performance Analysis Pro 0.81.2\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/super-speedy-performance-analysis\n"
 "X-Domain: super-speedy-performance-analysis\n"
 "X-Generator: WP-CLI 3.0.1\n"
@@ -5019,7 +5019,7 @@ msgid "Change the update watchdog settings"
 msgstr ""
 
 #: includes/class-sspa-abilities-control.php:308
-msgid "Change any of: enabled, checkout (include the checkout test, which places, completes, refunds and trashes a hidden zero-price order), recipients (comma-separated addresses; \"\" means the site administrator), threshold_percent and threshold_ms (a page or step counts when it is at least both slower), weekly_day (monday to sunday). An invalid value changes nothing."
+msgid "Change any of: enabled, checkout (include the checkout test, which places, completes, refunds and trashes a hidden order for 1.00 without taking payment, and sends the site administrator four order emails; up to four tests run when a step is slower), recipients (comma-separated addresses; \"\" means the site administrator), threshold_percent and threshold_ms (a page or step counts when it is at least both slower), weekly_day (monday to sunday). An invalid value changes nothing."
 msgstr ""
 
 #: includes/class-sspa-abilities-control.php:320
@@ -8663,7 +8663,7 @@ msgid "Include the checkout test"
 msgstr ""
 
 #: includes/class-sspa-watchdog.php:1423
-msgid "A hidden zero-price order is placed, completed, refunded and moved to Trash, exactly as the checkout analysis does; its order emails go to the site administrator."
+msgid "Each checkout test sends the site administrator four order emails, so expect up to 16 from one check when a checkout step is slower. The test places a hidden order for 1.00 without taking payment, then completes, refunds and moves it to Trash, exactly as the checkout analysis does."
 msgstr ""
 
 #: includes/class-sspa-watchdog.php:1424

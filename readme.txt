@@ -113,6 +113,9 @@ The chart bundle includes the licence and notice files; its reproducible source 
 
 == Changelog ==
 
+= 0.81.2 (27th December 2026) =
+* The update watchdog's checkout test setting says how many order emails to expect (four for each test, up to 16 when a checkout step is slower) and that the hidden test order is for 1.00.
+
 = 0.81.1 (27th December 2026) =
 * Fixed the update watchdog emailing about a slowdown when the server was only busy: a page or checkout step now has to be slow in four measurements in a row.
 * Fixed a page counting as changed between two analyses when it only repeats the analysis's own `sspa_nc` marker, such as a login link that includes the page's address. Thanks to Glenn Hauman, ComicMix for raising this. (email support)

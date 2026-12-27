@@ -305,7 +305,7 @@ class SSPA_Abilities_Control {
             ),
             'update-watchdog-settings' => self::ability(
                 __('Change the update watchdog settings', 'super-speedy-performance-analysis'),
-                __('Change any of: enabled, checkout (include the checkout test, which places, completes, refunds and trashes a hidden zero-price order), recipients (comma-separated addresses; "" means the site administrator), threshold_percent and threshold_ms (a page or step counts when it is at least both slower), weekly_day (monday to sunday). An invalid value changes nothing.', 'super-speedy-performance-analysis'),
+                __('Change any of: enabled, checkout (include the checkout test, which places, completes, refunds and trashes a hidden order for 1.00 without taking payment, and sends the site administrator four order emails; up to four tests run when a step is slower), recipients (comma-separated addresses; "" means the site administrator), threshold_percent and threshold_ms (a page or step counts when it is at least both slower), weekly_day (monday to sunday). An invalid value changes nothing.', 'super-speedy-performance-analysis'),
                 'act_idempotent', 'exec_update_watchdog_settings',
                 self::input(array(
                     'enabled' => array('type' => 'boolean'),

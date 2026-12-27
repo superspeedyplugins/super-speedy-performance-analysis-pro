@@ -411,7 +411,7 @@ class SSPA_Report {
             $stats = isset($stats_by_profile[(int) $p['id']]) ? $stats_by_profile[(int) $p['id']] : array();
             $plugins = array();
             foreach ($slug_to_file as $slug => $file) {
-                if ('super-speedy-performance-analysis' === $slug) {
+                if (sspa_is_own_plugin($slug)) {
                     continue;
                 }
                 if (!isset($classifications[$slug])) {

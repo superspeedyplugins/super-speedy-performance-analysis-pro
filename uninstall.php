@@ -107,6 +107,7 @@ delete_option('sspa_profiler_switched_off');
 delete_option('sspa_profiler_auto_checked');
 delete_option('sspa_dropin_restore_notice');
 delete_option('sspa_traffic_authority');
+delete_option('sspa_traffic_fault');
 // Loopback basic-auth credentials are a secret, and the chosen route names a server address:
 // neither survives uninstall, whether or not analysis data is kept.
 delete_option('sspa_loopback_auth');
@@ -116,7 +117,7 @@ foreach (array('sspa-traffic.lock', '.htaccess', 'index.html') as $sspa_data_fil
     $sspa_own_file = $sspa_uploads['basedir'] . '/super-speedy-performance-analysis/' . $sspa_data_file;
     if (is_file($sspa_own_file)) { SSPA_Filesystem::direct()->delete($sspa_own_file); }
 }
-foreach (array('sspa-traffic-authority.php', 'sspa-traffic-authority.json', 'sspa-traffic-observer.stopped') as $sspa_data_file) {
+foreach (array('sspa-traffic-authority.php', 'sspa-traffic-authority.json', 'sspa-traffic-observer.stopped', 'sspa-traffic-observer.paused') as $sspa_data_file) {
     foreach (array($sspa_uploads['basedir'] . '/super-speedy-performance-analysis/', SSPA_MU_DIR . '/') as $sspa_data_dir) {
         if (is_file($sspa_data_dir . $sspa_data_file)) { SSPA_Filesystem::direct()->delete($sspa_data_dir . $sspa_data_file); }
     }

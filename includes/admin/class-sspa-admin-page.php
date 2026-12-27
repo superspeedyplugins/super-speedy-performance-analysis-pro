@@ -13,8 +13,8 @@ class SSPA_Admin_Page {
      */
     public static function register_toggle_prompt() {
         SSPA_Change_Set::register();
-        add_action('admin_init', array(__CLASS__, 'handle_change_set_action'));
-        add_action('admin_notices', array(__CLASS__, 'toggle_prompt_notice'));
+        add_action('admin_init', SSPA_Bootstrap::late(__CLASS__, 'handle_change_set_action'));
+        add_action('admin_notices', SSPA_Bootstrap::late(__CLASS__, 'toggle_prompt_notice'));
     }
 
     /** Snooze or dismiss from the plugin-change notice: capability, then nonce, then input. */
@@ -126,7 +126,7 @@ class SSPA_Admin_Page {
                 'dashicons-performance'
             );
         }
-        add_action('admin_print_scripts-' . $page, array(__CLASS__, 'enqueue_assets'));
+        add_action('admin_print_scripts-' . $page, SSPA_Bootstrap::late(__CLASS__, 'enqueue_assets'));
     }
 
     public static function enqueue_assets() {

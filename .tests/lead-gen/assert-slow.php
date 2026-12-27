@@ -30,13 +30,14 @@ foreach ($offers as $offer) {
     lg_t(false !== $lead && false !== $link && $lead < $link, $offer['offer'] . ': "If you would rather not do this by hand:" precedes the offer link');
     lg_t(false !== strpos($offer['html'], 'sspa-offer-dismiss'), $offer['offer'] . ': has a Don\'t show this again control');
 }
-// Inside the triggering finding: the search offer sits in the search-zero insight, after its free fix.
-if (preg_match('#<li class="sspa-insight[^"]*"[^>]*>((?:(?!</li>).)*?search-zero(?:(?!</li>).)*?)</li>#s', $overview, $insight)) {
+// Inside the triggering finding: the search offer sits in the search insight, after its free fix. Both searches run the
+// same query, which is one finding, filed under whichever search page was slower in this run.
+if (preg_match('#<li class="sspa-insight[^"]*"[^>]*>((?:(?!</li>).)*?search-(?:zero|many)(?:(?!</li>).)*?)</li>#s', $overview, $insight)) {
     $fix = strpos($insight[1], 'sspa-insight-rec');
     $offer_at = strpos($insight[1], 'data-offer="search"');
-    lg_t(false !== $fix && false !== $offer_at && $fix < $offer_at, 'the Search offer is inside the search-zero finding, after its free fix');
+    lg_t(false !== $fix && false !== $offer_at && $fix < $offer_at, 'the Search offer is inside the search finding, after its free fix');
 } else {
-    lg_t(false, 'the search-zero finding is among the Overview insights');
+    lg_t(false, 'the search finding is among the Overview insights');
 }
 lg_t('search_overview' === lg_campaign($overview, 'search') && 'scalability_pro_overview' === lg_campaign($overview, 'scalability_pro'), 'Overview links carry their placement campaign');
 $bad = lg_identifying_links($overview);

@@ -7,9 +7,12 @@
 # tests-editions-cli        the same, with Pro activated by WP-CLI, so visitors arrive before any admin page is opened
 # tests-editions-first-pro  Pro alone starts its first recording, then the wordpress.org edition is activated beside it
 #
-# tests-editions-pro-off    both active, Pro recording: a run switches each plugin off in turn, then Pro is deactivated from the
+# tests-editions-only-ours  a run that switches plugins off, with only the two editions active: neither may be switched off
+# tests-editions-sweep      the same with one other plugin: only that one is switched off
+# tests-editions-pro-off    both active, Pro recording: Pro is deactivated from the
 #                           Plugins screen, by WP-CLI, and by renaming its folder; the wordpress.org edition takes over each time
 # tests-editions-no-rec     no recording; Pro activated from the Plugins screen, then by WP-CLI
+# tests-editions-own-name   Pro alone in its own folder, then in a renamed one: it never measures or judges itself (own-folder.php)
 # tests-editions-update     only with <older-pro.zip>: active beside the wordpress.org edition, it is updated to <pro.zip>
 #
 # In each: every page answers 200 with no new PHP fatal, visits go on being recorded, and still are once the free copy is
@@ -106,11 +109,8 @@ cli plugin install "$FREE_ZIP" --activate > /dev/null 2>&1
 is "$(cli plugin get $SLUG --field=status 2>/dev/null)/$(cli plugin get $SLUG-pro --field=status 2>/dev/null)" active/active "free and Pro are"
 pages "both active"; recorded "both active"; delete_free
 
-site tests-editions-pro-off
-cli plugin install "$PRO_ZIP" --activate > /dev/null 2>&1; cli plugin install "$FREE_ZIP" --activate > /dev/null 2>&1; login; record
-pages "both active"; recorded "both active"
-BEFORE=$(fatals)
-SWEEP=$(cli eval 'wp_set_current_user(1); global $wpdb;
+sweep() { # what a run that switches each other plugin off in turn reports
+    cli eval 'wp_set_current_user(1); global $wpdb;
     $run = static function ($args) {
         $id = SSPA_Run_Controller::start($args + array("user_id" => 1));
         if (is_wp_error($id)) { echo $id->get_error_message(); exit; }
@@ -122,11 +122,24 @@ SWEEP=$(cli eval 'wp_set_current_user(1); global $wpdb;
     $off = SSPA_Dependency_Map::isolation_candidates();
     list($id, $status) = $run(array("type" => "deep", "suspects" => $off));
     $codes = $wpdb->get_col($wpdb->prepare("SELECT DISTINCT response_code FROM %i WHERE run_id = %d", SSPA_Schema::table("profiles"), $id));
-    echo $status . ", answers " . implode(" ", $codes) . ", switched off in turn: " . implode(" ", $off);' 2>/dev/null | tail -1)
-echo "INFO: $SWEEP"
-case "$SWEEP" in "done, answers 200, "*) pass "a run that switches each plugin off in turn ends, every page 200" ;; *) fail "a run that switches each plugin off in turn" ;; esac
-is "$(( $(fatals) - BEFORE ))" 0 "that run: new PHP fatals"
-[ "$(fatals)" = "$BEFORE" ] || grep -a "PHP Fatal error" "$LOG" | tail -1 | sed "s#$D##g" | cut -c1-300
+    echo $status . ", answers " . implode(" ", $codes) . ", switched off in turn: " . implode(" ", $off);' 2>/dev/null | tail -1
+}
+both() { cli plugin install "$PRO_ZIP" --activate > /dev/null 2>&1; cli plugin install "$FREE_ZIP" --activate > /dev/null 2>&1; }
+
+site tests-editions-only-ours; both
+is "$(cli plugin list --status=active --field=name | sort | tr '\n' ' ')" "$SLUG $SLUG-pro " "only the two editions are active"
+B=$(fatals); is "$(sweep)" "No plugins are eligible for isolation testing." "a run with only the two editions"
+is "$(( $(fatals) - B ))" 0 "that run: new PHP fatals"
+
+site tests-editions-sweep; both; cli plugin install hello-dolly --activate > /dev/null 2>&1
+is "$(cli plugin list --status=active --field=name | sort | tr '\n' ' ')" "hello-dolly $SLUG $SLUG-pro " "the two editions and one other plugin are active"
+B=$(fatals); is "$(sweep)" "done, answers 200, switched off in turn: hello-dolly" "a run that switches each other plugin off in turn"
+is "$(( $(fatals) - B ))" 0 "that run: new PHP fatals"
+is "$(cli plugin list --status=active --field=name | sort | tr '\n' ' ')" "hello-dolly $SLUG $SLUG-pro " "all three are still active afterwards"
+
+site tests-editions-pro-off
+cli plugin install "$PRO_ZIP" --activate > /dev/null 2>&1; cli plugin install "$FREE_ZIP" --activate > /dev/null 2>&1; login; record
+pages "both active"; recorded "both active"
 again() {
     cli plugin activate $SLUG-pro > /dev/null 2>&1; cli plugin activate $SLUG > /dev/null 2>&1
     pages "Pro active again"; record; recorded "Pro active again"; running $SLUG-pro
@@ -141,6 +154,16 @@ cli plugin install "$FREE_ZIP" --activate > /dev/null 2>&1; login; cli plugin in
 plugins_screen activate; pages "no recording, Pro from the Plugins screen"; running $SLUG-pro
 cli plugin deactivate $SLUG-pro > /dev/null 2>&1; cli plugin activate $SLUG > /dev/null 2>&1; pages "the free copy again"; running $SLUG
 cli plugin activate $SLUG-pro > /dev/null 2>&1; pages "no recording, Pro by WP-CLI"; running $SLUG-pro
+
+site tests-editions-own-name
+own_folder() { # folder
+    local out; out=$(cli eval-file "$HERE/own-folder.php" 2>&1); echo "$out"
+    if ! grep -q "^PASS: folder $1: no Measure button" <<< "$out" || grep -q ^FAIL <<< "$out"; then fail "$1: knows itself"; else pass "$1: knows itself"; fi
+}
+[ -e "$D/wp-content/plugins/performance-check" ] && mv "$D/wp-content/plugins/performance-check" "$D/wp-content/checkout-link/performance-check-$(date +%s)"
+cli plugin install "$PRO_ZIP" --activate > /dev/null 2>&1; own_folder $SLUG-pro
+cli plugin deactivate $SLUG-pro > /dev/null 2>&1; mv "$D/wp-content/plugins/$SLUG-pro" "$D/wp-content/plugins/performance-check"
+cli plugin activate performance-check > /dev/null 2>&1; own_folder performance-check
 
 if [ -n "${3:-}" ]; then
     OLD_PRO=$(readlink -f "$3"); VERSION=$(unzip -p "$PRO_ZIP" "$SLUG-pro/$SLUG.php" | sed -n 's/^ \* Version: //p')

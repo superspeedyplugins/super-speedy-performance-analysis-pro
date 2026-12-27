@@ -165,23 +165,23 @@ class SSPA_Watchdog {
     // ---------------------------------------------------------------- registration
 
     public static function register() {
-        add_action(self::RUN_HOOK, array(__CLASS__, 'run_scheduled'));
-        add_action(self::STEP_HOOK, array(__CLASS__, 'step'));
-        add_action(self::WEEKLY_HOOK, array(__CLASS__, 'run_weekly'));
+        add_action(self::RUN_HOOK, SSPA_Bootstrap::late(__CLASS__, 'run_scheduled'));
+        add_action(self::STEP_HOOK, SSPA_Bootstrap::late(__CLASS__, 'step'));
+        add_action(self::WEEKLY_HOOK, SSPA_Bootstrap::late(__CLASS__, 'run_weekly'));
         add_action('wp_ajax_sspa_watchdog_settings', array(__CLASS__, 'ajax_settings'));
         add_action('wp_ajax_sspa_watchdog_run_now', array(__CLASS__, 'ajax_run_now'));
         add_action('admin_post_sspa_watchdog_markdown', array(__CLASS__, 'download_markdown'));
-        add_action('admin_enqueue_scripts', array(__CLASS__, 'enqueue'));
+        add_action('admin_enqueue_scripts', SSPA_Bootstrap::late(__CLASS__, 'enqueue'));
 
         // Updates happen in wp-admin, in WP-Cron automatic updates and in WP-CLI; visitor
         // requests never update anything, so nothing is hooked on them.
         $is_cli = defined('WP_CLI') && WP_CLI;
         if (is_admin() || wp_doing_cron() || $is_cli) {
-            add_filter('upgrader_pre_install', array(__CLASS__, 'before_update'), 10, 2);
-            add_action('upgrader_process_complete', array(__CLASS__, 'after_update'), 20, 2);
-            add_action('init', array(__CLASS__, 'check_core_version'), 99);
-            add_action('init', array(__CLASS__, 'schedule_weekly'), 99);
-            add_action('init', array(__CLASS__, 'keep_chain'), 99);
+            add_filter('upgrader_pre_install', SSPA_Bootstrap::late(__CLASS__, 'before_update'), 10, 2);
+            add_action('upgrader_process_complete', SSPA_Bootstrap::late(__CLASS__, 'after_update'), 20, 2);
+            add_action('init', SSPA_Bootstrap::late(__CLASS__, 'check_core_version'), 99);
+            add_action('init', SSPA_Bootstrap::late(__CLASS__, 'schedule_weekly'), 99);
+            add_action('init', SSPA_Bootstrap::late(__CLASS__, 'keep_chain'), 99);
         }
     }
 

@@ -9,11 +9,15 @@ defined('ABSPATH') || exit;
 
 // SLEEP inside the statement, so the time is the query's own, in a one-row derived table so the
 // server runs it once (a SLEEP in WHERE is re-evaluated per row). Each query keeps a known order:
-// footer 150 ms, sidebar 70 ms, main 40 ms, loop 25 ms.
+// footer 150 ms, sidebar 70 ms, main 40 ms, loop 25 ms. The footer's table has a second row and is joined on a value of the
+// post: MySQL reads a one-row table while it plans the query, and EXPLAIN ANALYZE reports the time of the execution only.
 add_filter('posts_join', static function ($join, $query) {
     $delays = array('footer' => '0.15', 'sidebar' => '0.07', 'loop' => '0.025');
     $which = $query->get('sspa_qc');
     $delay = isset($delays[$which]) ? $delays[$which] : ((!is_admin() && $query->is_main_query() && $query->is_home()) ? '0.04' : null);
+    if ('footer' === $which) {
+        return $join . ' JOIN (SELECT 1 AS sspa_qc_row, SLEEP(' . $delay . ') AS sspa_qc_slept UNION ALL SELECT 2, 0) AS sspa_qc_once ON sspa_qc_once.sspa_qc_row = IF(' . $GLOBALS['wpdb']->posts . '.ID > 0, 1, 2)';
+    }
     return null === $delay ? $join : $join . ' JOIN (SELECT SLEEP(' . $delay . ') AS sspa_qc_slept) AS sspa_qc_once';
 }, 10, 2);
 

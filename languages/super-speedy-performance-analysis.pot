@@ -8,8 +8,8 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-26T19:19:27+00:00\n"
-"Project-Id-Version: Super Speedy Performance Analysis Pro 0.79.0\n"
+"POT-Creation-Date: 2026-12-27T03:03:40+00:00\n"
+"Project-Id-Version: Super Speedy Performance Analysis Pro 0.80.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/super-speedy-performance-analysis\n"
 "X-Domain: super-speedy-performance-analysis\n"
 "X-Generator: WP-CLI 3.0.1\n"
@@ -581,6 +581,7 @@ msgstr ""
 #: includes/traffic/class-sspa-traffic-ajax.php:41
 #: includes/traffic/class-sspa-traffic-ajax.php:49
 #: includes/traffic/class-sspa-traffic-ajax.php:63
+#: includes/traffic/class-sspa-traffic-fault.php:84
 msgid "Permission denied."
 msgstr ""
 
@@ -1242,7 +1243,7 @@ msgstr ""
 #: includes/admin/class-sspa-plugins-table.php:315
 #: includes/admin/class-sspa-profile-panel.php:972
 #: includes/admin/tabs/pages.php:63
-#: includes/admin/tabs/traffic.php:57
+#: includes/admin/tabs/traffic.php:58
 #: includes/class-sspa-endpoint-profile.php:261
 #: includes/admin/js/sspa-checkout.js:181
 msgid "Queries"
@@ -4052,7 +4053,7 @@ msgid "The newest measurement of each page, whether it came from a full analysis
 msgstr ""
 
 #: includes/admin/tabs/pages.php:60
-#: includes/admin/tabs/traffic.php:81
+#: includes/admin/tabs/traffic.php:82
 msgid "Measured"
 msgstr ""
 
@@ -4552,148 +4553,152 @@ msgid "Observer preparation"
 msgstr ""
 
 #: includes/admin/tabs/traffic.php:39
+msgid "Pauses while the database was locked"
+msgstr ""
+
+#: includes/admin/tabs/traffic.php:40
 msgid "Stop reason"
 msgstr ""
 
-#: includes/admin/tabs/traffic.php:42
+#: includes/admin/tabs/traffic.php:43
 msgid "No collection has been started."
 msgstr ""
 
-#: includes/admin/tabs/traffic.php:47
+#: includes/admin/tabs/traffic.php:48
 msgid "AJAX and REST endpoint evidence"
 msgstr ""
 
-#: includes/admin/tabs/traffic.php:48
+#: includes/admin/tabs/traffic.php:49
 msgid "Passive evidence from exact registered endpoints in this bounded collection. It ranks measured opportunity; it does not replay requests or automatically decide which plugins are safe to remove."
 msgstr ""
 
-#: includes/admin/tabs/traffic.php:50
+#: includes/admin/tabs/traffic.php:51
 msgid "No registered AJAX, WooCommerce AJAX or REST endpoint has been observed in this collection."
 msgstr ""
 
-#: includes/admin/tabs/traffic.php:54
+#: includes/admin/tabs/traffic.php:55
 #: includes/class-sspa-endpoint-profile.php:254
 msgid "Endpoint"
 msgstr ""
 
-#: includes/admin/tabs/traffic.php:55
+#: includes/admin/tabs/traffic.php:56
 #: includes/class-sspa-endpoint-profile.php:255
 msgid "Requests"
 msgstr ""
 
-#: includes/admin/tabs/traffic.php:56
+#: includes/admin/tabs/traffic.php:57
 msgid "Wall time"
 msgstr ""
 
-#: includes/admin/tabs/traffic.php:58
+#: includes/admin/tabs/traffic.php:59
 msgid "Responses"
 msgstr ""
 
-#: includes/admin/tabs/traffic.php:59
+#: includes/admin/tabs/traffic.php:60
 msgid "Plugin evidence"
 msgstr ""
 
 #. translators: 1: median milliseconds, 2: p95 milliseconds, 3: total milliseconds
-#: includes/admin/tabs/traffic.php:78
+#: includes/admin/tabs/traffic.php:79
 #, php-format
 msgid "median %1$s ms; p95 %2$s ms; total %3$s ms"
 msgstr ""
 
 #. translators: 1: median query count, 2: p95 query count
-#: includes/admin/tabs/traffic.php:79
+#: includes/admin/tabs/traffic.php:80
 #, php-format
 msgid "median %1$s; p95 %2$s"
 msgstr ""
 
-#: includes/admin/tabs/traffic.php:81
+#: includes/admin/tabs/traffic.php:82
 msgid "Unknown — detailed activity was not sampled."
 msgstr ""
 
 #. translators: %s: observer overhead p95 in microseconds
-#: includes/admin/tabs/traffic.php:81
+#: includes/admin/tabs/traffic.php:82
 #, php-format
 msgid "Observer overhead p95: %s µs"
 msgstr ""
 
-#: includes/admin/tabs/traffic.php:90
+#: includes/admin/tabs/traffic.php:91
 msgid "Start an experimental collection"
 msgstr ""
 
-#: includes/admin/tabs/traffic.php:92
+#: includes/admin/tabs/traffic.php:93
 msgid "Duration"
 msgstr ""
 
-#: includes/admin/tabs/traffic.php:94
+#: includes/admin/tabs/traffic.php:95
 msgid "1 hour"
 msgstr ""
 
-#: includes/admin/tabs/traffic.php:95
+#: includes/admin/tabs/traffic.php:96
 msgid "2 hours"
 msgstr ""
 
-#: includes/admin/tabs/traffic.php:96
+#: includes/admin/tabs/traffic.php:97
 msgid "4 hours"
 msgstr ""
 
-#: includes/admin/tabs/traffic.php:97
+#: includes/admin/tabs/traffic.php:98
 msgid "24 hours"
 msgstr ""
 
-#: includes/admin/tabs/traffic.php:98
+#: includes/admin/tabs/traffic.php:99
 msgid "72 hours"
 msgstr ""
 
-#: includes/admin/tabs/traffic.php:99
+#: includes/admin/tabs/traffic.php:100
 msgid "7 days"
 msgstr ""
 
-#: includes/admin/tabs/traffic.php:102
+#: includes/admin/tabs/traffic.php:103
 msgid "I understand that this writes small pseudonymous event rows for observed traffic and WooCommerce funnel events until the stated hard limits or stop time."
 msgstr ""
 
-#: includes/admin/tabs/traffic.php:103
+#: includes/admin/tabs/traffic.php:104
 #: includes/admin/js/sspa-admin.js:1099
 #: includes/admin/js/sspa-admin.js:1106
 msgid "Start collection"
 msgstr ""
 
-#: includes/admin/tabs/traffic.php:107
+#: includes/admin/tabs/traffic.php:108
 msgid "Stop collecting requests"
 msgstr ""
 
-#: includes/admin/tabs/traffic.php:109
+#: includes/admin/tabs/traffic.php:110
 msgid "Emergency stop"
 msgstr ""
 
-#: includes/admin/tabs/traffic.php:111
+#: includes/admin/tabs/traffic.php:112
 msgid "A normal stop ends request collection and keeps only the bounded 72-hour order outcome window. Emergency stop removes the observer immediately."
 msgstr ""
 
-#: includes/admin/tabs/traffic.php:115
+#: includes/admin/tabs/traffic.php:116
 msgid "Download experimental observations"
 msgstr ""
 
-#: includes/admin/tabs/traffic.php:117
+#: includes/admin/tabs/traffic.php:118
 msgid "Delete this collection and its raw data"
 msgstr ""
 
-#: includes/admin/tabs/traffic.php:122
+#: includes/admin/tabs/traffic.php:123
 msgid "Privacy and resource limits"
 msgstr ""
 
-#: includes/admin/tabs/traffic.php:123
+#: includes/admin/tabs/traffic.php:124
 msgid "Stored: timestamps, pseudonymous keyed actor/order/path joins, fixed state and event codes, timings, query counts, aggregate basket/order value and ISO currency."
 msgstr ""
 
-#: includes/admin/tabs/traffic.php:124
+#: includes/admin/tabs/traffic.php:125
 msgid "Never stored: names, email or postal addresses, IP addresses, raw cookies, raw user agents, user/session/order/product ids, product names, SKUs, coupon codes, query values, form bodies or response content."
 msgstr ""
 
-#: includes/admin/tabs/traffic.php:125
+#: includes/admin/tabs/traffic.php:126
 msgid "Each observed request buffers its events and performs at most one append statement at shutdown. Collection retires itself at its timestamp or event ceiling even when WP-Cron is unavailable."
 msgstr ""
 
-#: includes/admin/tabs/traffic.php:126
+#: includes/admin/tabs/traffic.php:127
 msgid "Experimental raw data and its temporary join key are retained after stopping so you can download observations. Use Delete this collection and its raw data when you have finished reviewing it."
 msgstr ""
 
@@ -6041,7 +6046,13 @@ msgstr ""
 msgid "The synthetic test customer account could not be saved: %s"
 msgstr ""
 
-#: includes/class-sspa-bootstrap.php:43
+#. translators: %s: the file that is missing, or the PHP error.
+#: includes/class-sspa-bootstrap.php:94
+#, php-format
+msgid "Super Speedy Performance Analysis could not load one of its files: %s Your site is not affected. If this does not clear within a few minutes, install the plugin again."
+msgstr ""
+
+#: includes/class-sspa-bootstrap.php:121
 msgid "When enabled by an administrator, Traffic recording stores timestamps, pseudonymous keyed visitor, order and path joins, event codes, timings, query counts, aggregate basket/order values and currency in this site’s database. These observations are not anonymous and are never sent to the community service. Recording stops at its configured time and row limits. Administrators can delete collections in the Traffic tab. Community sharing is a separate explicit opt-in for anonymised profiling-run evidence."
 msgstr ""
 
@@ -6687,6 +6698,18 @@ msgstr ""
 
 #: includes/class-sspa-explain.php:285
 msgid "no result"
+msgstr ""
+
+#: includes/class-sspa-file-replacement.php:23
+msgid "Could not create a temporary file with safe permissions."
+msgstr ""
+
+#: includes/class-sspa-file-replacement.php:26
+msgid "Could not write the whole file. The disk may be full."
+msgstr ""
+
+#: includes/class-sspa-file-replacement.php:29
+msgid "Could not put the new file in place."
 msgstr ""
 
 #: includes/class-sspa-helper-files.php:76
@@ -7655,9 +7678,9 @@ msgid "That run predates the shared-cache safety scan or contained no eligible p
 msgstr ""
 
 #: includes/class-sspa-report.php:591
-#: includes/traffic/class-sspa-traffic-collection.php:327
-#: includes/traffic/class-sspa-traffic-collection.php:447
-#: includes/traffic/class-sspa-traffic-collection.php:603
+#: includes/traffic/class-sspa-traffic-collection.php:329
+#: includes/traffic/class-sspa-traffic-collection.php:449
+#: includes/traffic/class-sspa-traffic-collection.php:602
 msgid "No traffic collection was found."
 msgstr ""
 
@@ -9097,77 +9120,79 @@ msgstr ""
 msgid "The database append pre-flight failed. Collection was not started."
 msgstr ""
 
-#: includes/traffic/class-sspa-traffic-collection.php:312
+#: includes/traffic/class-sspa-traffic-collection.php:314
 msgid "No active traffic collection was found."
 msgstr ""
 
-#: includes/traffic/class-sspa-traffic-collection.php:318
+#: includes/traffic/class-sspa-traffic-collection.php:320
 msgid "Another request is changing this traffic collection. Try again."
 msgstr ""
 
-#: includes/traffic/class-sspa-traffic-collection.php:450
+#: includes/traffic/class-sspa-traffic-collection.php:452
 msgid "Stop the traffic collection before deleting its data."
 msgstr ""
 
-#: includes/traffic/class-sspa-traffic-collection.php:734
+#: includes/traffic/class-sspa-traffic-collection.php:733
 msgid "The experimental observation export failed its privacy allowlist."
 msgstr ""
 
-#: includes/traffic/class-sspa-traffic-collection.php:786
+#: includes/traffic/class-sspa-traffic-collection.php:785
 msgid "The traffic comparison failed its privacy allowlist."
 msgstr ""
 
-#: includes/traffic/class-sspa-traffic-helper.php:32
-#: includes/traffic/class-sspa-traffic-helper.php:62
+#. translators: %s: the error.
+#: includes/traffic/class-sspa-traffic-fault.php:73
+#, php-format
+msgid "Performance Analysis stopped its traffic recording because of an error: %s. Your site is not affected. You can start a new recording on the Traffic tab."
+msgstr ""
+
+#: includes/traffic/class-sspa-traffic-fault.php:74
+msgid "Dismiss"
+msgstr ""
+
+#: includes/traffic/class-sspa-traffic-fault.php:77
+msgid "Performance Analysis has paused the traffic recording because the database tables it writes to are locked, for example by a backup. It tries again every minute and carries on by itself."
+msgstr ""
+
+#: includes/traffic/class-sspa-traffic-helper.php:48
+#: includes/traffic/class-sspa-traffic-helper.php:78
 msgid "This site sets DISALLOW_FILE_MODS, which forbids plugins from writing files, so the traffic observer cannot be installed."
 msgstr ""
 
-#: includes/traffic/class-sspa-traffic-helper.php:37
+#: includes/traffic/class-sspa-traffic-helper.php:53
 msgid "This traffic collection has been revoked. Start a new collection."
 msgstr ""
 
-#: includes/traffic/class-sspa-traffic-helper.php:46
+#: includes/traffic/class-sspa-traffic-helper.php:62
 msgid "The traffic observer is being changed by another request. Try again."
 msgstr ""
 
-#: includes/traffic/class-sspa-traffic-helper.php:57
+#: includes/traffic/class-sspa-traffic-helper.php:73
 msgid "The experimental traffic collector is not available on multisite yet because its MU observer must remain absent for inactive sites."
 msgstr ""
 
-#: includes/traffic/class-sspa-traffic-helper.php:65
+#: includes/traffic/class-sspa-traffic-helper.php:81
 msgid "Could not create the mu-plugins directory."
 msgstr ""
 
-#: includes/traffic/class-sspa-traffic-helper.php:69
+#: includes/traffic/class-sspa-traffic-helper.php:85
 msgid "The mu-plugins directory is not writable, so the active-only traffic observer cannot be installed."
 msgstr ""
 
-#: includes/traffic/class-sspa-traffic-helper.php:72
+#: includes/traffic/class-sspa-traffic-helper.php:88
 msgid "A different file already uses the traffic observer filename. It was not replaced."
 msgstr ""
 
-#: includes/traffic/class-sspa-traffic-helper.php:77
+#: includes/traffic/class-sspa-traffic-helper.php:93
 msgid "The traffic observer template is missing."
 msgstr ""
 
-#: includes/traffic/class-sspa-traffic-helper.php:97
+#: includes/traffic/class-sspa-traffic-helper.php:113
 msgid "Could not create the traffic configuration directory."
 msgstr ""
 
-#: includes/traffic/class-sspa-traffic-helper.php:149
-msgid "Could not secure the temporary traffic file."
-msgstr ""
-
-#: includes/traffic/class-sspa-traffic-helper.php:152
-msgid "Could not write the traffic file with safe permissions."
-msgstr ""
-
-#: includes/traffic/class-sspa-traffic-helper.php:155
-msgid "Could not activate the traffic file atomically."
-msgstr ""
-
 #. translators: %s: the error reported by the failing operation.
-#: includes/traffic/class-sspa-traffic-helper.php:208
+#: includes/traffic/class-sspa-traffic-helper.php:205
 #, php-format
 msgid "Performance Analysis could not take over the traffic recording started by the free plugin: %s It will retry on your next wp-admin request."
 msgstr ""
@@ -9183,11 +9208,17 @@ msgid "Two copies of Super Speedy Performance Analysis are active. Only the one 
 msgstr ""
 
 #: super-speedy-performance-analysis.php:57
-#: super-speedy-performance-analysis.php:179
+#: super-speedy-performance-analysis.php:214
 msgid "Go to Plugins"
 msgstr ""
 
-#: super-speedy-performance-analysis.php:177
+#. translators: %s: the file that is missing, or the PHP error.
+#: super-speedy-performance-analysis.php:161
+#, php-format
+msgid "Super Speedy Performance Analysis is not running because one of its files could not be loaded: %s Your site is not affected. If this does not clear within a few minutes, install the plugin again."
+msgstr ""
+
+#: super-speedy-performance-analysis.php:212
 msgid "The free Super Speedy Performance Analysis plugin is still installed. Pro replaces it and keeps all your analyses and settings, so please delete the free plugin."
 msgstr ""
 

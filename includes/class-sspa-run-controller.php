@@ -1940,7 +1940,7 @@ class SSPA_Run_Controller {
 
         $now = gmdate('Y-m-d H:i:s');
         foreach ($components as $component => $c) {
-            if (in_array($component, array('super-speedy-performance-analysis', 'mu:sspa-loader', 'core'), true)) {
+            if (sspa_is_own_plugin($component) || in_array($component, array('mu:sspa-loader', 'core'), true)) {
                 continue;
             }
             if ($c['off'] < 20 || !$verified) {

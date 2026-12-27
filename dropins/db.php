@@ -139,10 +139,13 @@ $GLOBALS['sspa_option_coverage'] = 'full';
 add_filter('pre_option', 'sspa_record_option_read', 0, 2);
 
 $sspa_shim_class = '%%SSPA_PLUGIN_DIR%%profiler/class-sspa-profiling-wpdb.php';
-if (file_exists($sspa_shim_class)) {
-    require_once $sspa_shim_class;
-    if (class_exists('SSPA_Profiling_WPDB')) {
+// A class file that will not load leaves WordPress to create its ordinary database object.
+try {
+    if (is_readable($sspa_shim_class) && false !== (include_once $sspa_shim_class) && class_exists('SSPA_Profiling_WPDB')) {
         $GLOBALS['wpdb'] = new SSPA_Profiling_WPDB(DB_USER, DB_PASSWORD, DB_NAME, DB_HOST);
     }
+} catch (ParseError $sspa_error) {
+    error_log('Super Speedy Performance Analysis could not load its query recorder: ' . $sspa_error->getMessage() . ' in ' . $sspa_error->getFile()); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log -- only on a signed measurement request that failed.
+    unset($sspa_error);
 }
 unset($sspa_shim_tok, $sspa_shim_class);

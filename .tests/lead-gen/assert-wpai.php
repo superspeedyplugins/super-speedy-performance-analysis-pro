@@ -83,7 +83,8 @@ if ($summary && $run_time) {
 lg_t(false !== strpos($tab, 'benchmarks/super-speedy-imports/results/lite-2-99-21-import-speed/'), 'the published Lite benchmark is quoted with its source link');
 lg_t(false !== strpos($tab, 'benchmarks/super-speedy-imports-vs-wp-all-import-pro/'), 'the published WP All Import comparison is quoted with its source link');
 lg_t(false !== strpos($tab, 'Measured on 2 and 5 October 2026'), 'the Lite figure carries its published conditions');
-lg_t(false !== strpos($tab, 'plugin-install.php?tab=plugin-information&amp;plugin=super-speedy-imports-lite') || false !== strpos($tab, 'plugin-install.php?tab=plugin-information&plugin=super-speedy-imports-lite'), 'the Install Super Speedy Imports Lite (free) button opens WordPress\'s installer');
+// Decoded first: WordPress versions spell the ampersand in an attribute differently (&amp;, &#038;, &#38;).
+lg_t(false !== strpos(html_entity_decode($tab, ENT_QUOTES | ENT_HTML5, 'UTF-8'), 'plugin-install.php?tab=plugin-information&plugin=super-speedy-imports-lite'), 'the Install Super Speedy Imports Lite (free) button opens WordPress\'s installer');
 lg_t(false !== strpos($tab, 'Install Super Speedy Imports Lite (free)'), 'the install button is labelled as the free Lite');
 lg_t('imports_imports_tab' === lg_campaign($tab, 'imports'), 'the Super Speedy Imports Pro link carries its placement campaign');
 lg_t(in_array('scalability_pro', lg_offer_ids($tab), true), 'with WP All Import as the importer, Scalability Pro is the secondary offer');

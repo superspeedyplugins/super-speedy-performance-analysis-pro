@@ -22,10 +22,10 @@ class SSPA_Change_Set {
         }
         self::$registered = true;
 
-        add_action('activated_plugin', array(__CLASS__, 'activated'), 10, 1);
-        add_action('deactivated_plugin', array(__CLASS__, 'deactivated'), 10, 1);
-        add_filter('upgrader_pre_install', array(__CLASS__, 'before_update'), 10, 2);
-        add_action('upgrader_process_complete', array(__CLASS__, 'after_update'), 10, 2);
+        add_action('activated_plugin', SSPA_Bootstrap::late(__CLASS__, 'activated'), 10, 1);
+        add_action('deactivated_plugin', SSPA_Bootstrap::late(__CLASS__, 'deactivated'), 10, 1);
+        add_filter('upgrader_pre_install', SSPA_Bootstrap::late(__CLASS__, 'before_update'), 10, 2);
+        add_action('upgrader_process_complete', SSPA_Bootstrap::late(__CLASS__, 'after_update'), 10, 2);
 
         self::migrate_legacy_toggle();
     }
@@ -77,7 +77,7 @@ class SSPA_Change_Set {
         }
 
         $identity = self::plugin_identity($plugin);
-        if (!$identity || 'super-speedy-performance-analysis' === $identity['slug']) {
+        if (!$identity || sspa_is_own_plugin($identity['slug'])) {
             return null;
         }
         $action = sanitize_key($action);

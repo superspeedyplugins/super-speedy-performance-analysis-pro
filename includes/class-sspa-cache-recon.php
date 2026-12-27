@@ -230,7 +230,7 @@ class SSPA_Cache_Recon {
         if (!empty($capture['boot']['render']['components'])) {
             foreach (array_keys((array) $capture['boot']['render']['components']) as $component) {
                 $component = sanitize_key($component);
-                if ($component && !in_array($component, array('core', 'super-speedy-performance-analysis'), true)) {
+                if ($component && 'core' !== $component && !sspa_is_own_plugin($component)) {
                     $components[$component] = true;
                 }
             }
@@ -861,8 +861,8 @@ class SSPA_Cache_Recon {
             $slug = ('.' !== dirname($entry)) ? dirname($entry) : basename($entry, '.php');
             // Platform/cache plumbing is expected to contain auth, cookies and output code.
             // It is not where a site owner starts looking for bespoke visitor-specific regions.
-            if (in_array($slug, array(
-                'super-speedy-performance-analysis', 'woocommerce', 'redis-cache',
+            if (sspa_is_own_plugin($slug) || in_array($slug, array(
+                'woocommerce', 'redis-cache',
                 'super-speedy-ajax-prices', 'ssap-addon-cache-optimisation',
             ), true)) {
                 continue;

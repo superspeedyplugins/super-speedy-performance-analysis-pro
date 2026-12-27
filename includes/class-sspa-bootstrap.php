@@ -4,18 +4,96 @@ defined('ABSPATH') || exit;
 /** Cheap hook registration. Feature classes load only when WordPress calls their hook. */
 class SSPA_Bootstrap {
 
+    /** Our classes whose file was missing or damaged when this request asked for them. */
+    private static $unloadable = array();
+
     public static function autoload($class) {
         if (0 !== strpos($class, 'SSPA_')) {
             return;
         }
+        self::$unloadable[$class] = true;
         $slug = 'class-' . strtolower(str_replace('_', '-', $class)) . '.php';
         foreach (array('includes/', 'includes/admin/', 'includes/community/', 'includes/traffic/', 'includes/cli/') as $dir) {
             $file = SSPA_PLUGIN_DIR . $dir . $slug;
-            if (is_file($file)) {
-                require_once $file;
+            if (is_file($file) && false !== include_once $file) {
+                if (class_exists($class, false)) {
+                    unset(self::$unloadable[$class]);
+                }
                 return;
             }
         }
+    }
+
+    /** Load the classes register() uses straight away, so that a missing or damaged one stops it before it hooks anything. */
+    public static function load() {
+        spl_autoload_register(array(__CLASS__, 'autoload'));
+        $classes = array('SSPA_Mail', 'SSPA_Auth', 'SSPA_Admin_Bar');
+        // SSPA-PRO-START
+        if (is_file(SSPA_PLUGIN_DIR . 'includes/class-sspa-watchdog.php')) {
+            $classes[] = 'SSPA_Watchdog';
+        }
+        // SSPA-PRO-END
+        if (is_admin() || wp_doing_cron() || (defined('WP_CLI') && WP_CLI)) {
+            $classes[] = 'SSPA_Change_Set';
+        }
+        if (is_admin()) {
+            $classes[] = 'SSPA_Admin_Page';
+        }
+        foreach ($classes as $class) {
+            if (!class_exists($class)) {
+                spl_autoload_unregister(array(__CLASS__, 'autoload'));
+                throw new RuntimeException('class-' . strtolower(str_replace('_', '-', $class)) . '.php is missing.'); // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- a fixed file name of ours; escaped where the notice prints it
+            }
+        }
+    }
+
+    /**
+     * A hook callback in a class that loads when the hook runs. The plugin can be replaced between the start
+     * of a request and that moment; the callback then sits this request out and says so to an
+     * administrator. Any other error is a defect and is not caught.
+     */
+    public static function late($class, $method) {
+        return static function (...$arguments) use ($class, $method) {
+            try {
+                if (class_exists($class)) {
+                    return call_user_func_array(array($class, $method), $arguments);
+                }
+                self::sit_out('class-' . strtolower(str_replace('_', '-', $class)) . '.php is missing.');
+            } catch (Throwable $error) {
+                if (!self::is_unloadable($error)) {
+                    throw $error;
+                }
+                self::sit_out($error->getMessage() . ' (' . basename($error->getFile()) . ')');
+            }
+            return isset($arguments[0]) ? $arguments[0] : null;
+        };
+    }
+
+    /** Is this error one of our own files being missing or damaged? */
+    private static function is_unloadable($error) {
+        $ours = str_replace('\\', '/', SSPA_PLUGIN_DIR);
+        if ($error instanceof ParseError) {
+            return 0 === strpos(str_replace('\\', '/', $error->getFile()), $ours);
+        }
+        if (preg_match('/^Class ["\'](SSPA_\w+)["\'] not found/i', $error->getMessage(), $match)) {
+            return isset(self::$unloadable[$match[1]]);
+        }
+        return 0 === strpos(str_replace('\\', '/', $error->getMessage()), "Failed opening required '" . $ours);
+    }
+
+    private static function sit_out($message) {
+        static $told = false;
+        error_log('Super Speedy Performance Analysis sat out part of this request: ' . $message); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log -- only while the plugin's own files are missing.
+        if ($told) {
+            return;
+        }
+        $told = true;
+        add_action('admin_notices', static function () use ($message) {
+            if (current_user_can('activate_plugins')) {
+                /* translators: %s: the file that is missing, or the PHP error. */
+                echo '<div class="notice notice-error"><p>' . esc_html(sprintf(__('Super Speedy Performance Analysis could not load one of its files: %s Your site is not affected. If this does not clear within a few minutes, install the plugin again.', 'super-speedy-performance-analysis'), $message)) . '</p></div>';
+            }
+        }, PHP_INT_MAX);
     }
 
     private static function runtime_flags() {
@@ -44,8 +122,14 @@ class SSPA_Bootstrap {
         }
     }
 
+    public static function enqueue_toolbar() {
+        if (is_admin_bar_showing()) {
+            SSPA_Adhoc::enqueue();
+            SSPA_Browser_Transport::register_script();
+        }
+    }
+
     public static function register() {
-        spl_autoload_register(array(__CLASS__, 'autoload'));
         add_action('added_option', array(__CLASS__, 'update_runtime_flag'), 10, 2);
         add_action('updated_option', array(__CLASS__, 'update_runtime_flag'), 10, 3);
         add_action('deleted_option', array(__CLASS__, 'update_runtime_flag'));
@@ -53,30 +137,32 @@ class SSPA_Bootstrap {
         SSPA_Mail::register();
         add_action('admin_init', array(__CLASS__, 'privacy_policy'));
         add_action('admin_notices', array('SSPA_Mail', 'notice'));
-        add_action('admin_notices', array('SSPA_Install', 'upgrade_notice'));
-        add_action('admin_notices', array('SSPA_Helper_Files', 'restore_notice'));
+        add_action('admin_notices', self::late('SSPA_Traffic_Fault', 'notice'));
+        add_action('admin_post_sspa_traffic_fault_dismiss', array('SSPA_Traffic_Fault', 'dismiss'));
+        add_action('admin_notices', self::late('SSPA_Install', 'upgrade_notice'));
+        add_action('admin_notices', self::late('SSPA_Helper_Files', 'restore_notice'));
 
         if (SSPA_DB_VERSION !== get_option('sspa_db_version') || SSPA_VERSION !== get_option('sspa_behaviour_version')) {
-            add_action('admin_init', array('SSPA_Install', 'admin_upgrade'));
+            add_action('admin_init', self::late('SSPA_Install', 'admin_upgrade'));
         }
-        add_action('sspa_process_batch_event', array('SSPA_Run_Controller', 'process_batch'));
-        add_action('sspa_cleanup_event', array('SSPA_Run_Controller', 'cleanup'));
-        add_action('sspa_submission_worker_event', array('SSPA_Community_Worker', 'run'));
-        add_action('sspa_traffic_collection_tick', array('SSPA_Traffic_Collection', 'scheduled_tick'), 10, 1);
+        add_action('sspa_process_batch_event', self::late('SSPA_Run_Controller', 'process_batch'));
+        add_action('sspa_cleanup_event', self::late('SSPA_Run_Controller', 'cleanup'));
+        add_action('sspa_submission_worker_event', self::late('SSPA_Community_Worker', 'run'));
+        add_action('sspa_traffic_collection_tick', self::late('SSPA_Traffic_Collection', 'scheduled_tick'), 10, 1);
 
         // Plugin changes happen in wp-admin, WP-Cron automatic updates and WP-CLI. Do
         // not load the change recorder on ordinary visitor requests.
         $is_cli = defined('WP_CLI') && WP_CLI;
         if (is_admin() || wp_doing_cron() || $is_cli) {
             SSPA_Change_Set::register();
-            add_action('init', array('SSPA_Install', 'schedule_cleanup'), 99);
+            add_action('init', self::late('SSPA_Install', 'schedule_cleanup'), 99);
         }
 
         if ($flags['sspa_dropin_hold'] || $flags['sspa_oc_hold']) {
-            add_action('plugins_loaded', array('SSPA_Helper_Files', 'stale_hold_check'), 20);
+            add_action('plugins_loaded', self::late('SSPA_Helper_Files', 'stale_hold_check'), 20);
         }
         if ($flags['sspa_share_optin'] || $flags['sspa_share_manual_pending']) {
-            add_action('init', array('SSPA_Community_Worker', 'maybe_nudge'));
+            add_action('init', self::late('SSPA_Community_Worker', 'maybe_nudge'));
         }
 
         $ajax = array(
@@ -151,9 +237,9 @@ class SSPA_Bootstrap {
         }
 
         if (!empty($GLOBALS['sspa_flags'])) {
-            add_action('template_redirect', array('SSPA_Probes', 'maybe_handle'), 0);
+            add_action('template_redirect', self::late('SSPA_Probes', 'maybe_handle'), 0);
             if (isset($GLOBALS['sspa_flags']['ck'])) {
-                add_action('plugins_loaded', array('SSPA_Checkout_Flow', 'maybe_arm_request'), 1);
+                add_action('plugins_loaded', self::late('SSPA_Checkout_Flow', 'maybe_arm_request'), 1);
             }
         }
         // Synthetic measurement accounts are refused the credential login path.
@@ -161,17 +247,12 @@ class SSPA_Bootstrap {
 
         // The PA menu is registered first (80) so the analysis nodes below can hang off it.
         SSPA_Admin_Bar::register();
-        add_action('admin_bar_menu', array('SSPA_Adhoc', 'admin_bar_node'), 90);
-        add_action('admin_bar_menu', array('SSPA_Admin_Save', 'admin_bar_node'), 91);
-        add_action('wp_enqueue_scripts', function () {
-            if (is_admin_bar_showing()) {
-                SSPA_Adhoc::enqueue();
-                SSPA_Browser_Transport::register_script();
-            }
-        });
-        add_action('admin_enqueue_scripts', array('SSPA_Adhoc', 'enqueue'));
-        add_action('admin_enqueue_scripts', array('SSPA_Admin_Save', 'enqueue'));
-        add_action('admin_enqueue_scripts', array('SSPA_Browser_Transport', 'register_script'));
+        add_action('admin_bar_menu', self::late('SSPA_Adhoc', 'admin_bar_node'), 90);
+        add_action('admin_bar_menu', self::late('SSPA_Admin_Save', 'admin_bar_node'), 91);
+        add_action('wp_enqueue_scripts', self::late(__CLASS__, 'enqueue_toolbar'));
+        add_action('admin_enqueue_scripts', self::late('SSPA_Adhoc', 'enqueue'));
+        add_action('admin_enqueue_scripts', self::late('SSPA_Admin_Save', 'enqueue'));
+        add_action('admin_enqueue_scripts', self::late('SSPA_Browser_Transport', 'register_script'));
 
         // SSPA-PRO-START
         // The update watchdog: measures the site after plugin, theme and core updates and emails the

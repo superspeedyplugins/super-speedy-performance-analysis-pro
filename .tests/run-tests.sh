@@ -103,7 +103,8 @@ for case_file in "$PLUGIN_DIR"/.tests/cases/*.php; do
     output=$(cli eval-file "$case_file" 2>&1)
     case_exit=$?
     echo "$output"
-    if [ "$case_exit" -ne 0 ] || echo "$output" | grep -q '^FAIL' || ! echo "$output" | grep -q '^PASS'; then
+    # Not through a pipe: grep -q leaves at the first match, and with pipefail a long output then counted as no match.
+    if [ "$case_exit" -ne 0 ] || grep -q '^FAIL' <<< "$output" || ! grep -q '^PASS' <<< "$output"; then
         FAILED=$((FAILED + 1))
         FAILED_NAMES="$FAILED_NAMES $name"
         echo "--- $name FAILED ---"

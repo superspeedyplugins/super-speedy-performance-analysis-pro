@@ -36,6 +36,7 @@ class SSPA_Traffic_Codes {
     const STOP_EMERGENCY = 7;
     const STOP_DISK_LIMIT = 8;
     const STOP_OBSERVER_MISSING = 9;
+    const STOP_RECORDER_ERROR = 10;
 
     const EVENT_REQUEST = 1;
     const EVENT_BASKET_STARTED = 10;
@@ -132,6 +133,7 @@ class SSPA_Traffic_Codes {
             self::STOP_EMERGENCY => 'emergency_stop',
             self::STOP_DISK_LIMIT => 'disk_limit',
             self::STOP_OBSERVER_MISSING => 'observer_missing',
+            self::STOP_RECORDER_ERROR => 'recorder_error',
         ), null);
     }
 

@@ -256,6 +256,12 @@ class SSPA_Crawler {
     }
 
     /**
+     * The per-request marker wherever a page repeats it: in a plain link, inside another link's
+     * encoded address (once or twice), or in JSON. sspa-browser-evidence.js has the same pattern.
+     */
+    const BUSTER = '/((?:[?&;]|%(?:25)*(?:3f|26|3b)|\\\\u00(?:26|3f))sspa_nc(?:=|%(?:25)*3d|\\\\u003d))[a-f0-9]+/i';
+
+    /**
      * Hash a response body with legitimately-per-request noise removed, so two requests
      * for the SAME page content hash equal. Strips: nonces (all common shapes), session/
      * CSRF hidden fields, our own token echoes, and timestamps embedded by analytics
@@ -307,9 +313,9 @@ class SSPA_Crawler {
                 if (0 === strpos($name, 'content-security-policy')) {
                     $value = preg_replace("/'nonce-[^']*'/", "'nonce-0'", $value);
                 }
-                if ('link' === $name) {
-                    // REST pagination reflects our unique cache buster here.
-                    $value = preg_replace('/([?&;]sspa_nc=)[a-f0-9]+/i', '${1}0', $value);
+                if ('link' === $name || 'location' === $name) {
+                    // REST pagination and login redirects repeat our unique cache buster here.
+                    $value = preg_replace(self::BUSTER, '${1}0', $value);
                 }
                 $kept[] = $name . ': ' . $value;
             }
@@ -333,7 +339,7 @@ class SSPA_Crawler {
                 '/(\snonce=["\'])[^"\']*(["\'])/i',
                 // Our per-request cache buster can be reflected into REST Link headers
                 // and response links; it is measurement noise, not site output.
-                '/([?&;]sspa_nc=)[a-f0-9]+/i',
+                self::BUSTER,
                 // Millisecond/second timestamps in query strings (cache busters, analytics).
                 '/([?&;](?:t|ts|time|_)=)\d{10,13}/',
             ),

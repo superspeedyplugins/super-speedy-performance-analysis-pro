@@ -64,8 +64,7 @@ opcache_reset() {
 install_zip() { # <zip> <folder>
     cli plugin deactivate "$SLUG" "$SLUG-pro" >/dev/null 2>&1
     rm -rf "${PLUGINS:?}/$2"
-    unzip -qq -o "$1" -d "$PLUGINS" || return 1
-    opcache_reset
+    "$WORKSPACE/tools/parallel-dev/bin/update-plugin.sh" "$SITE" unzip -qq -o "$1" -d "$PLUGINS"
 }
 
 # ------------------------------------------------------------------ install the wp.org zip
@@ -246,7 +245,7 @@ check "$(cli user list --format=count 2>/dev/null)" "$((USERS_BEFORE + 1))" "a g
 # ------------------------------------------------------------------ 7. moving to Pro and back
 TABLES_BEFORE=$(cli db query "SHOW TABLES LIKE '%sspa_profiles'" --skip-column-names 2>/dev/null | wc -l)
 RUNS_BEFORE=$(cli eval 'global $wpdb; echo (int) $wpdb->get_var($wpdb->prepare("SELECT COUNT(*) FROM %i", SSPA_Schema::table("runs")));' 2>&1 | tail -1)
-rm -rf "${PLUGINS:?}/$SLUG-pro"; unzip -qq -o "$PRO_ZIP" -d "$PLUGINS"; opcache_reset
+rm -rf "${PLUGINS:?}/$SLUG-pro"; "$WORKSPACE/tools/parallel-dev/bin/update-plugin.sh" "$SITE" unzip -qq -o "$PRO_ZIP" -d "$PLUGINS"
 # Activate Pro from the Plugins screen, with the wp.org copy still active: the link WordPress prints.
 ACT_URL=$(curl -s -b "$JAR" "$URL/wp-admin/plugins.php" | grep -o 'href="plugins.php?action=activate[^"]*super-speedy-performance-analysis-pro[^"]*"' | head -1 | sed -E 's/^href="//; s/"$//; s/&amp;/\&/g')
 [ -n "$ACT_URL" ] || fail "no Activate link for Pro on the Plugins screen"

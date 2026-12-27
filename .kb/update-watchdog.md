@@ -38,7 +38,7 @@ The measurements are ordinary analyses, so they appear in Compare with the rest 
 - The checkout test failing.
 - A page whose output you approved in Compare that does not match it after the update. This works with the default of one run per page.
 
-**Every regression is measured twice.** A page or step that crosses a threshold is measured again before it counts, so one slow request (a cron job, a cache warming up, a busy neighbour on shared hosting) cannot send an alert. A slowdown is reported at the smaller of its two measurements.
+**Every regression is measured again before it counts.** A slower page or step has to be slow in four measurements in a row, so a cron job, a cache warming up or a busy neighbour on shared hosting does not send an alert. Failures, changed responses and new errors have to appear twice. A slowdown is reported at the smallest of its measurements.
 
 ## The email
 
@@ -47,7 +47,7 @@ The watchdog emails the site administrator, or the addresses you set, only when 
 - every update in the batch, with its old and new version;
 - each regressed page or step with its time before, after and the difference;
 - new errors with the plugin or theme responsible;
-- anything that was slower the first time but not when measured again (not counted);
+- anything that was not the same when measured again (not counted);
 - a link that opens Compare with the two runs selected, and links to the Markdown report of the watchdog run and of the checkout test.
 
 The Markdown links download the report for a logged-in administrator. Paste it into your AI assistant or send it to your developer.

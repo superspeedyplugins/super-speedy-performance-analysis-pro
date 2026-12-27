@@ -57,7 +57,7 @@ for scenario in "$@"; do
     W plugin deactivate super-speedy-performance-analysis super-speedy-performance-analysis-pro >/dev/null 2>&1
     rm -rf "${SITE:?}/wp-content/plugins/super-speedy-performance-analysis" "${SITE:?}/wp-content/plugins/super-speedy-performance-analysis-pro"
     rm -f "$SITE/wp-content/mu-plugins/sspa-loader.php" "$SITE/wp-content/db.php"
-    unzip -qq "$INSTALLED" -d "$SITE/wp-content/plugins/" && W plugin activate "$SLUG" >/dev/null 2>&1
+    "$HOME/dev/super-speedy/tools/parallel-dev/bin/update-plugin.sh" "$SITE" unzip -qq "$INSTALLED" -d "$SITE/wp-content/plugins/" && W plugin activate "$SLUG" >/dev/null 2>&1
     W eval 'delete_site_transient("update_plugins"); foreach (array("external_updates-super-speedy-performance-analysis","external_updates-super-speedy-performance-analysis-pro","zz_upgrade_log","zz_upgrade_package","zz_upgrade_package_url") as $o) delete_option($o);' >/dev/null 2>&1
     W option update zz_upgrade_feed "$FEED" >/dev/null
     W option update zz_upgrade_feed_slug "$SLUG" >/dev/null
@@ -67,7 +67,6 @@ for scenario in "$@"; do
         local:*) W option update zz_upgrade_package "${scenario#local:}" >/dev/null; W option update zz_upgrade_package_url "$PACKAGE_URL" >/dev/null ;;
         github:*) W option update zz_upgrade_package "${scenario#github:}" >/dev/null; W option update zz_upgrade_package_url "$GITHUB_URL" >/dev/null ;;
     esac
-    printf '<?php echo json_encode(function_exists("opcache_reset") ? opcache_reset() : null);' > "$SITE/zz-opcache-reset.php"; curl -s -o /dev/null "$URL/zz-opcache-reset.php"; rm -f "$SITE/zz-opcache-reset.php"
     echo "before: $(W plugin list --fields=name,status,version --format=csv 2>/dev/null | grep performance-analysis | tr '\n' ' ')"
     JOURNEY=$(UPGRADE_LABEL="$(echo "$scenario" | tr -c 'a-z0-9' '_' | cut -c1-40)" timeout 600 node "$HERE/update.e2e.cjs" 2>&1)
     printf '%s\n' "$JOURNEY" | sed 's/^/  /'

@@ -225,6 +225,16 @@ switch ($command) {
         sspa_wd_out($row ? ((int) $row['response_code'] . ' ' . $row['variant'] . ' ' . round((float) $row['page_gen_ms'])) : 'missing');
         break;
 
+    case 'full-measurements':
+        // full-measurements <id>: watchdog runs after it that measured every page. A repeat measures only the slower ones.
+        global $wpdb;
+        sspa_wd_out((int) $wpdb->get_var($wpdb->prepare(
+            "SELECT COUNT(*) FROM %i r WHERE r.id > %d AND r.trigger_source = 'watchdog' AND r.run_type = 'spot' AND r.status = 'done'
+             AND 4 = (SELECT COUNT(DISTINCT p.page_key) FROM %i p WHERE p.run_id = r.id AND p.page_key IN ('home', 'shop', 'admin-dashboard', 'customer-shop'))",
+            SSPA_Schema::table('runs'), (int) $rest[0], SSPA_Schema::table('profiles')
+        )));
+        break;
+
     case 'max-run':
         global $wpdb;
         sspa_wd_out((int) $wpdb->get_var($wpdb->prepare('SELECT MAX(id) FROM %i', SSPA_Schema::table('runs'))));

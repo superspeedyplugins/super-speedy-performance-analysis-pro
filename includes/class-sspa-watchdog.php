@@ -13,7 +13,8 @@ defined('ABSPATH') || exit;
  * A regression is a page or checkout step at least threshold_percent AND threshold_ms slower, a
  * page or step that loaded before and now fails, a changed HTTP status, an approved output that
  * no longer matches, or a new PHP fatal or error. Each regressed page or step is measured once
- * more before it counts; only what regresses both times is reported.
+ * more before it counts. A slowdown is measured up to SLOW_REPEATS times more and counts only
+ * when every measurement was slow, so a busy server does not send an alert.
  *
  * Everything runs as a chain of WP-Cron events: sspa_watchdog_run starts the page measurement,
  * then sspa_watchdog_step checks every STEP_SECONDS whether the current measurement finished and
@@ -42,6 +43,8 @@ class SSPA_Watchdog {
     const RETRY_SECONDS = 600;
     /** A watchdog whose current measurement has not finished after this long is abandoned. */
     const STALE_SECONDS = 14400;
+    /** Repeats a slowdown must be slow in, after its first measurement, before it is reported. */
+    const SLOW_REPEATS = 3;
     const LOG_LIMIT = 30;
     const TRIGGER = 'watchdog';
 
@@ -670,19 +673,8 @@ class SSPA_Watchdog {
                     );
                 } elseif ($current['baseline_run_id']) {
                     $current['candidates'] = self::page_regressions((int) $current['baseline_run_id'], $run_id);
-                    if ($current['candidates']) {
-                        $confirm = self::start_pages_run(array_values(array_unique(wp_list_pluck($current['candidates'], 'page_key'))));
-                        if (!is_wp_error($confirm)) {
-                            $current['runs']['confirm'] = (int) $confirm;
-                            $current['stage'] = 'confirm';
-                            return self::advance($state, $current);
-                        }
-                        $current['unconfirmed'] = $current['candidates'];
-                        $current['problems'][] = sprintf(
-                            /* translators: %s: why the re-measurement could not start. */
-                            __('The slower pages could not be measured again: %s', 'super-speedy-performance-analysis'),
-                            $confirm->get_error_message()
-                        );
+                    if ($current['candidates'] && self::repeat($current, 'confirm')) {
+                        return self::advance($state, $current);
                     }
                 }
                 return self::start_checkout($state, $current);
@@ -690,32 +682,27 @@ class SSPA_Watchdog {
             case 'confirm':
                 $again = ($run && 'done' === $run['status']) ? self::page_regressions((int) $current['baseline_run_id'], $run_id) : array();
                 self::confirm($current, $again);
+                if ($current['candidates'] && self::repeat($current, 'confirm')) {
+                    return self::advance($state, $current);
+                }
                 return self::start_checkout($state, $current);
 
             case 'checkout':
-                $current['checkout_candidates'] = $current['checkout_baseline_run_id']
+                $current['repeats'] = 0;
+                $current['candidates'] = $current['checkout_baseline_run_id']
                     ? self::checkout_regressions((int) $current['checkout_baseline_run_id'], $run_id) : array();
-                if (!empty($current['checkout_candidates'])) {
-                    $again = self::start_checkout_run();
-                    if (!is_wp_error($again)) {
-                        $current['runs']['checkout_confirm'] = (int) $again;
-                        $current['stage'] = 'checkout_confirm';
-                        return self::advance($state, $current);
-                    }
-                    $current['unconfirmed'] = array_merge($current['unconfirmed'], $current['checkout_candidates']);
-                    $current['problems'][] = sprintf(
-                        /* translators: %s: why the checkout test could not start again. */
-                        __('The checkout test could not run again: %s', 'super-speedy-performance-analysis'),
-                        $again->get_error_message()
-                    );
+                if ($current['candidates'] && self::repeat($current, 'checkout_confirm')) {
+                    return self::advance($state, $current);
                 }
                 $state['current'] = $current;
                 return self::finish($state);
 
             case 'checkout_confirm':
                 $again = self::checkout_regressions((int) $current['checkout_baseline_run_id'], $run_id);
-                $current['candidates'] = $current['checkout_candidates'];
                 self::confirm($current, $again);
+                if ($current['candidates'] && self::repeat($current, 'checkout_confirm')) {
+                    return self::advance($state, $current);
+                }
                 $state['current'] = $current;
                 return self::finish($state);
         }
@@ -731,11 +718,37 @@ class SSPA_Watchdog {
         self::schedule_step();
     }
 
+    /** Measure the candidates again. False, with the reason recorded, when that cannot start. */
+    private static function repeat(&$current, $stage) {
+        $run_id = 'checkout_confirm' === $stage
+            ? self::start_checkout_run()
+            : self::start_pages_run(array_values(array_unique(wp_list_pluck($current['candidates'], 'page_key'))));
+        if (is_wp_error($run_id)) {
+            $current['unconfirmed'] = array_merge($current['unconfirmed'], $current['candidates']);
+            $current['candidates'] = array();
+            $current['problems'][] = sprintf(
+                'checkout_confirm' === $stage
+                    /* translators: %s: why the checkout test could not start again. */
+                    ? __('The checkout test could not run again: %s', 'super-speedy-performance-analysis')
+                    /* translators: %s: why the re-measurement could not start. */
+                    : __('The slower pages could not be measured again: %s', 'super-speedy-performance-analysis'),
+                $run_id->get_error_message()
+            );
+            return false;
+        }
+        $current['runs'][$stage] = (int) $run_id;
+        $current['stage'] = $stage;
+        return true;
+    }
+
     /**
-     * Keep what regressed both times. A slowdown is reported at the smaller of its two
-     * measurements, so a figure in an alert is one that both measurements reached.
+     * Compare the candidates with a repeat. What did not regress again is dropped. A slowdown stays
+     * a candidate until SLOW_REPEATS repeats were slow too, and is reported at the smallest of its
+     * measurements, so a figure in an alert is one that every measurement reached.
      */
     private static function confirm(&$current, $again) {
+        $current['repeats'] = (int) ($current['repeats'] ?? 0) + 1;
+        $candidates = array();
         $second = array();
         foreach ($again as $finding) {
             $second[$finding['id']] = $finding;
@@ -752,9 +765,13 @@ class SSPA_Watchdog {
             } elseif ('slower' === $finding['kind']) {
                 $finding['second_after_ms'] = $repeat['after_ms'];
             }
+            if ('slower' === $finding['kind'] && $current['repeats'] < self::SLOW_REPEATS) {
+                $candidates[] = $finding;
+                continue;
+            }
             $current['regressions'][] = $finding;
         }
-        $current['candidates'] = array();
+        $current['candidates'] = $candidates;
     }
 
     private static function start_checkout($state, $current) {
@@ -1186,7 +1203,7 @@ class SSPA_Watchdog {
         }
 
         if ($entry['regressions']) {
-            $lines[] = __('Regressions (each one measured twice):', 'super-speedy-performance-analysis');
+            $lines[] = __('Regressions (each one measured again before it counted):', 'super-speedy-performance-analysis');
             foreach ($entry['regressions'] as $finding) {
                 $lines[] = '- ' . self::describe($finding) . ('' !== ($finding['url'] ?? '') ? ' ' . $finding['url'] : '');
             }
@@ -1196,7 +1213,7 @@ class SSPA_Watchdog {
             $lines[] = '';
         }
         if ($entry['unconfirmed']) {
-            $lines[] = __('Slower the first time but not when measured again (not counted):', 'super-speedy-performance-analysis');
+            $lines[] = __('Not the same when measured again (not counted):', 'super-speedy-performance-analysis');
             foreach ($entry['unconfirmed'] as $finding) {
                 $lines[] = '- ' . self::describe($finding);
             }
@@ -1233,9 +1250,9 @@ class SSPA_Watchdog {
         }
         $lines[] = '';
         $lines[] = sprintf(
-            /* translators: 1: percent, 2: milliseconds. */
-            __('A page or checkout step counts as slower when it is at least %1$d%% and at least %2$d ms slower, and is still slower when measured again.', 'super-speedy-performance-analysis'),
-            $entry['thresholds']['percent'], $entry['thresholds']['ms']
+            /* translators: 1: percent, 2: milliseconds, 3: number of measurements. */
+            __('A page or checkout step counts as slower when it is at least %1$d%% and at least %2$d ms slower in %3$d measurements in a row.', 'super-speedy-performance-analysis'),
+            $entry['thresholds']['percent'], $entry['thresholds']['ms'], self::SLOW_REPEATS + 1
         );
         $last = self::log();
         if ('weekly' === $entry['kind'] && $last) {
@@ -1400,7 +1417,7 @@ class SSPA_Watchdog {
         ?>
         <fieldset class="sspa-watchdog-settings" id="sspa-watchdog-settings" style="min-width:0;max-width:100%;margin-top:12px;">
             <legend><strong><?php esc_html_e('Update watchdog', 'super-speedy-performance-analysis'); ?></strong></legend>
-            <p class="description"><?php esc_html_e('After any plugin, theme or WordPress update, the watchdog waits 10 minutes for further updates, measures the pages your last full analysis measured (logged-out, logged-in customer and wp-admin) and runs the checkout test, compares them with the analysis before the updates, and emails you only when something got worse. Every regressed page or step is measured a second time before it counts. A weekly check does the same with no update.', 'super-speedy-performance-analysis'); ?></p>
+            <p class="description"><?php esc_html_e('After any plugin, theme or WordPress update, the watchdog waits 10 minutes for further updates, measures the pages your last full analysis measured (logged-out, logged-in customer and wp-admin) and runs the checkout test, compares them with the analysis before the updates, and emails you only when something got worse. Every regressed page or step is measured again before it counts, and a slower one has to be slow in four measurements in a row. A weekly check does the same with no update.', 'super-speedy-performance-analysis'); ?></p>
             <p><label><input type="checkbox" name="enabled" value="1" <?php checked(!empty($settings['enabled'])); ?>> <?php esc_html_e('Watch for updates that slow the site down', 'super-speedy-performance-analysis'); ?></label></p>
             <p><label><input type="checkbox" name="checkout" value="1" <?php checked(!empty($settings['checkout'])); ?>> <?php esc_html_e('Include the checkout test', 'super-speedy-performance-analysis'); ?></label><br>
                 <span class="description"><?php esc_html_e('A hidden zero-price order is placed, completed, refunded and moved to Trash, exactly as the checkout analysis does; its order emails go to the site administrator.', 'super-speedy-performance-analysis'); ?></span></p>

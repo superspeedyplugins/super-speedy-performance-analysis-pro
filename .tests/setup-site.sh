@@ -92,6 +92,9 @@ fi
 
 echo "==> plugins"
 cli plugin activate woocommerce --quiet || exit 1
+# WooCommerce's first activation leaves a redirect to its setup wizard, and the next plugin command follows it: it ends
+# with exit 0 and its own work not done.
+cli transient delete _wc_activation_redirect --quiet 2>/dev/null
 cli plugin activate wordpress-importer --quiet || exit 1
 cli plugin activate "$PLUGIN_SLUG" --quiet 2>/dev/null
 

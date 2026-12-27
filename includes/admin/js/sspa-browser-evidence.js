@@ -32,7 +32,7 @@ window.SSPABrowserEvidence = (function () {
         var lines = Object.keys(headers).filter(function (key) { return meaningful.indexOf(key) !== -1; }).map(function (key) {
             var value = headers[key];
             if (key.indexOf('content-security-policy') === 0) value = value.replace(/'nonce-[^']*'/g, "'nonce-0'");
-            if (key === 'link') value = value.replace(/([?&;]sspa_nc=)[a-f0-9]+/gi, '$10');
+            if (key === 'link' || key === 'location') value = value.replace(/((?:[?&;]|%(?:25)*(?:3f|26|3b)|\\u00(?:26|3f))sspa_nc(?:=|%(?:25)*3d|\\u003d))[a-f0-9]+/gi, '$10');
             return key + ': ' + value;
         }).sort().join('\n') + '\n\n';
         var normal = body.replace(/<!--[\s\S]*?-->/g, '')
@@ -41,7 +41,7 @@ window.SSPABrowserEvidence = (function () {
             .replace(/(value=["'])[a-f0-9]{6,12}(["'][^>]{0,80}name=["'][^"']*nonce[^"']*["'])/gi, '$10$2')
             .replace(/(["'][a-z0-9_-]*nonce["']\s*[:=]\s*["'])[a-f0-9]{6,12}(["'])/gi, '$10$2')
             .replace(/(\snonce=["'])[^"']*(["'])/gi, '$10$2')
-            .replace(/([?&;]sspa_nc=)[a-f0-9]+/gi, '$10')
+            .replace(/((?:[?&;]|%(?:25)*(?:3f|26|3b)|\\u00(?:26|3f))sspa_nc(?:=|%(?:25)*3d|\\u003d))[a-f0-9]+/gi, '$10')
             .replace(/([?&;](?:t|ts|time|_)=)\d{10,13}/g, '$10');
         return md5(bytes(lines) + normal);
     }

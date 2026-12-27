@@ -113,6 +113,10 @@ The chart bundle includes the licence and notice files; its reproducible source 
 
 == Changelog ==
 
+= 0.81.1 (27th December 2026) =
+* Fixed the update watchdog emailing about a slowdown when the server was only busy: a page or checkout step now has to be slow in four measurements in a row.
+* Fixed a page counting as changed between two analyses when it only repeats the analysis's own `sspa_nc` marker, such as a login link that includes the page's address. Thanks to Glenn Hauman, ComicMix for raising this. (email support)
+
 = 0.81.0 (27th December 2026) =
 * Reduced errors in the shared settings library when updating while your site is busy, when PHP still holds files of its previous version in its cache for up to a minute.
 
@@ -128,7 +132,7 @@ The chart bundle includes the licence and notice files; its reproducible source 
 = 0.79.0 release (26th December 2026) =
 * Fixed a PHP fatal error that could occur with Pro and the free plugin installed together. A running traffic recording now carries on under Pro.
 * Fixed traffic recordings not starting in Pro on some sites.
-* Fixed the hourly cleanup never running again once its scheduled event was lost, which left old profiling rows in the options table. The event is now put back automatically and the next cleanup clears the leftover rows (customer report).
+* Fixed the hourly cleanup never running again once its scheduled event was lost, which left old profiling rows in the options table. The event is now put back automatically and the next cleanup clears the leftover rows. Thanks to Glenn Hauman, ComicMix for raising this. (email support)
 
 = 0.77.0 (24th December 2026) =
 * Added a Don't show again button to the share panel, which hides it for you for good. The Share tab can bring it back.

@@ -8,8 +8,8 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-27T10:56:28+00:00\n"
-"Project-Id-Version: Super Speedy Performance Analysis Pro 0.81.0\n"
+"POT-Creation-Date: 2026-12-27T20:49:10+00:00\n"
+"Project-Id-Version: Super Speedy Performance Analysis Pro 0.81.1\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/super-speedy-performance-analysis\n"
 "X-Domain: super-speedy-performance-analysis\n"
 "X-Generator: WP-CLI 3.0.1\n"
@@ -571,8 +571,8 @@ msgstr ""
 #: includes/class-sspa-run-controller.php:2863
 #: includes/class-sspa-run-controller.php:2873
 #: includes/class-sspa-run-controller.php:2894
-#: includes/class-sspa-watchdog.php:1356
-#: includes/class-sspa-watchdog.php:1377
+#: includes/class-sspa-watchdog.php:1373
+#: includes/class-sspa-watchdog.php:1394
 #: includes/class-sspa-workflow-analysis.php:265
 #: includes/class-sspa-workflow-analysis.php:289
 #: includes/community/class-sspa-community-figures.php:30
@@ -2047,7 +2047,7 @@ msgstr ""
 #: includes/admin/class-sspa-profile-panel.php:1122
 #: includes/admin/class-sspa-profile-panel.php:1340
 #: includes/admin/partials/community-figures.php:125
-#: includes/class-sspa-watchdog.php:1171
+#: includes/class-sspa-watchdog.php:1188
 msgid "Plugin"
 msgstr ""
 
@@ -5844,7 +5844,7 @@ msgstr ""
 #. translators: 1: cache step, 2: backend error message.
 #. translators: 1: "Checkout test", 2: why it failed.
 #: includes/class-sspa-admin-bar.php:443
-#: includes/class-sspa-watchdog.php:1118
+#: includes/class-sspa-watchdog.php:1135
 #, php-format
 msgid "%1$s failed: %2$s"
 msgstr ""
@@ -7038,7 +7038,7 @@ msgid "%s replaces wp_mail(). Administrator recipient rewriting cannot be confir
 msgstr ""
 
 #: includes/class-sspa-markdown-export.php:28
-#: includes/class-sspa-watchdog.php:1276
+#: includes/class-sspa-watchdog.php:1293
 msgid "You are not allowed to export performance data."
 msgstr ""
 
@@ -8310,158 +8310,156 @@ msgid ""
 "If this is not something you can install on my plan, could you let me know? Thank you."
 msgstr ""
 
-#: includes/class-sspa-watchdog.php:68
+#: includes/class-sspa-watchdog.php:71
 msgid "Monday"
 msgstr ""
 
-#: includes/class-sspa-watchdog.php:69
+#: includes/class-sspa-watchdog.php:72
 msgid "Tuesday"
 msgstr ""
 
-#: includes/class-sspa-watchdog.php:70
+#: includes/class-sspa-watchdog.php:73
 msgid "Wednesday"
 msgstr ""
 
-#: includes/class-sspa-watchdog.php:71
+#: includes/class-sspa-watchdog.php:74
 msgid "Thursday"
 msgstr ""
 
-#: includes/class-sspa-watchdog.php:72
+#: includes/class-sspa-watchdog.php:75
 msgid "Friday"
 msgstr ""
 
-#: includes/class-sspa-watchdog.php:73
+#: includes/class-sspa-watchdog.php:76
 msgid "Saturday"
 msgstr ""
 
-#: includes/class-sspa-watchdog.php:74
+#: includes/class-sspa-watchdog.php:77
 msgid "Sunday"
 msgstr ""
 
 #. translators: %s: the address that was entered.
-#: includes/class-sspa-watchdog.php:112
+#: includes/class-sspa-watchdog.php:115
 #, php-format
 msgid "\"%s\" is not an email address. Separate several addresses with commas."
 msgstr ""
 
-#: includes/class-sspa-watchdog.php:123
+#: includes/class-sspa-watchdog.php:126
 msgid "The percentage threshold must be between 1 and 1000."
 msgstr ""
 
-#: includes/class-sspa-watchdog.php:130
+#: includes/class-sspa-watchdog.php:133
 msgid "The milliseconds threshold must be between 1 and 60000."
 msgstr ""
 
-#: includes/class-sspa-watchdog.php:137
+#: includes/class-sspa-watchdog.php:140
 msgid "Choose a day of the week for the weekly check."
 msgstr ""
 
-#: includes/class-sspa-watchdog.php:442
+#: includes/class-sspa-watchdog.php:445
 msgid "The update watchdog is switched off."
 msgstr ""
 
-#: includes/class-sspa-watchdog.php:449
-#: includes/class-sspa-watchdog.php:1379
+#: includes/class-sspa-watchdog.php:452
+#: includes/class-sspa-watchdog.php:1396
 msgid "The update watchdog is already checking this site."
 msgstr ""
 
-#: includes/class-sspa-watchdog.php:451
+#: includes/class-sspa-watchdog.php:454
 msgid "The previous watchdog check did not finish within 4 hours and was abandoned."
 msgstr ""
 
-#: includes/class-sspa-watchdog.php:456
+#: includes/class-sspa-watchdog.php:459
 msgid "No update is waiting to be checked."
 msgstr ""
 
-#: includes/class-sspa-watchdog.php:466
+#: includes/class-sspa-watchdog.php:469
 msgid "Another analysis is running, so the watchdog will check again in 10 minutes."
 msgstr ""
 
 #. translators: %s: why the analysis could not start.
-#: includes/class-sspa-watchdog.php:509
+#: includes/class-sspa-watchdog.php:512
 #, php-format
 msgid "The page measurement could not start: %s"
 msgstr ""
 
-#: includes/class-sspa-watchdog.php:649
+#: includes/class-sspa-watchdog.php:652
 msgid "The watchdog measurement did not finish within 4 hours."
 msgstr ""
 
 #. translators: %s: why the run ended.
-#: includes/class-sspa-watchdog.php:668
+#: includes/class-sspa-watchdog.php:671
 #, php-format
 msgid "The page measurement did not complete: %s"
 msgstr ""
 
-#: includes/class-sspa-watchdog.php:669
+#: includes/class-sspa-watchdog.php:672
 msgid "the run is missing"
 msgstr ""
 
-#. translators: %s: why the re-measurement could not start.
-#: includes/class-sspa-watchdog.php:683
-#, php-format
-msgid "The slower pages could not be measured again: %s"
-msgstr ""
-
-#. translators: %s: why the checkout test could not start again.
-#: includes/class-sspa-watchdog.php:708
+#: includes/class-sspa-watchdog.php:732
 #, php-format
 msgid "The checkout test could not run again: %s"
 msgstr ""
 
+#: includes/class-sspa-watchdog.php:734
+#, php-format
+msgid "The slower pages could not be measured again: %s"
+msgstr ""
+
 #. translators: %s: why the checkout test could not start.
-#: includes/class-sspa-watchdog.php:780
+#: includes/class-sspa-watchdog.php:797
 #, php-format
 msgid "The checkout test could not start: %s"
 msgstr ""
 
-#: includes/class-sspa-watchdog.php:786
-#: includes/class-sspa-watchdog.php:887
+#: includes/class-sspa-watchdog.php:803
+#: includes/class-sspa-watchdog.php:904
 msgid "Checkout test"
 msgstr ""
 
-#: includes/class-sspa-watchdog.php:988
+#: includes/class-sspa-watchdog.php:1005
 msgid "Home page"
 msgstr ""
 
-#: includes/class-sspa-watchdog.php:989
+#: includes/class-sspa-watchdog.php:1006
 msgid "Shop page"
 msgstr ""
 
-#: includes/class-sspa-watchdog.php:990
+#: includes/class-sspa-watchdog.php:1007
 msgid "Shop page (logged-in customer)"
 msgstr ""
 
-#: includes/class-sspa-watchdog.php:991
+#: includes/class-sspa-watchdog.php:1008
 msgid "Product page (logged-in customer)"
 msgstr ""
 
-#: includes/class-sspa-watchdog.php:992
+#: includes/class-sspa-watchdog.php:1009
 msgid "My account (logged-in customer)"
 msgstr ""
 
-#: includes/class-sspa-watchdog.php:993
+#: includes/class-sspa-watchdog.php:1010
 msgid "My orders (logged-in customer)"
 msgstr ""
 
-#: includes/class-sspa-watchdog.php:994
+#: includes/class-sspa-watchdog.php:1011
 msgid "Product page"
 msgstr ""
 
-#: includes/class-sspa-watchdog.php:995
+#: includes/class-sspa-watchdog.php:1012
 msgid "Product category page"
 msgstr ""
 
-#: includes/class-sspa-watchdog.php:996
+#: includes/class-sspa-watchdog.php:1013
 msgid "Cart page"
 msgstr ""
 
-#: includes/class-sspa-watchdog.php:997
+#: includes/class-sspa-watchdog.php:1014
 msgid "Checkout page"
 msgstr ""
 
 #. translators: 1: a component name and version, 2: how many other updates.
-#: includes/class-sspa-watchdog.php:1066
+#: includes/class-sspa-watchdog.php:1083
 #, php-format
 msgid "%1$s and %2$d other update"
 msgid_plural "%1$s and %2$d other updates"
@@ -8469,292 +8467,292 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: 1: page or step, 2: ms before, 3: ms after, 4: ms difference, 5: percent difference.
-#: includes/class-sspa-watchdog.php:1085
+#: includes/class-sspa-watchdog.php:1102
 #, php-format
 msgid "%1$s: %2$d ms before, %3$d ms after, %4$d ms slower (+%5$d%%)"
 msgstr ""
 
 #. translators: 1: page or step, 2: HTTP status before, 3: HTTP status after or "no response".
-#: includes/class-sspa-watchdog.php:1091
+#: includes/class-sspa-watchdog.php:1108
 #, php-format
 msgid "%1$s no longer loads (HTTP %2$s before, %3$s now)"
 msgstr ""
 
-#: includes/class-sspa-watchdog.php:1093
+#: includes/class-sspa-watchdog.php:1110
 msgid "no response"
 msgstr ""
 
 #. translators: 1: page, 2: HTTP status before, 3: HTTP status after.
-#: includes/class-sspa-watchdog.php:1098
+#: includes/class-sspa-watchdog.php:1115
 #, php-format
 msgid "%1$s answers HTTP %3$d, was HTTP %2$d"
 msgstr ""
 
 #. translators: %s: page.
-#: includes/class-sspa-watchdog.php:1103
+#: includes/class-sspa-watchdog.php:1120
 #, php-format
 msgid "%s output no longer matches the output approved in Compare"
 msgstr ""
 
-#: includes/class-sspa-watchdog.php:1107
+#: includes/class-sspa-watchdog.php:1124
 #, php-format
 msgid "%1$s: new PHP fatal error in %2$s"
 msgstr ""
 
-#: includes/class-sspa-watchdog.php:1109
+#: includes/class-sspa-watchdog.php:1126
 #, php-format
 msgid "%s: new PHP fatal error"
 msgstr ""
 
 #. translators: 1: page or step, 2: component, 3: the PHP error message.
-#: includes/class-sspa-watchdog.php:1113
+#: includes/class-sspa-watchdog.php:1130
 #, php-format
 msgid "%1$s: new PHP error in %2$s: %3$s"
 msgstr ""
 
-#: includes/class-sspa-watchdog.php:1114
+#: includes/class-sspa-watchdog.php:1131
 msgid "an unknown component"
 msgstr ""
 
-#: includes/class-sspa-watchdog.php:1128
+#: includes/class-sspa-watchdog.php:1145
 #, php-format
 msgid "%1$s %2$d ms slower after %3$s"
 msgstr ""
 
-#: includes/class-sspa-watchdog.php:1130
+#: includes/class-sspa-watchdog.php:1147
 #, php-format
 msgid "%1$s %2$d ms slower than last week"
 msgstr ""
 
-#: includes/class-sspa-watchdog.php:1134
+#: includes/class-sspa-watchdog.php:1151
 #, php-format
 msgid "Checkout test failed after %s"
 msgstr ""
 
-#: includes/class-sspa-watchdog.php:1135
+#: includes/class-sspa-watchdog.php:1152
 msgid "Checkout test failed"
 msgstr ""
 
-#: includes/class-sspa-watchdog.php:1139
+#: includes/class-sspa-watchdog.php:1156
 #, php-format
 msgid "%1$s after %2$s"
 msgstr ""
 
-#: includes/class-sspa-watchdog.php:1152
+#: includes/class-sspa-watchdog.php:1169
 msgid "The update watchdog could not finish its check"
 msgstr ""
 
-#: includes/class-sspa-watchdog.php:1154
+#: includes/class-sspa-watchdog.php:1171
 msgid "The update watchdog has saved its first point to compare with"
 msgstr ""
 
-#: includes/class-sspa-watchdog.php:1156
+#: includes/class-sspa-watchdog.php:1173
 msgid "Weekly check: no regressions this week"
 msgstr ""
 
-#: includes/class-sspa-watchdog.php:1160
+#: includes/class-sspa-watchdog.php:1177
 #, php-format
 msgid "No regressions after %s"
 msgstr ""
 
-#: includes/class-sspa-watchdog.php:1161
+#: includes/class-sspa-watchdog.php:1178
 msgid "No regressions"
 msgstr ""
 
 #. translators: %s: site address.
-#: includes/class-sspa-watchdog.php:1166
+#: includes/class-sspa-watchdog.php:1183
 #, php-format
 msgid "Performance Analysis Pro update watchdog for %s"
 msgstr ""
 
-#: includes/class-sspa-watchdog.php:1169
+#: includes/class-sspa-watchdog.php:1186
 msgid "Updates in this batch:"
 msgstr ""
 
-#: includes/class-sspa-watchdog.php:1172
+#: includes/class-sspa-watchdog.php:1189
 msgid "Theme"
 msgstr ""
 
-#: includes/class-sspa-watchdog.php:1173
+#: includes/class-sspa-watchdog.php:1190
 msgid "WordPress core"
 msgstr ""
 
 #. translators: 1: Plugin, Theme or WordPress core, 2: name, 3: previous version, 4: new version.
-#: includes/class-sspa-watchdog.php:1178
+#: includes/class-sspa-watchdog.php:1195
 #, php-format
 msgid "- %1$s: %2$s %3$s -> %4$s"
 msgstr ""
 
-#: includes/class-sspa-watchdog.php:1184
+#: includes/class-sspa-watchdog.php:1201
 msgid "This is the weekly check: no update was needed to run it."
 msgstr ""
 
-#: includes/class-sspa-watchdog.php:1189
-msgid "Regressions (each one measured twice):"
-msgstr ""
-
-#: includes/class-sspa-watchdog.php:1195
-msgid "No regressions: no page or checkout step got slower, failed or gained an error."
-msgstr ""
-
-#: includes/class-sspa-watchdog.php:1199
-msgid "Slower the first time but not when measured again (not counted):"
+#: includes/class-sspa-watchdog.php:1206
+msgid "Regressions (each one measured again before it counted):"
 msgstr ""
 
 #: includes/class-sspa-watchdog.php:1212
+msgid "No regressions: no page or checkout step got slower, failed or gained an error."
+msgstr ""
+
+#: includes/class-sspa-watchdog.php:1216
+msgid "Not the same when measured again (not counted):"
+msgstr ""
+
+#: includes/class-sspa-watchdog.php:1229
 msgid "There was no earlier analysis of these pages to compare with, so this check is now the point the next one is compared with."
 msgstr ""
 
 #. translators: 1: earlier analysis ID, 2: watchdog analysis ID.
-#: includes/class-sspa-watchdog.php:1220
+#: includes/class-sspa-watchdog.php:1237
 #, php-format
 msgid "Compared analysis #%1$d (before) with analysis #%2$d (after)."
 msgstr ""
 
 #. translators: %s: URL.
-#: includes/class-sspa-watchdog.php:1224
+#: includes/class-sspa-watchdog.php:1241
 #, php-format
 msgid "Compare the two runs: %s"
 msgstr ""
 
 #. translators: %s: URL.
-#: includes/class-sspa-watchdog.php:1228
+#: includes/class-sspa-watchdog.php:1245
 #, php-format
 msgid "Markdown report of the watchdog run: %s"
 msgstr ""
 
 #. translators: %s: URL.
-#: includes/class-sspa-watchdog.php:1232
+#: includes/class-sspa-watchdog.php:1249
 #, php-format
 msgid "Markdown report of the checkout test: %s"
 msgstr ""
 
-#. translators: 1: percent, 2: milliseconds.
-#: includes/class-sspa-watchdog.php:1237
+#. translators: 1: percent, 2: milliseconds, 3: number of measurements.
+#: includes/class-sspa-watchdog.php:1254
 #, php-format
-msgid "A page or checkout step counts as slower when it is at least %1$d%% and at least %2$d ms slower, and is still slower when measured again."
+msgid "A page or checkout step counts as slower when it is at least %1$d%% and at least %2$d ms slower in %3$d measurements in a row."
 msgstr ""
 
 #. translators: %s: date and time.
-#: includes/class-sspa-watchdog.php:1244
+#: includes/class-sspa-watchdog.php:1261
 #, php-format
 msgid "The watchdog last checked this site before this on %s."
 msgstr ""
 
 #. translators: %s: URL.
-#: includes/class-sspa-watchdog.php:1249
+#: includes/class-sspa-watchdog.php:1266
 #, php-format
 msgid "Watchdog settings: %s"
 msgstr ""
 
-#: includes/class-sspa-watchdog.php:1402
-#: includes/class-sspa-watchdog.php:1466
+#: includes/class-sspa-watchdog.php:1419
+#: includes/class-sspa-watchdog.php:1483
 msgid "Update watchdog"
 msgstr ""
 
-#: includes/class-sspa-watchdog.php:1403
-msgid "After any plugin, theme or WordPress update, the watchdog waits 10 minutes for further updates, measures the pages your last full analysis measured (logged-out, logged-in customer and wp-admin) and runs the checkout test, compares them with the analysis before the updates, and emails you only when something got worse. Every regressed page or step is measured a second time before it counts. A weekly check does the same with no update."
-msgstr ""
-
-#: includes/class-sspa-watchdog.php:1404
-msgid "Watch for updates that slow the site down"
-msgstr ""
-
-#: includes/class-sspa-watchdog.php:1405
-msgid "Include the checkout test"
-msgstr ""
-
-#: includes/class-sspa-watchdog.php:1406
-msgid "A hidden zero-price order is placed, completed, refunded and moved to Trash, exactly as the checkout analysis does; its order emails go to the site administrator."
-msgstr ""
-
-#: includes/class-sspa-watchdog.php:1407
-msgid "Email alerts to"
-msgstr ""
-
-#: includes/class-sspa-watchdog.php:1409
-msgid "Leave empty for the site administrator. Separate several addresses with commas."
-msgstr ""
-
-#: includes/class-sspa-watchdog.php:1410
-msgid "A page or checkout step counts as slower when it is at least"
-msgstr ""
-
-#: includes/class-sspa-watchdog.php:1411
-msgid "Percent"
-msgstr ""
-
-#: includes/class-sspa-watchdog.php:1412
-msgid "and at least"
-msgstr ""
-
-#: includes/class-sspa-watchdog.php:1413
-msgid "Milliseconds"
-msgstr ""
-
-#: includes/class-sspa-watchdog.php:1413
-msgid "ms slower."
-msgstr ""
-
-#: includes/class-sspa-watchdog.php:1414
-msgid "Weekly check on"
+#: includes/class-sspa-watchdog.php:1420
+msgid "After any plugin, theme or WordPress update, the watchdog waits 10 minutes for further updates, measures the pages your last full analysis measured (logged-out, logged-in customer and wp-admin) and runs the checkout test, compares them with the analysis before the updates, and emails you only when something got worse. Every regressed page or step is measured again before it counts, and a slower one has to be slow in four measurements in a row. A weekly check does the same with no update."
 msgstr ""
 
 #: includes/class-sspa-watchdog.php:1421
-msgid "Save watchdog settings"
+msgid "Watch for updates that slow the site down"
 msgstr ""
 
 #: includes/class-sspa-watchdog.php:1422
+msgid "Include the checkout test"
+msgstr ""
+
+#: includes/class-sspa-watchdog.php:1423
+msgid "A hidden zero-price order is placed, completed, refunded and moved to Trash, exactly as the checkout analysis does; its order emails go to the site administrator."
+msgstr ""
+
+#: includes/class-sspa-watchdog.php:1424
+msgid "Email alerts to"
+msgstr ""
+
+#: includes/class-sspa-watchdog.php:1426
+msgid "Leave empty for the site administrator. Separate several addresses with commas."
+msgstr ""
+
+#: includes/class-sspa-watchdog.php:1427
+msgid "A page or checkout step counts as slower when it is at least"
+msgstr ""
+
+#: includes/class-sspa-watchdog.php:1428
+msgid "Percent"
+msgstr ""
+
+#: includes/class-sspa-watchdog.php:1429
+msgid "and at least"
+msgstr ""
+
+#: includes/class-sspa-watchdog.php:1430
+msgid "Milliseconds"
+msgstr ""
+
+#: includes/class-sspa-watchdog.php:1430
+msgid "ms slower."
+msgstr ""
+
+#: includes/class-sspa-watchdog.php:1431
+msgid "Weekly check on"
+msgstr ""
+
+#: includes/class-sspa-watchdog.php:1438
+msgid "Save watchdog settings"
+msgstr ""
+
+#: includes/class-sspa-watchdog.php:1439
 msgid "Run watchdog now"
 msgstr ""
 
-#: includes/class-sspa-watchdog.php:1433
+#: includes/class-sspa-watchdog.php:1450
 msgid "The watchdog is checking the site now."
 msgstr ""
 
-#: includes/class-sspa-watchdog.php:1436
+#: includes/class-sspa-watchdog.php:1453
 msgid "The watchdog has not checked this site yet."
 msgstr ""
 
 #. translators: 1: date and time, 2: the verdict.
-#: includes/class-sspa-watchdog.php:1440
+#: includes/class-sspa-watchdog.php:1457
 #, php-format
 msgid "Last check: %1$s, %2$s."
 msgstr ""
 
 #. translators: %d: number of regressions.
-#: includes/class-sspa-watchdog.php:1450
+#: includes/class-sspa-watchdog.php:1467
 #, php-format
 msgid "%d regression"
 msgid_plural "%d regressions"
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/class-sspa-watchdog.php:1452
+#: includes/class-sspa-watchdog.php:1469
 msgid "could not finish"
 msgstr ""
 
-#: includes/class-sspa-watchdog.php:1454
+#: includes/class-sspa-watchdog.php:1471
 msgid "first point to compare with"
 msgstr ""
 
-#: includes/class-sspa-watchdog.php:1456
+#: includes/class-sspa-watchdog.php:1473
 msgid "no regressions"
 msgstr ""
 
-#: includes/class-sspa-watchdog.php:1467
+#: includes/class-sspa-watchdog.php:1484
 msgid "Update watchdog re-measurement"
 msgstr ""
 
-#: includes/class-sspa-watchdog.php:1468
+#: includes/class-sspa-watchdog.php:1485
 msgid "Update watchdog checkout test"
 msgstr ""
 
-#: includes/class-sspa-watchdog.php:1469
+#: includes/class-sspa-watchdog.php:1486
 msgid "Update watchdog checkout re-test"
 msgstr ""
 
-#: includes/class-sspa-watchdog.php:1472
+#: includes/class-sspa-watchdog.php:1489
 msgid "Update watchdog: checking"
 msgstr ""
 

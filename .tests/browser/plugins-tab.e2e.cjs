@@ -11,6 +11,9 @@ const { chromium } = require(process.env.SSPA_PLAYWRIGHT_MODULE || '../node_modu
     assert.match(new URL(site).hostname, /^tests[-.].*\.localhost$/);
     const browser = await chromium.launch({ headless: true });
     let failed = false;
+    // A verdict can be missing on a page whose own times vary more than the fixture's 120 ms: a failure, but the
+    // checks after it do not depend on it, so they still run.
+    const record = (ok, message) => { if (!ok) { failed = true; console.error('FAIL ' + message); } return ok; };
     try {
         const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
         const errors = [];
@@ -84,9 +87,11 @@ const { chromium } = require(process.env.SSPA_PLAYWRIGHT_MODULE || '../node_modu
         assert.match(await cell(), /no measurable impact/i, 'on home the plugin has no measurable impact');
         await page.locator('#sspa-plugins-page').selectOption('shop');
         await page.locator(table + '[data-page="shop"]').waitFor({ timeout: 30000 });
-        assert.match(await cell(), /adds \d+ms/, 'on shop the plugin adds time');
+        const shopCell = await cell();
         await page.screenshot({ path: out + '/plugins-shop.png', fullPage: true });
-        console.log('PASS the page filter shows that page\'s figures');
+        if (record(/adds \d+ms/.test(shopCell), 'on shop the plugin adds time, got: ' + shopCell.replace(/\s+/g, ' '))) {
+            console.log('PASS the page filter shows that page\'s figures');
+        }
 
         await page.locator('#sspa-plugins-sort').selectOption('name');
         const byName = await slugs();
@@ -117,14 +122,16 @@ const { chromium } = require(process.env.SSPA_PLAYWRIGHT_MODULE || '../node_modu
         const panelSummary = page.locator('#sspa-adhoc-pop .sspa-adhoc-impact-summary');
         await panelSummary.waitFor({ state: 'visible', timeout: 300000 });
         // The panel profiles the address as an ad-hoc page (url-<hash>), not as the shop key.
-        const verdict = (await panelSummary.innerText()).match(/zz-slow-shop adds \d+ms on (url-[0-9a-f]+)/);
-        assert.ok(verdict, 'the panel summary gives the verdict for this page');
+        const panelText = (await panelSummary.innerText()).replace(/\s+/g, ' ');
+        const verdict = panelText.match(/zz-slow-shop adds \d+ms on (url-[0-9a-f]+)/);
+        record(verdict, 'the panel summary gives the verdict for this page, got: ' + panelText.slice(0, 200));
         const viewHref = await panelSummary.locator('.sspa-impact-summary-view').getAttribute('href');
-        assert.ok(viewHref.endsWith('page=sspa&sspa_page=' + verdict[1] + '#plugins'), 'the panel links to the Plugins tab filtered to this page: ' + viewHref);
+        const pageKey = verdict ? verdict[1] : (viewHref.match(/sspa_page=(url-[0-9a-f]+)/) || [])[1];
+        assert.ok(pageKey && viewHref.endsWith('page=sspa&sspa_page=' + pageKey + '#plugins'), 'the panel links to the Plugins tab filtered to this page: ' + viewHref);
         await page.screenshot({ path: out + '/panel-summary.png' });
         await page.goto(viewHref);
-        await page.locator(table + '[data-page="' + verdict[1] + '"]').waitFor({ timeout: 60000 });
-        console.log('PASS the page-scoped run summarises in the panel and its link opens Plugins on that page');
+        await page.locator(table + '[data-page="' + pageKey + '"]').waitFor({ timeout: 60000 });
+        console.log('PASS the page-scoped run\'s panel link opens Plugins on that page');
 
         assert.deepEqual(errors, [], 'no JavaScript errors');
         console.log('PASS no JavaScript errors');

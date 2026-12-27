@@ -113,6 +113,9 @@ The chart bundle includes the licence and notice files; its reproducible source 
 
 == Changelog ==
 
+= 0.81.0 (27th December 2026) =
+* Reduced errors in the shared settings library when updating while your site is busy, when PHP still holds files of its previous version in its cache for up to a minute.
+
 = 0.80.0 (27th December 2026) =
 * Improved how traffic recording, the profiler's helper files and plugin updates cope with a missing or damaged plugin file: in most cases your pages carry on as normal, and the administrator is told what is wrong.
 * Traffic recording now stops by itself when it meets an error, and says why on the Dashboard, Plugins and Performance Analysis screens.

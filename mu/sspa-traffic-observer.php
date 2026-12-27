@@ -21,7 +21,7 @@ defined('ABSPATH') || exit;
         $load = static function ($file) use ($folder) {
             $result = is_readable($folder . $file) ? include_once $folder . $file : false;
             if (false === $result) {
-                throw new RuntimeException($file . ' is missing.');
+                throw new RuntimeException($file . ' is missing.'); // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- a fixed file name of ours; escaped where the notice prints it
             }
             if ($result instanceof Throwable) {
                 throw $result;

@@ -3,7 +3,7 @@
  * Plugin Name: Super Speedy Performance Analysis Pro
  * Plugin URI: https://www.superspeedyplugins.com/product/super-speedy-performance-analysis/
  * Description: Analyses your site's performance the way an expert would: profiles your key pages, attributes SQL time, row counts, RAM and query counts to individual plugins and your theme, then isolates the culprits.
- * Version: 0.79.2
+ * Version: 0.79.3
  * Author: Dave Hilditch
  * Author URI: https://www.superspeedyplugins.com
  * License: GPLv3
@@ -69,7 +69,7 @@ unset($sspa_pro_main, $sspa_pro_wins);
 // $last is the last thing the file declares: a file cut short can still be valid PHP.
 $sspa_load = static function ($file, $last) {
     if (!is_readable(__DIR__ . '/' . $file) || false === (include_once __DIR__ . '/' . $file) || !(function_exists($last) || class_exists($last, false))) {
-        throw new RuntimeException($file . ' is missing or incomplete.');
+        throw new RuntimeException($file . ' is missing or incomplete.'); // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- a fixed file name of ours; escaped where the notice prints it
     }
 };
 try {
@@ -132,15 +132,13 @@ $sspa_settings = SSPA_PLUGIN_DIR . 'super-speedy-settings/super-speedy-settings.
 // phpcs:ignore WordPress.Security.NonceVerification.Recommended,WordPress.Security.NonceVerification.Missing -- routing only; core checks the nonce
 $sspa_update_request = wp_doing_ajax() && isset($_REQUEST['action']) && 'update-plugin' === $_REQUEST['action'];
 if (((is_admin() && !wp_doing_ajax()) || $sspa_mcp_request || $sspa_update_request) && file_exists($sspa_settings)) {
-    require_once $sspa_settings;
-    if (class_exists('SuperSpeedySettings_1_0')) {
-        SuperSpeedySettings_1_0::init(array(
-            // The folder this copy is installed in: the -pro folder reads the -pro update feed.
-            'plugin_slug' => dirname(plugin_basename(__FILE__)),
-            'version'     => SSPA_VERSION,
-            'file'        => __FILE__,
-        ));
-    }
+    $sspa_load('super-speedy-settings/super-speedy-settings.php', 'SuperSpeedySettings_1_0');
+    SuperSpeedySettings_1_0::init(array(
+        // The folder this copy is installed in: the -pro folder reads the -pro update feed.
+        'plugin_slug' => dirname(plugin_basename(__FILE__)),
+        'version'     => SSPA_VERSION,
+        'file'        => __FILE__,
+    ));
 }
 // SSPA-SELFHOSTED-UPDATER-END
 

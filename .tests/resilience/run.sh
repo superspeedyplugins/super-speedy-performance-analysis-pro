@@ -85,6 +85,19 @@ if [[ $BLOCKS == *" files "* ]]; then
         head -c "$(( $(wc -c < "$TMP/aside") / 2 ))" "$TMP/aside" > "$P/$f"; settle; pages "$f cut short"; says "$f cut short: an administrator is told" "$(basename "$f")"
         cp "$TMP/aside" "$P/$f"; settle
     done
+    if [ -d "$P/super-speedy-settings" ]; then # not in the wordpress.org edition
+        for f in super-speedy-settings.php super-speedy-settings-core.php abstract-class-super-speedy-settings.php class-ssp-mcp.php; do
+            cp "$P/super-speedy-settings/$f" "$TMP/aside"
+            if [ $f != super-speedy-settings-core.php ]; then # the settings library cannot answer for its own core file
+                head -c "$(( $(wc -c < "$TMP/aside") / 2 ))" "$TMP/aside" > "$P/super-speedy-settings/$f"; settle; pages "settings library, $f cut short"; says "settings library, $f cut short: an administrator is told" "$f"
+            fi
+            rm "$P/super-speedy-settings/$f"; settle; pages "settings library, $f missing"
+            is "$(get -b "$JAR" "$U/wp-admin/admin.php?page=sspa")" 200 "settings library, $f missing: our own screen"
+            case $f in super-speedy-settings.php|super-speedy-settings-core.php) ;; # without them the plugin has its own menu, as in the wordpress.org edition
+                *) says "settings library, $f missing: an administrator is told" "$f" ;; esac
+            cp "$TMP/aside" "$P/super-speedy-settings/$f"; settle
+        done
+    fi
     pages "files restored"; recorded "files restored" 3
     mv "$P/traffic-observer/class-sspa-traffic-hot-path.php" "$TMP/aside"; settle; get "$U/" > /dev/null
     cli eval '$f = get_option("sspa_traffic_fault"); if (is_array($f)) { $f["since"] -= 400; update_option("sspa_traffic_fault", $f, true); }' 2>/dev/null

@@ -42,7 +42,7 @@ class SSPA_Bootstrap {
         foreach ($classes as $class) {
             if (!class_exists($class)) {
                 spl_autoload_unregister(array(__CLASS__, 'autoload'));
-                throw new RuntimeException('class-' . strtolower(str_replace('_', '-', $class)) . '.php is missing.');
+                throw new RuntimeException('class-' . strtolower(str_replace('_', '-', $class)) . '.php is missing.'); // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- a fixed file name of ours; escaped where the notice prints it
             }
         }
     }

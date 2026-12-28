@@ -3,7 +3,7 @@
  * Plugin Name: Super Speedy Performance Analysis Pro
  * Plugin URI: https://www.superspeedyplugins.com/product/super-speedy-performance-analysis/
  * Description: Analyses your site's performance the way an expert would: profiles your key pages, attributes SQL time, row counts, RAM and query counts to individual plugins and your theme, then isolates the culprits.
- * Version: 0.84.0
+ * Version: 0.85.0
  * Author: Dave Hilditch
  * Author URI: https://www.superspeedyplugins.com
  * License: GPLv3
@@ -156,7 +156,8 @@ if (defined('WP_CLI') && WP_CLI) {
         WP_CLI::warning('Super Speedy Performance Analysis is not running because one of its files could not be loaded: ' . $sspa_message);
     }
     add_action('admin_notices', static function () use ($sspa_message) {
-        if (current_user_can('activate_plugins')) {
+        global $pagenow;
+        if (current_user_can('activate_plugins') && in_array($pagenow, array('index.php', 'plugins.php', 'update-core.php'), true)) {
             /* translators: %s: the file that is missing, or the PHP error. */
             echo '<div class="notice notice-error"><p>' . esc_html(sprintf(__('Super Speedy Performance Analysis is not running because one of its files could not be loaded: %s Your site is not affected. If this does not clear within a few minutes, install the plugin again.', 'super-speedy-performance-analysis'), $sspa_message)) . '</p></div>';
         }

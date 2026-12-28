@@ -78,6 +78,10 @@ if [ "$KIND" = slow ]; then
     if [ -f "$SSPA_SITE_DIR/wp-content/object-cache.php" ]; then cli redis disable --quiet 2>/dev/null || rm -f "$SSPA_SITE_DIR/wp-content/object-cache.php"; fi
     deactivate_if_active redis-cache
     cli eval-file "$HERE/seed-volume.php" 120000 250000 || exit 1
+    # Offers are ranked by measured time. Search has to be the slowest whatever the server, or the main offer changes.
+    mkdir -p "$SSPA_SITE_DIR/wp-content/mu-plugins" || exit 1
+    ln -sfn "$PLUGIN_DIR/.tests/fixtures/lead-gen-slow-search.php" "$SSPA_SITE_DIR/wp-content/mu-plugins/sspa-lead-gen-slow-search.php" || exit 1
+    sleep 3 # php-fpm opcache revalidation
     cli eval-file "$HERE/analyse.php" $PAGES | tee "$OUT/analyse.log" || exit 1
     grep -q '^FAIL' "$OUT/analyse.log" && exit 1
     assert slow

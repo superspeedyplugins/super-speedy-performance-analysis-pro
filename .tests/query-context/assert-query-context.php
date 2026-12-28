@@ -84,7 +84,7 @@ $run_home = static function () {
 
 $by_marker = static function ($capture) {
     $found = array();
-    $markers = array('footer' => 'SLEEP(0.15)', 'sidebar' => 'SLEEP(0.07)', 'main' => 'SLEEP(0.04)', 'loop' => 'SLEEP(0.025)', 'write' => 'SLEEP(0.06)');
+    $markers = array('footer' => 'SLEEP(0.15)', 'sidebar' => 'SLEEP(0.07)', 'main' => 'SLEEP(0.04)', 'loop' => 'SLEEP(0.025)', 'write' => 'SLEEP(0.06)', 'static' => 'SLEEP(0.02)');
     foreach ((array) ($capture['sql']['queries'] ?? array()) as $query) {
         foreach ($markers as $name => $marker) {
             if (!isset($found[$name]) && false !== strpos((string) ($query['sql'] ?? ''), $marker)) {
@@ -146,6 +146,10 @@ $assert_contexts = static function ($label, $q) use ($frame_at, $frames_text, $f
     lg_t($frame_at($l, 'wp-content/themes/sspa-qc-theme/index.php', $loop_line) && false === ($l['wp_query']['main'] ?? null) && 3 === ($l['wp_query']['posts_per_page'] ?? null), "$label: loop query frames include index.php:$loop_line, a secondary WP_Query of 3 (" . $frames_text($l) . ')');
 };
 
+// Only what these two runs add to the site's debug log counts.
+$debug_log = WP_CONTENT_DIR . '/debug.log';
+$debug_log_start = file_exists($debug_log) ? (int) filesize($debug_log) : 0;
+
 // ---------------- pass 1: a foreign db.php, SAVEQUERIES only ----------------
 $dropin = WP_CONTENT_DIR . '/db.php';
 $held = WP_CONTENT_DIR . '/sspa-qc-held';
@@ -177,6 +181,10 @@ lg_t(6 === ($full['capture']['schema'] ?? null) && 1 === ($full['capture']['sql'
 $q = $by_marker($full['capture']);
 $assert_contexts('PA wpdb', $q);
 lg_t('profiling_wpdb' === ($q['footer']['context']['frames_from'] ?? null), 'pass 2 frames came from PA\'s wpdb backtrace');
+lg_t('sspa_qc_static' === ($q['static']['context']['shortcode']['tag'] ?? null) && 'mu:sspa-qc-fixture' === ($q['static']['context']['shortcode']['owner'] ?? null), 'a shortcode registered as "Class::method" names its owner (' . wp_json_encode($q['static']['context']['shortcode'] ?? null) . ')');
+clearstatcache();
+$logged = file_exists($debug_log) ? (string) file_get_contents($debug_log, false, null, $debug_log_start) : '';
+lg_t(WP_DEBUG_LOG && 0 === substr_count($logged, 'ReflectionMethod::__construct()'), 'the two runs logged no ReflectionMethod deprecation (PHP ' . PHP_VERSION . ', ' . substr_count($logged, 'ReflectionMethod::__construct()') . ' logged)');
 file_put_contents(getenv('SSPA_FLEET_OUTPUT') . '/footer-query.json', wp_json_encode($q['footer'] ?? null, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES));
 
 // The panel, over the real admin-ajax request the Pages tab sends.

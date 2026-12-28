@@ -808,7 +808,7 @@ class SSPA_Markdown_Export {
         global $wpdb;
         $out = array();
         foreach ((array) $wpdb->get_results($wpdb->prepare('SELECT * FROM %i WHERE run_id = %d ORDER BY page_gen_ms DESC', SSPA_Schema::table('profiles'), (int) $run_id), ARRAY_A) as $row) {
-            if ('admin' === $row['variant'] || false !== strpos((string) $row['url'], '/wp-admin/')) {
+            if ('admin' === $row['variant'] || sspa_location_is_admin($row['url'])) {
                 continue;
             }
             $capture = SSPA_Profile_Panel::capture($row);
@@ -1057,8 +1057,12 @@ class SSPA_Markdown_Export {
         }
         $frames = $match['context']['frames'];
         $pick = $frames[0];
+        // The content folder as SSPA_Component_Map::display_file() names it: its path under the WordPress root, or its own name outside it.
+        $root = trailingslashit(str_replace('\\', '/', SSPA_CORE_DIR));
+        $content = trailingslashit(str_replace('\\', '/', SSPA_CONTENT_DIR));
+        $content = 0 === strpos($content, $root) ? substr($content, strlen($root)) : basename($content) . '/';
         foreach ($frames as $frame) {
-            if (0 === strpos((string) $frame['file'], 'wp-content/')) {
+            if (0 === strpos((string) $frame['file'], $content)) {
                 $pick = $frame;
                 break;
             }

@@ -8,8 +8,8 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-28T12:24:00+00:00\n"
-"Project-Id-Version: Super Speedy Performance Analysis Pro 0.84.0\n"
+"POT-Creation-Date: 2026-12-28T17:57:33+00:00\n"
+"Project-Id-Version: Super Speedy Performance Analysis Pro 0.85.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/super-speedy-performance-analysis\n"
 "X-Domain: super-speedy-performance-analysis\n"
 "X-Generator: WP-CLI 3.0.1\n"
@@ -6043,12 +6043,12 @@ msgid "The synthetic test customer account could not be saved: %s"
 msgstr ""
 
 #. translators: %s: the file that is missing, or the PHP error.
-#: includes/class-sspa-bootstrap.php:94
+#: includes/class-sspa-bootstrap.php:95
 #, php-format
 msgid "Super Speedy Performance Analysis could not load one of its files: %s Your site is not affected. If this does not clear within a few minutes, install the plugin again."
 msgstr ""
 
-#: includes/class-sspa-bootstrap.php:121
+#: includes/class-sspa-bootstrap.php:122
 msgid "When enabled by an administrator, Traffic recording stores timestamps, pseudonymous keyed visitor, order and path joins, event codes, timings, query counts, aggregate basket/order values and currency in this site’s database. These observations are not anonymous and are never sent to the community service. Recording stops at its configured time and row limits. Administrators can delete collections in the Traffic tab. Community sharing is a separate explicit opt-in for anonymised profiling-run evidence."
 msgstr ""
 
@@ -9252,17 +9252,17 @@ msgid "Two copies of Super Speedy Performance Analysis are active. Only the one 
 msgstr ""
 
 #: super-speedy-performance-analysis.php:57
-#: super-speedy-performance-analysis.php:214
+#: super-speedy-performance-analysis.php:215
 msgid "Go to Plugins"
 msgstr ""
 
 #. translators: %s: the file that is missing, or the PHP error.
-#: super-speedy-performance-analysis.php:161
+#: super-speedy-performance-analysis.php:162
 #, php-format
 msgid "Super Speedy Performance Analysis is not running because one of its files could not be loaded: %s Your site is not affected. If this does not clear within a few minutes, install the plugin again."
 msgstr ""
 
-#: super-speedy-performance-analysis.php:212
+#: super-speedy-performance-analysis.php:213
 msgid "The free Super Speedy Performance Analysis plugin is still installed. Pro replaces it and keeps all your analyses and settings, so please delete the free plugin."
 msgstr ""
 

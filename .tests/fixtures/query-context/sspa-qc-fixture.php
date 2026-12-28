@@ -61,3 +61,13 @@ class SSPA_QC_Widget extends WP_Widget {
 add_action('widgets_init', static function () {
     register_widget('SSPA_QC_Widget');
 });
+
+// Registered by its "Class::method" name, the form PHP 8.4 no longer takes as one argument to ReflectionMethod.
+class SSPA_QC_Static_Shortcode {
+    public static function render() {
+        global $wpdb;
+        $wpdb->get_var('SELECT SLEEP(0.02)');
+        return '<div class="qc-static"></div>';
+    }
+}
+add_shortcode('sspa_qc_static', 'SSPA_QC_Static_Shortcode::render');

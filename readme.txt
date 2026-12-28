@@ -113,6 +113,11 @@ The chart bundle includes the licence and notice files; its reproducible source 
 
 == Changelog ==
 
+= 0.85.0 (28th December 2026) =
+* Fixed the source shown for a slow query's plan naming a WordPress core file instead of the plugin, on sites whose `wp-content` folder has another name.
+* The notices about a missing or damaged plugin file show only on the Dashboard, Plugins, Updates and Performance Analysis screens.
+* Fixed page analysis writing a `ReflectionMethod::__construct()` deprecation notice to the debug log on PHP 8.4 and later, for shortcodes registered as `Class::method`.
+
 = 0.84.0 (28th December 2026) =
 * Fixed a checkout test changing the store's sales figures in WooCommerce Analytics.
 

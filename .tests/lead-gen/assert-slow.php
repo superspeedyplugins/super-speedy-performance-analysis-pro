@@ -20,8 +20,17 @@ $overview = lg_tab('overview');
 $offers = lg_offers($overview);
 lg_t(2 === count($offers), 'Overview shows exactly two offers, one primary and one secondary (' . wp_json_encode(array_column($offers, 'offer')) . ')');
 lg_t(array('primary', 'secondary') === array_column($offers, 'role'), 'the first offer is primary and the second secondary');
+lg_t('search' === ($offers[0]['offer'] ?? ''), 'the main offer is for the slowest problem, search');
+// The three seconds also make search the most severe problem, so rank this run's own evidence again with severity made equal.
+$equal = array();
+foreach (SSPA_Offers::run_matches($run_id) as $match) {
+    if (in_array($match['offer'], array('search', 'scalability_pro'), true)) { $equal[] = array('severity' => 'warn') + $match; }
+}
+$first = SSPA_Offers::select($equal);
+lg_t(count(array_unique(array_column($equal, 'offer'))) === 2 && $first && (float) max(array_column($equal, 'weight')) === (float) $first[0]['weight'],
+    'at equal severity the main offer is the one with the largest measured time (' . round($first ? $first[0]['weight'] : 0) . ' ms of ' . wp_json_encode(array_map('round', array_column($equal, 'weight'))) . ')');
 lg_t(count(array_unique(array_column($offers, 'offer'))) === count($offers), 'no product is offered twice on one screen');
-lg_t(in_array('search', array_column($offers, 'offer'), true), 'the 700 ms leading-wildcard search query offers Super Speedy Search');
+lg_t(in_array('search', array_column($offers, 'offer'), true), 'the slow leading-wildcard search query offers Super Speedy Search');
 lg_t(in_array('scalability_pro', array_column($offers, 'offer'), true), 'the slow catalogue count queries offer Scalability Pro');
 lg_t(!in_array('fix_quote', array_column($offers, 'offer'), true), 'the fix quote waits while two product offers fill the screen');
 foreach ($offers as $offer) {

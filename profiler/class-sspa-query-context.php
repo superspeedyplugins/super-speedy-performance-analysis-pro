@@ -568,7 +568,9 @@ if (!class_exists('SSPA_Query_Context')) {
                 } elseif (is_array($callback) && isset($callback[0], $callback[1])) {
                     $file = (new ReflectionMethod($callback[0], $callback[1]))->getFileName();
                 } elseif (is_string($callback) && false !== strpos($callback, '::')) {
-                    $file = (new ReflectionMethod($callback))->getFileName();
+                    // PHP 8.4 deprecates passing "Class::method" as one argument.
+                    list($class, $method) = explode('::', $callback, 2);
+                    $file = (new ReflectionMethod($class, $method))->getFileName();
                 } elseif (is_object($callback) && method_exists($callback, '__invoke')) {
                     $file = (new ReflectionMethod($callback, '__invoke'))->getFileName();
                 }

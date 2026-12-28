@@ -4,6 +4,7 @@
  * its path (cache-busting argument removed) and whether it carried the profiler's signed
  * X-SSPA-Token header. Installed as wp-content/mu-plugins/0-sspa-request-count.php so it
  * loads before the profiler's own loader. Only on the case's own site; never in a build.
+ * While wp-content/sspa-request-count.delay exists, each signed request first waits that many milliseconds.
  */
 defined('ABSPATH') || exit;
 if (!defined('WP_CLI') && isset($_SERVER['REQUEST_URI'])) {
@@ -15,4 +16,7 @@ if (!defined('WP_CLI') && isset($_SERVER['REQUEST_URI'])) {
         'token' => !empty($_SERVER['HTTP_X_SSPA_TOKEN']),
     )) . "\n";
     file_put_contents(WP_CONTENT_DIR . '/sspa-request-count.log', $sspa_rc_line, FILE_APPEND | LOCK_EX);
+    if (!empty($_SERVER['HTTP_X_SSPA_TOKEN']) && is_readable(WP_CONTENT_DIR . '/sspa-request-count.delay')) {
+        usleep(1000 * (int) file_get_contents(WP_CONTENT_DIR . '/sspa-request-count.delay'));
+    }
 }

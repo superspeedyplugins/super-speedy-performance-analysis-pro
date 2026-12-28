@@ -51,6 +51,16 @@ says() { # label, text, page: does an administrator's page contain it
     admin "${3:-plugins.php}" > "$TMP/page"
     if grep -qF -- "$2" "$TMP/page"; then pass "$1"; else fail "$1 (not on ${3:-plugins.php}: '$2')"; fi
 }
+silent() { # label, text, page: the page works and does not show it
+    admin "$3" > "$TMP/page"
+    if ! grep -qF 'id="wpbody-content"' "$TMP/page"; then fail "$1 ($3 is not an admin screen)"
+    elif grep -qF -- "$2" "$TMP/page"; then fail "$1 (on $3: '$2')"; else pass "$1"; fi
+}
+screens() { # label, text: an error about our own files is for the screens an administrator would act on
+    local p
+    for p in index.php plugins.php update-core.php; do says "$1: shown on $p" "$2" "$p"; done
+    for p in edit.php options-general.php; do silent "$1: not on $p" "$2" "$p"; done
+}
 stopped() { # label, text the notice must hold
     ok "$1: the recorder has removed itself" test ! -e "$MU/sspa-traffic-observer.php"
     is "$(reason)" "incomplete recorder_error" "$1: stop reason"
@@ -80,6 +90,8 @@ pages "before anything is broken"
 if [[ $BLOCKS == *" files "* ]]; then
     echo "--- a recorder file is missing or cut short"
     record files; recorded files 3
+    mv "$P/traffic-observer/bootstrap.php" "$TMP/aside"; settle; screens "a file only the recorder uses is missing" "bootstrap.php"
+    cp "$TMP/aside" "$P/traffic-observer/bootstrap.php"; settle
     for f in includes/locations.php includes/class-sspa-filesystem.php includes/traffic/class-sspa-traffic-authority.php includes/traffic/class-sspa-traffic-codes.php \
              traffic-observer/bootstrap.php traffic-observer/class-sspa-traffic-hot-path.php; do
         mv "$P/$f" "$TMP/aside"; settle; pages "$f missing"; says "$f missing: an administrator is told" "$(basename "$f")"
@@ -106,7 +118,11 @@ if [[ $BLOCKS == *" files "* ]]; then
     ok "a file missing for over five minutes: the recorder has removed itself" test ! -e "$MU/sspa-traffic-observer.php"
     says "a file missing for over five minutes: an administrator is told why" "class-sspa-traffic-hot-path.php"
     mv "$P/includes/class-sspa-mail.php" "$TMP/aside"; settle; pages "a file every page uses is missing"; says "a file every page uses is missing: an administrator is told" "class-sspa-mail.php"
+    screens "a file every page uses is missing" "class-sspa-mail.php"
     cp "$TMP/aside" "$P/includes/class-sspa-mail.php"; settle; pages "file restored"
+    mv "$P/includes/traffic/class-sspa-traffic-fault.php" "$TMP/aside"; settle; pages "a file loaded when its hook runs is missing"
+    screens "a file loaded when its hook runs is missing" "class-sspa-traffic-fault.php"
+    cp "$TMP/aside" "$P/includes/traffic/class-sspa-traffic-fault.php"; settle
 fi
 
 if [[ $BLOCKS == *" state "* ]]; then

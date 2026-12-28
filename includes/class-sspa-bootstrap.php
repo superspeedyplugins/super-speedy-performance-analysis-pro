@@ -89,7 +89,8 @@ class SSPA_Bootstrap {
         }
         $told = true;
         add_action('admin_notices', static function () use ($message) {
-            if (current_user_can('activate_plugins')) {
+            global $pagenow, $plugin_page;
+            if (current_user_can('activate_plugins') && (in_array($pagenow, array('index.php', 'plugins.php', 'update-core.php'), true) || 'sspa' === $plugin_page)) {
                 /* translators: %s: the file that is missing, or the PHP error. */
                 echo '<div class="notice notice-error"><p>' . esc_html(sprintf(__('Super Speedy Performance Analysis could not load one of its files: %s Your site is not affected. If this does not clear within a few minutes, install the plugin again.', 'super-speedy-performance-analysis'), $message)) . '</p></div>';
             }

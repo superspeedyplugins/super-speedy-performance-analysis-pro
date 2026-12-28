@@ -87,6 +87,7 @@ wp_mkdir_p(WPMU_PLUGIN_DIR);
 copy(SSPA_PLUGIN_DIR . '.tests/fixtures/request-count.php', $mu);
 $log_file = WP_CONTENT_DIR . '/sspa-request-count.log';
 file_put_contents($log_file, '');
+delete_option(SSPA_Measurement::RATE_OPTION); // or an earlier run's figure would answer for this one
 // The site's own default, as a fresh install has it: no stored measurement setting.
 $options = get_option('sspa_options', array());
 unset($options['measurement_runs']);
@@ -108,7 +109,12 @@ $compare_html = sspa_167_tab('compare', $nonce, $cookies);
 sspa_167_t(false !== strpos($compare_html, 'Measurement runs per page') && (bool) preg_match('#<option value="one"\s+selected#', $compare_html), 'Compare, Advanced settings shows Measurement runs per page with One run selected');
 $overview_html = sspa_167_tab('overview', $nonce, $cookies);
 sspa_167_t(false !== strpos($overview_html, esc_html(SSPA_Measurement::run_panel_sentence())) && false !== strpos($overview_html, 'sspa-measurement-note') && false !== strpos($overview_html, 'Each page is measured once, cold'), 'the Run Analysis panel says what one run does and links to the setting');
+// Seconds per request is learned in whole seconds, from a run of at least one. Three fast pages can take less, so
+// each request of this run waits 700 ms: 2.1 s in all, whatever the server.
+$delay_file = WP_CONTENT_DIR . '/sspa-request-count.delay';
+file_put_contents($delay_file, '700');
 $run_one = sspa_167_run($pages, $log_file);
+unlink($delay_file);
 $log = sspa_167_log($log_file);
 $profiles = $run_one ? sspa_167_profiles($run_one) : array();
 sspa_167_t(count($profiles) === count($pages), 'one profile per requested page (' . count($profiles) . ')');
@@ -132,7 +138,8 @@ foreach ($profiles as $p) {
     }
 }
 
-sspa_167_t(null !== SSPA_Measurement::seconds_per_request(), 'the completed run recorded seconds per request for the Plugin Impact estimate');
+$rate = SSPA_Measurement::seconds_per_request();
+sspa_167_t(null !== $rate && $rate >= 0.6, 'the completed run recorded seconds per request for the Plugin Impact estimate (' . var_export($rate, true) . ', each waited 0.7)');
 
 // --- Three runs, chosen as the select saves it --------------------------------------------------
 $saved = wp_remote_post(admin_url('admin-ajax.php'), array('timeout' => 60, 'cookies' => $cookies, 'body' => array('action' => 'sspa_history_setting', 'nonce' => $nonce, 'measurement_runs' => 'three')));

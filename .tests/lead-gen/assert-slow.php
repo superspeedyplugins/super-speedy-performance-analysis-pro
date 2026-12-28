@@ -20,8 +20,9 @@ $overview = lg_tab('overview');
 $offers = lg_offers($overview);
 lg_t(2 === count($offers), 'Overview shows exactly two offers, one primary and one secondary (' . wp_json_encode(array_column($offers, 'offer')) . ')');
 lg_t(array('primary', 'secondary') === array_column($offers, 'role'), 'the first offer is primary and the second secondary');
+lg_t('search' === ($offers[0]['offer'] ?? ''), 'the main offer is for the slowest problem, search');
 lg_t(count(array_unique(array_column($offers, 'offer'))) === count($offers), 'no product is offered twice on one screen');
-lg_t(in_array('search', array_column($offers, 'offer'), true), 'the 700 ms leading-wildcard search query offers Super Speedy Search');
+lg_t(in_array('search', array_column($offers, 'offer'), true), 'the slow leading-wildcard search query offers Super Speedy Search');
 lg_t(in_array('scalability_pro', array_column($offers, 'offer'), true), 'the slow catalogue count queries offer Scalability Pro');
 lg_t(!in_array('fix_quote', array_column($offers, 'offer'), true), 'the fix quote waits while two product offers fill the screen');
 foreach ($offers as $offer) {

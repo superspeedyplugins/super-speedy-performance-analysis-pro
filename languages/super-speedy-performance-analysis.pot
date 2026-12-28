@@ -8,8 +8,8 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-28T11:37:23+00:00\n"
-"Project-Id-Version: Super Speedy Performance Analysis Pro 0.83.0\n"
+"POT-Creation-Date: 2026-12-28T12:24:00+00:00\n"
+"Project-Id-Version: Super Speedy Performance Analysis Pro 0.84.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/super-speedy-performance-analysis\n"
 "X-Domain: super-speedy-performance-analysis\n"
 "X-Generator: WP-CLI 3.0.1\n"
@@ -539,9 +539,9 @@ msgstr ""
 #: includes/class-sspa-admin-save.php:666
 #: includes/class-sspa-browser-transport.php:155
 #: includes/class-sspa-browser-transport.php:270
-#: includes/class-sspa-checkout-flow.php:61
-#: includes/class-sspa-checkout-flow.php:111
-#: includes/class-sspa-checkout-flow.php:139
+#: includes/class-sspa-checkout-flow.php:64
+#: includes/class-sspa-checkout-flow.php:114
+#: includes/class-sspa-checkout-flow.php:142
 #: includes/class-sspa-history-ajax.php:14
 #: includes/class-sspa-history-ajax.php:45
 #: includes/class-sspa-history-ajax.php:65
@@ -5470,7 +5470,7 @@ msgid "No demographics captured yet - run an analysis first."
 msgstr ""
 
 #: includes/class-sspa-abilities.php:639
-#: includes/class-sspa-checkout-flow.php:63
+#: includes/class-sspa-checkout-flow.php:66
 #: includes/class-sspa-run-controller.php:89
 #: includes/admin/js/sspa-checkout.js:79
 msgid "WooCommerce is not active, so there is no checkout to profile."
@@ -5943,7 +5943,7 @@ msgid "The save completed but its diagnostic capture is not ready yet."
 msgstr ""
 
 #: includes/class-sspa-admin-save.php:320
-#: includes/class-sspa-checkout-flow.php:66
+#: includes/class-sspa-checkout-flow.php:69
 #: includes/class-sspa-run-controller.php:27
 #: includes/class-sspa-run-controller.php:259
 #: includes/class-sspa-workflow-analysis.php:170
@@ -6262,186 +6262,186 @@ msgid "logged-out visitor"
 msgstr ""
 
 #. translators: %s: identified or probable security layer
-#: includes/class-sspa-checkout-flow.php:96
+#: includes/class-sspa-checkout-flow.php:99
 #, php-format
 msgid "The checkout entry point was blocked by %s before any order was created. Whitelist this site's own loopback requests, then run the pre-flight again."
 msgstr ""
 
 #. translators: %s: an error code such as no_canary
-#: includes/class-sspa-checkout-flow.php:101
+#: includes/class-sspa-checkout-flow.php:104
 #, php-format
 msgid "The checkout pre-flight request could not be measured (%s). No order was created. Check the Tools tab."
 msgstr ""
 
-#: includes/class-sspa-checkout-flow.php:367
+#: includes/class-sspa-checkout-flow.php:401
 msgid "No payment (default)"
 msgstr ""
 
-#: includes/class-sspa-checkout-flow.php:369
+#: includes/class-sspa-checkout-flow.php:403
 msgid "Measures everything the store does around the payment, including order emails, stock and every integration. Does NOT measure your payment provider's own latency."
 msgstr ""
 
-#: includes/class-sspa-checkout-flow.php:384
+#: includes/class-sspa-checkout-flow.php:418
 #, php-format
 msgid "Sandbox payment - %s"
 msgstr ""
 
-#: includes/class-sspa-checkout-flow.php:385
+#: includes/class-sspa-checkout-flow.php:419
 msgid "Sandbox payment"
 msgstr ""
 
-#: includes/class-sspa-checkout-flow.php:388
+#: includes/class-sspa-checkout-flow.php:422
 msgid "Also measures the gateway round trip, which is usually the single largest outbound call in the whole flow."
 msgstr ""
 
-#: includes/class-sspa-checkout-flow.php:389
+#: includes/class-sspa-checkout-flow.php:423
 msgid "Needs a supported payment gateway in test mode. None of the gateways enabled on this store is one."
 msgstr ""
 
-#: includes/class-sspa-checkout-flow.php:419
+#: includes/class-sspa-checkout-flow.php:453
 msgid "SSPA checkout test product"
 msgstr ""
 
-#: includes/class-sspa-checkout-flow.php:560
+#: includes/class-sspa-checkout-flow.php:594
 msgid "no postcode"
 msgstr ""
 
 #. translators: %s: the postcode
-#: includes/class-sspa-checkout-flow.php:564
+#: includes/class-sspa-checkout-flow.php:598
 #, php-format
 msgid "a postcode WooCommerce does not accept (%s)"
 msgstr ""
 
-#: includes/class-sspa-checkout-flow.php:569
+#: includes/class-sspa-checkout-flow.php:603
 msgid "no state or county"
 msgstr ""
 
 #. translators: %s: the state code
-#: includes/class-sspa-checkout-flow.php:573
+#: includes/class-sspa-checkout-flow.php:607
 #, php-format
 msgid "a state WooCommerce does not list (%s)"
 msgstr ""
 
 #. translators: 1: two-letter country code, 2: what is wrong, e.g. "no postcode"
-#: includes/class-sspa-checkout-flow.php:580
+#: includes/class-sspa-checkout-flow.php:614
 #, php-format
 msgid "The test purchase uses your store address in %1$s, which has %2$s, and the WooCommerce checkout would reject it. Set the store address postcode (and state, if asked) in WooCommerce > Settings > General, then run the checkout analysis again. Nothing was added to the cart and no order was created."
 msgstr ""
 
-#: includes/class-sspa-checkout-flow.php:582
+#: includes/class-sspa-checkout-flow.php:616
 msgid " and "
 msgstr ""
 
-#: includes/class-sspa-checkout-flow.php:660
+#: includes/class-sspa-checkout-flow.php:694
 msgid "WooCommerce requires customers to be logged in to check out on this store: guest checkout and creating an account during checkout are both off (WooCommerce > Settings > Accounts & Privacy). Allow either one to measure the checkout"
 msgstr ""
 
-#: includes/class-sspa-checkout-flow.php:843
+#: includes/class-sspa-checkout-flow.php:877
 msgid "no shipping rates offered for this address"
 msgstr ""
 
-#: includes/class-sspa-checkout-flow.php:891
+#: includes/class-sspa-checkout-flow.php:925
 msgid "no confirmation URL returned"
 msgstr ""
 
-#: includes/class-sspa-checkout-flow.php:1062
-#: includes/class-sspa-checkout-flow.php:1063
-#: includes/class-sspa-checkout-flow.php:1064
-#: includes/class-sspa-checkout-flow.php:1065
+#: includes/class-sspa-checkout-flow.php:1096
+#: includes/class-sspa-checkout-flow.php:1097
+#: includes/class-sspa-checkout-flow.php:1098
+#: includes/class-sspa-checkout-flow.php:1099
 msgid "no order to manage"
 msgstr ""
 
-#: includes/class-sspa-checkout-flow.php:1073
+#: includes/class-sspa-checkout-flow.php:1107
 msgid "no admin session to view the order as"
 msgstr ""
 
-#: includes/class-sspa-checkout-flow.php:1608
-#: includes/class-sspa-checkout-flow.php:1613
+#: includes/class-sspa-checkout-flow.php:1643
+#: includes/class-sspa-checkout-flow.php:1648
 msgid "SSPA measured full refund"
 msgstr ""
 
-#: includes/class-sspa-checkout-flow.php:1870
+#: includes/class-sspa-checkout-flow.php:1911
 msgid "Top functions seen across steps: each step's own report is already truncated, so this is a sum of top-40 lists rather than a whole-flow profile. Inclusive and self times cannot be added together."
 msgstr ""
 
-#: includes/class-sspa-checkout-flow.php:2065
+#: includes/class-sspa-checkout-flow.php:2106
 msgid "place order: up to payment"
 msgstr ""
 
-#: includes/class-sspa-checkout-flow.php:2071
+#: includes/class-sspa-checkout-flow.php:2112
 msgid "place order: after payment"
 msgstr ""
 
-#: includes/class-sspa-checkout-flow.php:2163
+#: includes/class-sspa-checkout-flow.php:2204
 msgid "Single measured purchase, server time only. Two consecutive runs can differ - first-run effects such as a cold opcache land in the measurement."
 msgstr ""
 
-#: includes/class-sspa-checkout-flow.php:2166
+#: includes/class-sspa-checkout-flow.php:2207
 msgid "Your payment provider's own latency is not included: this run skipped the gateway. Everything the store does around the payment IS measured."
 msgstr ""
 
-#: includes/class-sspa-checkout-flow.php:2172
+#: includes/class-sspa-checkout-flow.php:2213
 msgid "pre-flight inventory"
 msgstr ""
 
-#: includes/class-sspa-checkout-flow.php:2173
+#: includes/class-sspa-checkout-flow.php:2214
 msgid "view product"
 msgstr ""
 
-#: includes/class-sspa-checkout-flow.php:2174
+#: includes/class-sspa-checkout-flow.php:2215
 msgid "add to cart"
 msgstr ""
 
-#: includes/class-sspa-checkout-flow.php:2175
+#: includes/class-sspa-checkout-flow.php:2216
 msgid "view cart"
 msgstr ""
 
-#: includes/class-sspa-checkout-flow.php:2176
+#: includes/class-sspa-checkout-flow.php:2217
 msgid "load cart data"
 msgstr ""
 
-#: includes/class-sspa-checkout-flow.php:2177
-#: includes/class-sspa-checkout-flow.php:2178
+#: includes/class-sspa-checkout-flow.php:2218
+#: includes/class-sspa-checkout-flow.php:2219
 msgid "enter address (tax + shipping)"
 msgstr ""
 
-#: includes/class-sspa-checkout-flow.php:2179
+#: includes/class-sspa-checkout-flow.php:2220
 msgid "select shipping"
 msgstr ""
 
-#: includes/class-sspa-checkout-flow.php:2180
+#: includes/class-sspa-checkout-flow.php:2221
 msgid "view checkout"
 msgstr ""
 
-#: includes/class-sspa-checkout-flow.php:2181
+#: includes/class-sspa-checkout-flow.php:2222
 msgid "create draft order"
 msgstr ""
 
-#: includes/class-sspa-checkout-flow.php:2182
+#: includes/class-sspa-checkout-flow.php:2223
 msgid "place order"
 msgstr ""
 
-#: includes/class-sspa-checkout-flow.php:2183
+#: includes/class-sspa-checkout-flow.php:2224
 msgid "order received"
 msgstr ""
 
-#: includes/class-sspa-checkout-flow.php:2184
+#: includes/class-sspa-checkout-flow.php:2225
 msgid "view order (wp-admin)"
 msgstr ""
 
-#: includes/class-sspa-checkout-flow.php:2185
+#: includes/class-sspa-checkout-flow.php:2226
 msgid "mark order completed"
 msgstr ""
 
-#: includes/class-sspa-checkout-flow.php:2186
+#: includes/class-sspa-checkout-flow.php:2227
 msgid "refund order in full"
 msgstr ""
 
-#: includes/class-sspa-checkout-flow.php:2187
+#: includes/class-sspa-checkout-flow.php:2228
 msgid "move order to Trash"
 msgstr ""
 
-#: includes/class-sspa-checkout-flow.php:2188
+#: includes/class-sspa-checkout-flow.php:2229
 msgid "delete order (admin cleanup)"
 msgstr ""
 

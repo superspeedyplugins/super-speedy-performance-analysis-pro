@@ -33,6 +33,9 @@ class SSPA_Checkout_Flow {
     /** Meta key marking an object this plugin created. Nothing without it is ever deleted. */
     const TEMP_META = '_sspa_temp';
 
+    /** Stays on a checkout test's order after TEMP_META is removed, so Analytics always leaves it out. */
+    const TEST_ORDER_META = '_sspa_checkout_test';
+
     /** Marker value for the reusable hidden product owned by this plugin. */
     const TEST_PRODUCT_MARKER = 'checkout_product';
 
@@ -296,6 +299,36 @@ class SSPA_Checkout_Flow {
         update_option(self::TEMP_OPTION, $temp, false);
     }
 
+    /**
+     * Keep this plugin's orders out of the store's sales reports. For a refund WooCommerce
+     * passes the order it belongs to.
+     *
+     * @param bool $is_test
+     * @param WC_Abstract_Order $order
+     * @return bool
+     */
+    public static function is_test_order($is_test, $order) {
+        return $is_test || $order->get_meta(self::TEST_ORDER_META) || $order->get_meta(self::TEMP_META);
+    }
+
+    /**
+     * WooCommerce before 10.7 cannot be told that an order is a test. Remove what it imported
+     * for this test's order and refund, and the imports still waiting for them.
+     */
+    private static function remove_from_analytics($order_ids) {
+        $scheduler = 'Automattic\\WooCommerce\\Internal\\Admin\\Schedulers\\OrdersScheduler';
+        $stats = 'Automattic\\WooCommerce\\Admin\\API\\Reports\\Orders\\Stats\\DataStore';
+        // Analytics can be switched off, and then there is nothing to remove.
+        if (!class_exists($scheduler) || !class_exists($stats) || method_exists($scheduler, 'is_test_order')
+            || 'yes' !== get_option('woocommerce_analytics_enabled', 'yes')) {
+            return;
+        }
+        foreach ($order_ids as $id) {
+            as_unschedule_all_actions('wc-admin_import_orders', array((int) $id));
+            $stats::delete_order((int) $id);
+        }
+    }
+
     /** @param int|WC_Order $order_id */
     public static function mark_temp_order($order_id) {
         $order = is_object($order_id) ? $order_id : (function_exists('wc_get_order') ? wc_get_order($order_id) : null);
@@ -303,6 +336,7 @@ class SSPA_Checkout_Flow {
             return;
         }
         $order->update_meta_data(self::TEMP_META, '1');
+        $order->update_meta_data(self::TEST_ORDER_META, '1');
         $order->save_meta_data();
     }
 
@@ -1590,6 +1624,7 @@ class SSPA_Checkout_Flow {
         $order = function_exists('wc_get_order') ? wc_get_order($order_id) : null;
         if ($order && !$order->get_meta(self::TEMP_META)) {
             $order->update_meta_data(self::TEMP_META, '1');
+            $order->update_meta_data(self::TEST_ORDER_META, '1');
             $order->save_meta_data();
         }
     }
@@ -1630,6 +1665,11 @@ class SSPA_Checkout_Flow {
             || (!$order->has_status('refunded') && !$order->has_status('trash'))) {
             return false;
         }
+        // Read first: with orders in the posts table, trashing the order hides its refunds.
+        $test_ids = array($order_id);
+        foreach ($order->get_refunds() as $refund) {
+            $test_ids[] = $refund->get_id();
+        }
         if (!$order->has_status('trash')) {
             $order->delete(false);
         }
@@ -1641,6 +1681,7 @@ class SSPA_Checkout_Flow {
             $fresh->delete_meta_data(self::TEMP_META);
             $fresh->save_meta_data();
         }
+        self::remove_from_analytics($test_ids);
         return true;
     }
 

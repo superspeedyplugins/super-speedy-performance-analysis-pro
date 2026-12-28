@@ -242,6 +242,9 @@ class SSPA_Bootstrap {
                 add_action('plugins_loaded', self::late('SSPA_Checkout_Flow', 'maybe_arm_request'), 1);
             }
         }
+        // Keeps a checkout test's order out of the sales reports (WooCommerce 10.7 and later). WooCommerce can
+        // import orders in any request, so this is always in place; the class loads only during an import.
+        add_filter('woocommerce_analytics_is_test_order', self::late('SSPA_Checkout_Flow', 'is_test_order'), 10, 2);
         // Synthetic measurement accounts are refused the credential login path.
         SSPA_Auth::register();
 

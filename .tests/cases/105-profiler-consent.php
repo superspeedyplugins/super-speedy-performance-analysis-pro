@@ -21,6 +21,20 @@ $action = static function($enabled) use ($cookies, $nonce, $fresh) {
     $fresh();
     return json_decode(wp_remote_retrieve_body($r), true);
 };
+// Starts an analysis from a web request, as Run Analysis does. The same web server then serves the page the analysis
+// fetches first, so it must not still hold the loader it had cached. A start from this command line cannot tell it to
+// drop that copy: PHP looks at a file again after two seconds at the earliest, and the start failed now and then.
+$start = static function () use ($cookies, $nonce, $fresh) {
+    $r = wp_remote_post(admin_url('admin-ajax.php'), array('cookies' => $cookies, 'timeout' => 60, 'body' => array('action' => 'sspa_start_run', 'page_keys' => array('home'), 'nonce' => $nonce)));
+    $fresh();
+    wp_cache_flush();
+    clearstatcache();
+    $body = json_decode(wp_remote_retrieve_body($r), true);
+    if (empty($body['success'])) { echo 'start answered: ' . substr(is_wp_error($r) ? $r->get_error_message() : wp_remote_retrieve_body($r), 0, 400) . "\n"; }
+    $active = SSPA_Run_Controller::active_run_id();
+    if ($active) SSPA_Run_Controller::cancel($active);
+    return !empty($body['success']);
+};
 $installed = static function () {
     clearstatcache();
     return file_exists(SSPA_Helper_Files::mu_path()) && 'ours' === SSPA_Helper_Files::dropin_status();
@@ -36,17 +50,15 @@ w1_prof_t($installed(), 'Pro: activation installs the profiler loader and db.php
 // 2. An analysis starting with no files installs them and runs.
 SSPA_Helper_Files::remove_all();
 w1_prof_t(!file_exists(SSPA_Helper_Files::mu_path()), 'precondition: files removed without an explicit Disable');
-$result = SSPA_Run_Controller::start(array('type' => 'spot', 'page_keys' => array('home'), 'user_id' => 1));
-w1_prof_t(!is_wp_error($result) && $installed(), 'Pro: starting an analysis installs the files instead of asking for Enable profiler');
-if (!is_wp_error($result)) SSPA_Run_Controller::cancel($result);
+$started = $start();
+w1_prof_t($started && $installed(), 'Pro: starting an analysis installs the files instead of asking for Enable profiler');
 
 // 3. Stale files (a genuine local secret rotation) are refreshed when an analysis starts.
 delete_option('sspa_secret');
 SSPA_Token::secret();
 w1_prof_t('stale' === SSPA_Helper_Files::health()['mu_reason'], 'precondition: rotating the secret makes the installed files stale');
-$result = SSPA_Run_Controller::start(array('type' => 'spot', 'page_keys' => array('home'), 'user_id' => 1));
-w1_prof_t(!is_wp_error($result) && SSPA_Helper_Files::health()['mu'], 'Pro: starting an analysis refreshes stale files');
-if (!is_wp_error($result)) SSPA_Run_Controller::cancel($result);
+$started = $start();
+w1_prof_t($started && SSPA_Helper_Files::health()['mu'], 'Pro: starting an analysis refreshes stale files');
 
 // 4. A new build refreshes stale files on the first administrator admin page, once.
 delete_option('sspa_secret');

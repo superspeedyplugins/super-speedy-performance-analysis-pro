@@ -421,11 +421,6 @@
       "match": "woocommerce_defer_transactional_emails"
     },
     {
-      "check": "WordPress.WP.AlternativeFunctions.rename_rename",
-      "file": "includes/traffic/class-sspa-traffic-helper.php",
-      "reason": "Traffic recording atomically publishes private JSON under uploads and a fixed signed PHP loader under mu-plugins. Health Check & Troubleshooting also installs an MU loader for explicit diagnostic work; direct rename avoids a copy/delete interval during publication."
-    },
-    {
       "check": "WordPress.Security.ValidatedSanitizedInput.MissingUnslash",
       "file": "mu/sspa-loader.php",
       "reason": "The HMAC signature covers the exact request URI, so wp_unslash would change signed bytes. Inline filter_var validation rejects control characters without normalising the path."
@@ -518,6 +513,167 @@
       "file": "uninstall.php",
       "match": "WP_PLUGIN_DIR . '/' . $sspa_",
       "reason": "The wordpress.org review of 19 November 2026 (round 3) asked for WP_PLUGIN_DIR here: it finds the other edition of this plugin (super-speedy-performance-analysis or super-speedy-performance-analysis-pro) under the plugins directory, which this plugin's own folder cannot do when it is symlinked elsewhere."
+    },
+    {
+      "check": "WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound",
+      "file": "includes/class-sspa-cache-delivery.php",
+      "reason": "WooCommerce owns woocommerce_set_cookie_enabled. The administrator's cache check asks the owner's filter whether this store sets each basket cookie, so its requests carry the cookies a real shopper has; a prefixed hook would not run WooCommerce's own gate.",
+      "match": "woocommerce_set_cookie_enabled"
+    },
+    {
+      "check": "prefix",
+      "file": "includes/class-sspa-cache-delivery.php",
+      "reason": "WooCommerce owns woocommerce_set_cookie_enabled. The administrator's cache check asks the owner's filter whether this store sets each basket cookie, so its requests carry the cookies a real shopper has; a prefixed hook would not run WooCommerce's own gate.",
+      "match": "woocommerce_set_cookie_enabled"
+    },
+    {
+      "check": "WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound",
+      "file": "includes/class-sspa-cache-delivery.php",
+      "reason": "WooCommerce owns woocommerce_cookie. The administrator's cache check asks the owner's filter the name of this store's session cookie, so its requests carry the cookies a real shopper has; a prefixed hook would not run WooCommerce's own gate.",
+      "match": "woocommerce_cookie"
+    },
+    {
+      "check": "prefix",
+      "file": "includes/class-sspa-cache-delivery.php",
+      "reason": "WooCommerce owns woocommerce_cookie. The administrator's cache check asks the owner's filter the name of this store's session cookie, so its requests carry the cookies a real shopper has; a prefixed hook would not run WooCommerce's own gate.",
+      "match": "woocommerce_cookie"
+    },
+    {
+      "check": "WordPress.PHP.DevelopmentFunctions.error_log_debug_backtrace",
+      "file": "profiler/class-sspa-query-context.php",
+      "reason": "The profiler needs an argument-free, depth-bounded backtrace to name the line that ran a measured query, during a signed profiling request only. No stack arguments are retained and nothing is logged."
+    },
+    {
+      "check": "WordPress.PHP.DevelopmentFunctions.error_log_error_log",
+      "file": "dropins/db.php",
+      "reason": "The database drop-in runs before WordPress can show a notice. It writes this one line only when the plugin's own recorder file is damaged, and then leaves the site's normal database class in place. It reports a real fault, not development output."
+    },
+    {
+      "check": "forbidden-functions",
+      "file": "dropins/db.php",
+      "reason": "The database drop-in runs before WordPress can show a notice. It writes this one line only when the plugin's own recorder file is damaged, and then leaves the site's normal database class in place. It reports a real fault, not development output.",
+      "match": "error_log"
+    },
+    {
+      "check": "WordPress.PHP.DevelopmentFunctions.error_log_error_log",
+      "file": "mu/sspa-loader.php",
+      "reason": "The MU loader runs before WordPress can show a notice. It writes this one line only when a signed measurement request cannot load the plugin's own files, and the request then carries on unmeasured. It reports a real fault, not development output."
+    },
+    {
+      "check": "forbidden-functions",
+      "file": "mu/sspa-loader.php",
+      "reason": "The MU loader runs before WordPress can show a notice. It writes this one line only when a signed measurement request cannot load the plugin's own files, and the request then carries on unmeasured. It reports a real fault, not development output.",
+      "match": "error_log"
+    },
+    {
+      "check": "WordPress.PHP.DevelopmentFunctions.error_log_error_log",
+      "file": "includes/traffic/class-sspa-traffic-authority.php",
+      "reason": "Written only when a recording fails and the file that would tell the administrator is itself missing, so the log is the only place left to report it. It reports a real fault, not development output."
+    },
+    {
+      "check": "forbidden-functions",
+      "file": "includes/traffic/class-sspa-traffic-authority.php",
+      "reason": "Written only when a recording fails and the file that would tell the administrator is itself missing, so the log is the only place left to report it. It reports a real fault, not development output.",
+      "match": "error_log"
+    },
+    {
+      "check": "WordPress.PHP.DevelopmentFunctions.error_log_error_log",
+      "file": "includes/traffic/class-sspa-traffic-fault.php",
+      "reason": "Written once when the administrator's opt-in traffic recording stops because of an error, in a visitor's request where no notice can be shown. The recorder then removes itself, so it cannot repeat. It reports a real fault, not development output."
+    },
+    {
+      "check": "forbidden-functions",
+      "file": "includes/traffic/class-sspa-traffic-fault.php",
+      "reason": "Written once when the administrator's opt-in traffic recording stops because of an error, in a visitor's request where no notice can be shown. The recorder then removes itself, so it cannot repeat. It reports a real fault, not development output.",
+      "match": "error_log"
+    },
+    {
+      "check": "WordPress.PHP.DevelopmentFunctions.error_log_error_log",
+      "file": "includes/class-sspa-bootstrap.php",
+      "reason": "Written only while one of the plugin's own files is missing or damaged, for example during an interrupted update. The request carries on, and an administrator also sees a notice. It reports a real fault, not development output."
+    },
+    {
+      "check": "forbidden-functions",
+      "file": "includes/class-sspa-bootstrap.php",
+      "reason": "Written only while one of the plugin's own files is missing or damaged, for example during an interrupted update. The request carries on, and an administrator also sees a notice. It reports a real fault, not development output.",
+      "match": "error_log"
+    },
+    {
+      "check": "WordPress.Security.EscapeOutput.ExceptionNotEscaped",
+      "file": "mu/sspa-traffic-observer.php",
+      "reason": "The exception message is one of the plugin's own fixed file names, never input. It is caught in the plugin, and esc_html() is applied where the administrator's notice prints it."
+    },
+    {
+      "check": "WordPress.Security.EscapeOutput.ExceptionNotEscaped",
+      "file": "includes/class-sspa-bootstrap.php",
+      "reason": "The exception message is one of the plugin's own fixed file names, never input. It is caught in the plugin, and esc_html() is applied where the administrator's notice prints it."
+    },
+    {
+      "check": "WordPress.Security.EscapeOutput.ExceptionNotEscaped",
+      "file": "super-speedy-performance-analysis.php",
+      "reason": "The exception message is one of the plugin's own fixed file names, never input. It is caught in the plugin, and esc_html() is applied where the administrator's notice prints it."
+    },
+    {
+      "check": "WordPress.WP.AlternativeFunctions.file_system_operations_touch",
+      "file": "includes/traffic/class-sspa-traffic-authority.php",
+      "reason": "Marks a recording as paused while the database tables it writes to are locked. The file is the plugin's own, beside its configuration in uploads/super-speedy-performance-analysis. It runs inside a visitor's request, where loading WP_Filesystem for one touch() would slow the page."
+    },
+    {
+      "check": "file-writes",
+      "file": "includes/traffic/class-sspa-traffic-authority.php",
+      "reason": "Marks a recording as paused while the database tables it writes to are locked. The file is the plugin's own, beside its configuration in uploads/super-speedy-performance-analysis. It runs inside a visitor's request, where loading WP_Filesystem for one touch() would slow the page.",
+      "match": "touch"
+    },
+    {
+      "check": "WordPress.WP.AlternativeFunctions.rename_rename",
+      "file": "includes/class-sspa-file-replacement.php",
+      "reason": "Puts a fully written, verified file in place in one step. Its callers write the plugin's own configuration under uploads, its MU loaders and its db.php drop-in, which WordPress loads on every request. WP_Filesystem::move() can fall back to copy and delete, which can leave a half-written file."
+    },
+    {
+      "check": "file-writes",
+      "file": "includes/class-sspa-file-replacement.php",
+      "reason": "Puts a fully written, verified file in place in one step. Its callers write the plugin's own configuration under uploads, its MU loaders and its db.php drop-in, which WordPress loads on every request. WP_Filesystem::move() can fall back to copy and delete, which can leave a half-written file.",
+      "match": "rename"
+    },
+    {
+      "check": "function-exists-wrapper",
+      "file": "includes/locations.php",
+      "reason": "The wordpress.org and Pro editions can both be installed, and the profiler or traffic recorder can belong to one while the plugin belongs to the other, so one request can load two copies of this file. The guard stops PHP declaring these prefixed functions twice."
+    },
+    {
+      "check": "function-exists-wrapper",
+      "file": "profiler/fingerprint.php",
+      "reason": "The wordpress.org and Pro editions can both be installed, and the profiler or traffic recorder can belong to one while the plugin belongs to the other, so one request can load two copies of this file. The guard stops PHP declaring these prefixed functions twice."
+    },
+    {
+      "check": "admin-notice-scope",
+      "file": "includes/admin/class-sspa-admin-page.php",
+      "reason": "The callback is SSPA_Bootstrap::late(), which loads the class when the hook runs and calls toggle_prompt_notice(). That method returns unless get_current_screen() is Plugins, Updates or the plugin's own page.",
+      "match": "toggle_prompt_notice"
+    },
+    {
+      "check": "admin-notice-scope",
+      "file": "includes/class-sspa-admin-bar.php",
+      "reason": "The callback is SSPA_Bootstrap::late(), which loads the class when the hook runs and calls result_notice(). That method returns unless the administrator is back on the exact page where they pressed the plugin's own toolbar button, and shows that action's result once.",
+      "match": "result_notice"
+    },
+    {
+      "check": "admin-notice-scope",
+      "file": "includes/class-sspa-bootstrap.php",
+      "reason": "The callback is SSPA_Bootstrap::late(), which loads the class when the hook runs and calls SSPA_Traffic_Fault::notice(). That method returns unless get_current_screen() is the Dashboard, Plugins or the plugin's own page.",
+      "match": "SSPA_Traffic_Fault"
+    },
+    {
+      "check": "admin-notice-scope",
+      "file": "includes/class-sspa-bootstrap.php",
+      "reason": "The callback is SSPA_Bootstrap::late(), which loads the class when the hook runs and calls SSPA_Install::upgrade_notice(). That method returns unless get_current_screen() is the plugin's own page.",
+      "match": "SSPA_Install"
+    },
+    {
+      "check": "admin-notice-scope",
+      "file": "includes/class-sspa-bootstrap.php",
+      "reason": "The callback is SSPA_Bootstrap::late(), which loads the class when the hook runs and calls SSPA_Helper_Files::restore_notice(). That method returns unless get_current_screen() is Plugins or the plugin's own page.",
+      "match": "SSPA_Helper_Files"
     }
   ],
   "retained_sql_statements": {

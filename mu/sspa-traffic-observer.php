@@ -63,7 +63,8 @@ defined('ABSPATH') || exit;
         }
         // The plugin itself may be unable to say so.
         add_action('admin_notices', static function () use ($message) {
-            if (current_user_can('manage_options')) {
+            global $pagenow, $plugin_page;
+            if (current_user_can('manage_options') && (in_array($pagenow, array('index.php', 'plugins.php', 'update-core.php'), true) || 'sspa' === $plugin_page)) {
                 echo '<div class="notice notice-error"><p>' . esc_html(sprintf('Super Speedy Performance Analysis is not recording traffic because one of its files could not be loaded: %s Your site is not affected. If this does not clear within a few minutes, install the plugin again.', $message)) . '</p></div>';
             }
         });

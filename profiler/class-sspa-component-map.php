@@ -246,7 +246,7 @@ if (!class_exists('SSPA_Component_Map')) {
         /**
          * A file as an administrator recognises it: a symlinked plugin under the plugins
          * directory it was registered from, then relative to the WordPress root
-         * (wp-content/themes/x/footer.php), or relative to wp-content when that lives elsewhere.
+         * (wp-content/themes/x/footer.php), or to the content folder's parent when that lives elsewhere.
          */
         public function display_file($file) {
             $file = str_replace('\\', '/', (string) $file);
@@ -256,12 +256,12 @@ if (!class_exists('SSPA_Component_Map')) {
                     break;
                 }
             }
-            $content = defined('WP_CONTENT_DIR') ? $this->norm(WP_CONTENT_DIR) : '';
+            $content = $this->norm(SSPA_CONTENT_DIR);
             if ($this->abspath && strpos($file, $this->abspath . '/') === 0) {
                 return substr($file, strlen($this->abspath) + 1);
             }
             if ($content && strpos($file, $content . '/') === 0) {
-                return 'wp-content/' . substr($file, strlen($content) + 1);
+                return basename($content) . substr($file, strlen($content));
             }
             return basename($file);
         }
@@ -283,7 +283,7 @@ if (!class_exists('SSPA_Component_Map')) {
                 $fn = isset($frame[2]) ? (string) $frame[2] : '';
                 // The profiler's own files, wpdb's internals, and core calling one of the
                 // profiler's wrappers (a timed shortcode or hook callback) are not the site's code.
-                if (strpos($file, $this->own_dir . '/') === 0 || preg_match('#/wp-includes/(class-wpdb|wp-db)\.php$#', $file) || 0 === strpos($fn, 'SSPA_')) {
+                if (strpos($file, $this->own_dir . '/') === 0 || preg_match('#/' . preg_quote(WPINC, '#') . '/(class-wpdb|wp-db)\.php$#', $file) || 0 === strpos($fn, 'SSPA_')) {
                     continue;
                 }
                 $kept[] = array($file, isset($frame[1]) ? (int) $frame[1] : 0, $fn, 'core' === $this->classify_file($file)['type']);

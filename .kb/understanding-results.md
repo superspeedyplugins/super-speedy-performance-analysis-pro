@@ -40,7 +40,7 @@ The **AJAX** tab compares requests captured in named Before and After windows. E
 
 Compare the same scenario, method, authentication context, environment and instrumentation mode. Select a point to inspect the effective plugins, theme and Scalability Pro policy. If a setup changes within a window, the points remain visible but a combined headline reduction is withheld.
 
-Optional activity sampling distinguishes plugin include work, hook registrations, named-action callback execution and I/O attempts. Coverage is partial, and nested inclusive callback times overlap. Do not add those durations together or treat an empty sample as proof a plugin can be unloaded.
+Optional activity sampling distinguishes plugin include work, hook registrations, named-action callback execution and I/O attempts. **Partly measured** means a limit left something out, and names it. Nested inclusive callback times overlap. Do not add those durations together or treat an empty sample as proof a plugin can be unloaded.
 
 Scalability Pro applies only the exact endpoint rules an administrator enables. Performance Analysis collects evidence; it does not select or unload plugins automatically. A successful HTTP response still needs a functional check of its returned data and the resulting workflow.
 

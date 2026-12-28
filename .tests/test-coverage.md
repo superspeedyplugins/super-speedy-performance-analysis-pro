@@ -77,6 +77,7 @@ a FAIL line, no PASS line, a browser failure or zero matching cases.
 
 - **69-response-cachebuster.php** - requests real paginated REST responses and proves profiling cache busters do not change output identity while meaningful changes still do.
 - **71-fast-ajax-profile.php** - records real AJAX before/after windows and proves include/init/registration/SQL attribution, single-file ownership, immutable loaded sets and measured delay removal.
+- **171-recorded-hook-limits.php** - on real requests with 6,000 start-up callbacks, proves the endpoint's own and a small plugin's callbacks are timed and listed, everything left out is counted and named, "partial" appears only then, and older windows still read.
 - **72-fast-ajax-spro.php** - uses actual SPro MU policies to remove a fixture plugin only on an enabled endpoint, retain versions/policy hashes and reject mixed-setup headline deltas.
 - **73-fast-ajax-boundaries.php** - records failures and method/mode mismatches, verifies five-per-action sampling and selected-only reservations, expiry and rejection of corrupted saved provenance.
 

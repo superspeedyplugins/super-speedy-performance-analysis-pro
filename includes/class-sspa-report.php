@@ -666,13 +666,35 @@ class SSPA_Report {
                 $detail_count++;
                 foreach ($measurement['activity']['plugins'] as $plugin) {
                     $key_plugin = $plugin['plugin'];
-                    if (!isset($activity[$key_plugin])) { $activity[$key_plugin] = array('plugin' => $key_plugin, 'samples' => 0, 'include_ms' => 0, 'registered_hooks' => array(), 'executed_hooks' => array(), 'io' => array(), 'coverage' => 'partial'); }
+                    if (!isset($activity[$key_plugin])) { $activity[$key_plugin] = array('plugin' => $key_plugin, 'samples' => 0, 'include_ms' => 0, 'registered_hooks' => array(), 'registered_counts' => array(), 'executed_hooks' => array(), 'io' => array(), 'coverage' => 'measured', 'limits_reached' => array()); }
                     $activity[$key_plugin]['samples']++;
                     $activity[$key_plugin]['include_ms'] += $plugin['include_ms'];
-                    foreach (array('registered_hooks', 'executed_hooks') as $field) { $activity[$key_plugin][$field] = array_slice(array_merge($activity[$key_plugin][$field], $plugin[$field]), 0, 1000); }
+                    $reached = $plugin['limits_reached'] ?? array();
+                    foreach (array('registered_hooks', 'executed_hooks') as $field) {
+                        $merged = array_merge($activity[$key_plugin][$field], $plugin[$field]);
+                        $activity[$key_plugin][$field] = array_slice($merged, 0, 1000);
+                        if (count($merged) > 1000) { $reached[] = array('limit' => 'report_entries', 'maximum' => 1000, 'omitted' => count($merged) - 1000); }
+                    }
+                    foreach ($plugin['registered_counts'] ?? array() as $checkpoint => $count) { $activity[$key_plugin]['registered_counts'][$checkpoint] = max($activity[$key_plugin]['registered_counts'][$checkpoint] ?? 0, $count); }
+                    // Samples repeat the same callbacks, so the figure is the sample that left out the most.
+                    foreach ($reached as $limit) {
+                        if (($activity[$key_plugin]['limits_reached'][$limit['limit']]['omitted'] ?? 0) < $limit['omitted']) { $activity[$key_plugin]['limits_reached'][$limit['limit']] = $limit; }
+                    }
+                    // A window recorded before 0.82.1 says only that something was left out, not what or by which plugin.
+                    if ($reached || (!isset($plugin['limits_reached']) && !empty($measurement['activity']['truncated']))) { $activity[$key_plugin]['coverage'] = 'partial'; }
                     foreach ($plugin['io'] as $field => $value) { $activity[$key_plugin]['io'][$field] = ($activity[$key_plugin]['io'][$field] ?? 0) + $value; }
                     $activity[$key_plugin]['gaps'] = $measurement['activity']['gaps'];
                 }
+            }
+            $activity_limits = array();
+            foreach ($activity as $key_plugin => $record) {
+                foreach ($record['limits_reached'] as $name => $limit) {
+                    if (!isset($activity_limits[$name])) { $activity_limits[$name] = array('limit' => $name, 'omitted' => 0, 'plugins' => array()); }
+                    $activity_limits[$name]['omitted'] += $limit['omitted'];
+                    $activity_limits[$name]['plugins'][] = $key_plugin;
+                    $activity[$key_plugin]['gaps'][] = self::activity_limit_text($name, $limit['omitted']);
+                }
+                $activity[$key_plugin]['limits_reached'] = array_values($record['limits_reached']);
             }
 			$endpoints[] = array(
 				'key' => $key,
@@ -710,7 +732,9 @@ class SSPA_Report {
 					'identity' => 'exact_registered_identity',
 					'frequency' => 'exact_during_bounded_collection',
 					'handler_boundary' => count($boundaries) === 1 ? (string) key($boundaries) : 'mixed',
-					'activity' => $activity ? 'partial' : 'unknown',
+					'activity' => !$activity ? 'unknown' : (in_array('partial', array_column($activity, 'coverage'), true) ? 'partial' : 'measured'),
+					// Additive (0.82.1). What the plugin activity left out, and for which plugins.
+					'activity_limits' => array_values($activity_limits),
 					'excimer' => 'unavailable',
 				),
 			);
@@ -735,6 +759,41 @@ class SSPA_Report {
 			),
 			'endpoints' => $endpoints,
 		);
+	}
+
+	private static function activity_limit_text($limit, $omitted) {
+		$omitted = number_format_i18n($omitted);
+		switch ($limit) {
+			case 'timed_callbacks':
+				/* translators: %s: number of callbacks */
+				return sprintf(__('Limit on timed start-up callbacks reached: %s left out, not timed.', 'super-speedy-performance-analysis'), $omitted);
+			case 'endpoint_callbacks':
+				/* translators: %s: number of callbacks */
+				return sprintf(__('Limit on timed callbacks of the endpoint\'s own action reached: %s left out, not timed.', 'super-speedy-performance-analysis'), $omitted);
+			case 'reference_callbacks':
+				/* translators: %s: number of callbacks */
+				return sprintf(__('Callbacks that take or return a reference cannot be timed: %s left out.', 'super-speedy-performance-analysis'), $omitted);
+			case 'listed_registrations':
+				/* translators: %s: number of registered callbacks */
+				return sprintf(__('Limit on listed registrations reached: %s counted but left out of the list.', 'super-speedy-performance-analysis'), $omitted);
+			default:
+				/* translators: %s: number of entries */
+				return sprintf(__('Limit on entries in this report reached: %s from later samples left out.', 'super-speedy-performance-analysis'), $omitted);
+		}
+	}
+
+	/** One endpoint's plugin evidence in words, for the Traffic and AJAX screens. Takes its quality record. */
+	public static function activity_summary($quality) {
+		$activity = isset($quality['activity']) ? $quality['activity'] : 'unknown';
+		if ('unknown' === $activity) { return __('Unknown: detailed activity was not sampled.', 'super-speedy-performance-analysis'); }
+		if ('measured' === $activity) { return __('Measured', 'super-speedy-performance-analysis'); }
+		$text = array(__('Partly measured.', 'super-speedy-performance-analysis'));
+		foreach (isset($quality['activity_limits']) ? $quality['activity_limits'] : array() as $limit) {
+			$text[] = self::activity_limit_text($limit['limit'], $limit['omitted']);
+			/* translators: %s: list of plugins */
+			$text[] = sprintf(__('Plugins: %s.', 'super-speedy-performance-analysis'), implode(', ', array_map(function ($file) { return '.' === dirname($file) ? $file : dirname($file); }, $limit['plugins'])));
+		}
+		return implode(' ', $text);
 	}
 
 	public static function start_endpoint_evidence() {

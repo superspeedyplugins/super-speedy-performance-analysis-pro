@@ -314,6 +314,11 @@ class SSPA_Endpoint_Profile {
                             }
                             echo '</div>';
                         }
+                        // Only for a window that sampled plugin activity and had to leave something out.
+                        if ('partial' === $endpoint['quality']['activity']) {
+                            /* translators: %s: how much of the plugin activity was measured */
+                            echo '<span class="description sspa-ajax-activity">' . esc_html(sprintf(__('Plugin activity: %s', 'super-speedy-performance-analysis'), SSPA_Report::activity_summary($endpoint['quality']))) . '</span>';
+                        }
                     ?></td>
                     <td><?php
                         $profile_id = self::latest_profile_id($endpoint['key']);

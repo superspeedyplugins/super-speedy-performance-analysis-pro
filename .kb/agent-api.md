@@ -502,7 +502,24 @@ statistics, `request_files` {included, cached}, ini values, `warnings` [{code, s
 Endpoint reports with actual detail samples return `sspa/endpoint-evidence@2`; identity-only
 collections retain `@1`. Both advertise capabilities. `plugin_activity` contains plugin basename,
 sample count, include milliseconds, checkpoint registrations, named executed hooks, I/O attempt
-totals and partial-coverage gaps. Neither zero observations nor registration alone proves necessity
+totals and coverage gaps. Neither zero observations nor registration alone proves necessity
 or absence of work. Capture-time policy comes from `spro/endpoint-context@1` when available.
+
+Since 0.82.1 each plugin's `coverage` is `measured`, or `partial` when something was left out, and
+`limits_reached` lists what: `limit`, `maximum` (null where there is no number) and `omitted`, the
+figure from the sample that left out the most. `registered_counts` has the number of callbacks
+registered at each checkpoint, complete even when `registered_hooks` is not. The endpoint's
+`quality.activity` is `measured`, `partial` or `unknown`, and `quality.activity_limits` gives each
+limit with `omitted` and `plugins`.
+
+| `limit` | What was left out | Maximum in one request |
+|---|---|---|
+| `timed_callbacks` | Start-up callbacks that ran but were not timed | 1,000 in all, 300 for one plugin; the first 10 of every plugin are always timed |
+| `endpoint_callbacks` | Callbacks of the endpoint's own action that were not timed | 100, separate from start-up |
+| `reference_callbacks` | Callbacks that take or return a reference, which cannot be timed | none |
+| `listed_registrations` | Registrations counted but not listed | 500 at each checkpoint, shared between the plugins |
+| `report_entries` | Entries from later samples, when the report joins them | 1,000 for one plugin |
+
+Windows recorded before 0.82.1 have no limits: `partial` there means that something was left out.
 
 As of 0.43.16 the ability namespace and category are `sspa`; clients using the old namespace must update their ability names.

@@ -114,7 +114,7 @@ The chart bundle includes the licence and notice files; its reproducible source 
 == Changelog ==
 
 = 0.85.1 (28th December 2026) =
-* The Overview says when your server often reaches its limit of PHP processes, which makes visitors wait before WordPress starts, and each analysed page's Environment box shows how often it was reached.
+* The Overview says when your server often reaches its limit of PHP processes, which can make visitors wait before WordPress starts, and each analysed page's Environment box shows how often it was reached.
 
 = 0.85.0 (28th December 2026) =
 * Fixed the source shown for a slow query's plan naming a WordPress core file instead of the plugin, on sites whose `wp-content` folder has another name.

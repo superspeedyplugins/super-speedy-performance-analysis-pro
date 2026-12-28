@@ -113,7 +113,7 @@ The chart bundle includes the licence and notice files; its reproducible source 
 
 == Changelog ==
 
-= 0.83.1 (28th December 2026) =
+= 0.84.0 (28th December 2026) =
 * Fixed a checkout test changing the store's sales figures in WooCommerce Analytics.
 
 = 0.83.0 (28th December 2026) =

@@ -166,7 +166,14 @@ $hashed = (int) $wpdb->get_var($wpdb->prepare(
 sspa_t($hashed >= 1, 'excluded-set measurement profiles stored with ps hash');
 
 // --- The live site was NEVER touched ---
-sspa_t(get_option('active_plugins') === $plugins_before, 'active_plugins untouched throughout deep run');
+$plugins_after = get_option('active_plugins');
+sspa_t($plugins_after === $plugins_before, 'active_plugins untouched throughout deep run');
+if ($plugins_after !== $plugins_before) {
+    // Name the difference: a plugin gone or added is a different fault from a changed order or a stale cache.
+    // Anything else that switches a plugin on this site during the run fails this check too.
+    echo 'before: ' . wp_json_encode($plugins_before) . "\nafter:  " . wp_json_encode($plugins_after) . "\nstored: "
+        . $wpdb->get_var("SELECT option_value FROM {$wpdb->options} WHERE option_name = 'active_plugins'") . "\n";
+}
 $leftover_iso = (int) $wpdb->get_var("SELECT COUNT(*) FROM {$wpdb->options} WHERE option_name LIKE 'sspa\\_isolation\\_%'");
 sspa_t(0 === $leftover_iso, 'isolation payload options cleaned up');
 sspa_t(false === get_option('sspa_deep_' . $deep_id), 'deep plan option cleaned up');

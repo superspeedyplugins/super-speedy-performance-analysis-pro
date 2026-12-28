@@ -45,8 +45,8 @@ $f = static function ($reached, $days, $manager = 'dynamic', $busy = 5, $process
 };
 update_option('date_format', 'Y/m/d'); update_option('timezone_string', 'Pacific/Kiritimati');
 $day = wp_date('Y/m/d', $now - 4 * 86400);
-sspa_174_t("Reached 14 times since PHP started on $day" === $row($f(14, 4)), 'row: how often and since when, in the site\'s own date format and time zone: ' . $row($f(14, 4)));
-sspa_174_t("Reached once since PHP started on $day" === $row($f(1, 4)), 'row: once');
+sspa_174_t("Reached at least 14 times since PHP started on $day" === $row($f(14, 4)), 'row: how often and since when, in the site\'s own date format and time zone: ' . $row($f(14, 4)));
+sspa_174_t("Reached at least once since PHP started on $day" === $row($f(1, 4)), 'row: once');
 sspa_174_t("Not reached since PHP started on $day" === $row($f(0, 4)), 'row: not reached');
 sspa_174_t("All 10 processes were busy at the same time at least once since PHP started on $day" === $row($f(0, 4, 'static', 10, 10)), 'row: a fixed number of processes, all busy');
 sspa_174_t("At most 7 of 10 processes were busy at the same time since PHP started on $day" === $row($f(0, 4, 'static', 7, 10)), 'row: a fixed number of processes, never all busy');
@@ -85,7 +85,7 @@ sspa_174_t($later !== $first && 'none' === $severity(array('readable' => false))
 sspa_174_t('none' === $severity($f(0, 4)), 'only the first page counts, so the analysis\'s own load does not');
 
 $rendered = SSPA_Insights::render($finding($f(14, 4)));
-sspa_174_t("Your server reached its limit of PHP processes 14 times since $day" === $rendered['headline'], 'headline: ' . $rendered['headline']);
+sspa_174_t("Your server reached its limit of PHP processes at least 14 times since $day" === $rendered['headline'], 'headline: ' . $rendered['headline']);
 foreach (array('new visitors wait before WordPress starts', 'pm.max_children', 'slowest pages first', 'uses memory') as $part) {
     sspa_174_t(false !== strpos($rendered['detail'], $part), "advice says: $part");
 }

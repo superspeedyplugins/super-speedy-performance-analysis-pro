@@ -4,7 +4,8 @@ defined('ABSPATH') || exit;
 /**
  * How often PHP-FPM reached its process limit (pm.max_children), from the figures a profiled request read in
  * the PHP that served it (SSPA_Environment_Probe::php_processes()). The count says that the limit was reached,
- * never that anyone waited, or for how long.
+ * never that anyone waited, or for how long. It is a minimum: PHP-FPM counts a busy spell once, and counts again
+ * only after it has had room to start another process, so a server that stays at its limit all day can say 1.
  */
 class SSPA_Php_Process_Limit {
 
@@ -59,15 +60,15 @@ class SSPA_Php_Process_Limit {
         }
         if (1 === (int) $figures['limit_reached']) {
             /* translators: %s: date */
-            return sprintf(__('Reached once since PHP started on %s', 'super-speedy-performance-analysis'), $since);
+            return sprintf(__('Reached at least once since PHP started on %s', 'super-speedy-performance-analysis'), $since);
         }
         /* translators: 1: number of times, 2: date */
-        return sprintf(__('Reached %1$s times since PHP started on %2$s', 'super-speedy-performance-analysis'), number_format_i18n($figures['limit_reached']), $since);
+        return sprintf(__('Reached at least %1$s times since PHP started on %2$s', 'super-speedy-performance-analysis'), number_format_i18n($figures['limit_reached']), $since);
     }
 
     public static function headline($figures) {
         /* translators: 1: number of times, 2: date */
-        return sprintf(__('Your server reached its limit of PHP processes %1$s times since %2$s', 'super-speedy-performance-analysis'), number_format_i18n($figures['limit_reached']), self::since($figures));
+        return sprintf(__('Your server reached its limit of PHP processes at least %1$s times since %2$s', 'super-speedy-performance-analysis'), number_format_i18n($figures['limit_reached']), self::since($figures));
     }
 
     public static function advice() {

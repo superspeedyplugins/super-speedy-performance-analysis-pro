@@ -113,6 +113,12 @@ The chart bundle includes the licence and notice files; its reproducible source 
 
 == Changelog ==
 
+= 0.83.0 (28th December 2026) =
+* Fixed sampled plugin activity leaving out the endpoint's own callback, or a small plugin, on stores with many plugins.
+* Sampling plugin activity adds less time to each sampled request.
+* The Traffic and AJAX screens and the endpoint report say "Partly measured" only when something was left out, and name the limit and the plugins.
+* Fixed sampling writing a `ReflectionMethod::__construct()` deprecation notice to the debug log on PHP 8.4 and later.
+
 = 0.82.0 (28th December 2026) =
 * Fixed the update watchdog emailing about a slowdown when the server was only busy: a page or checkout step now has to be slow in four measurements in a row.
 * Fixed a page counting as changed between two analyses when it only repeats the analysis's own `sspa_nc` marker, such as a login link that includes the page's address. Thanks to Glenn Hauman, ComicMix for raising this. (email support)

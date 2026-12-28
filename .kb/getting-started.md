@@ -46,7 +46,7 @@ When it finishes you get a site score and the Top Insights - plain-English findi
 
 ## AJAX timing and plugin activity
 
-Leave **Sample plugin activity** off for ordinary timing comparisons. Enable it when investigating what plugins do during sampled requests; it adds overhead and offers partial coverage. Hook registrations and executed callbacks are different evidence, and a missing observation does not prove a plugin is unnecessary.
+Leave **Sample plugin activity** off for ordinary timing comparisons. Enable it when investigating what plugins do during sampled requests; it adds overhead, covers named actions rather than all PHP, and says when a limit left something out. Hook registrations and executed callbacks are different evidence, and a missing observation does not prove a plugin is unnecessary.
 
 AJAX windows stop after 15 minutes or 200 observations. Their data stays on your site and is not included in profiling-run submissions. Check returned data and workflow correctness alongside the measured server time.
 

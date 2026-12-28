@@ -8,8 +8,8 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-27T21:14:14+00:00\n"
-"Project-Id-Version: Super Speedy Performance Analysis Pro 0.82.0\n"
+"POT-Creation-Date: 2026-12-28T11:37:23+00:00\n"
+"Project-Id-Version: Super Speedy Performance Analysis Pro 0.83.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/super-speedy-performance-analysis\n"
 "X-Domain: super-speedy-performance-analysis\n"
 "X-Generator: WP-CLI 3.0.1\n"
@@ -1639,7 +1639,7 @@ msgid "a logged-in customer"
 msgstr ""
 
 #: includes/admin/class-sspa-profile-panel.php:402
-#: includes/class-sspa-endpoint-profile.php:339
+#: includes/class-sspa-endpoint-profile.php:344
 msgid "a logged-out visitor"
 msgstr ""
 
@@ -2448,7 +2448,7 @@ msgstr ""
 
 #: includes/admin/partials/analysis-panel.php:88
 #: includes/class-sspa-adhoc.php:169
-#: includes/class-sspa-endpoint-profile.php:345
+#: includes/class-sspa-endpoint-profile.php:350
 #: includes/class-sspa-quote-request.php:144
 #: includes/admin/js/sspa-checkout.js:141
 msgid "Cancel"
@@ -4053,7 +4053,7 @@ msgid "The newest measurement of each page, whether it came from a full analysis
 msgstr ""
 
 #: includes/admin/tabs/pages.php:60
-#: includes/admin/tabs/traffic.php:82
+#: includes/class-sspa-report.php:789
 msgid "Measured"
 msgstr ""
 
@@ -4608,10 +4608,6 @@ msgstr ""
 #: includes/admin/tabs/traffic.php:80
 #, php-format
 msgid "median %1$s; p95 %2$s"
-msgstr ""
-
-#: includes/admin/tabs/traffic.php:82
-msgid "Unknown — detailed activity was not sampled."
 msgstr ""
 
 #. translators: %s: observer overhead p95 in microseconds
@@ -6616,47 +6612,53 @@ msgstr[1] ""
 msgid "Theme: %s"
 msgstr ""
 
-#: includes/class-sspa-endpoint-profile.php:321
+#. translators: %s: how much of the plugin activity was measured
+#: includes/class-sspa-endpoint-profile.php:320
+#, php-format
+msgid "Plugin activity: %s"
+msgstr ""
+
+#: includes/class-sspa-endpoint-profile.php:326
 msgid "Open latest profile"
 msgstr ""
 
-#: includes/class-sspa-endpoint-profile.php:325
+#: includes/class-sspa-endpoint-profile.php:330
 msgid "Profile this endpoint"
 msgstr ""
 
-#: includes/class-sspa-endpoint-profile.php:327
+#: includes/class-sspa-endpoint-profile.php:332
 msgid "Not profiled: only GET and HEAD REST or admin-ajax requests are replayed."
 msgstr ""
 
-#: includes/class-sspa-endpoint-profile.php:336
+#: includes/class-sspa-endpoint-profile.php:341
 msgid "Exact URL to request"
 msgstr ""
 
-#: includes/class-sspa-endpoint-profile.php:337
+#: includes/class-sspa-endpoint-profile.php:342
 msgid "Windows do not store the literal URLs of requests, only the route. Replace each {placeholder} with a real value, such as a search term. A HEAD endpoint is profiled with GET, which WordPress routes to the same handler."
 msgstr ""
 
-#: includes/class-sspa-endpoint-profile.php:338
+#: includes/class-sspa-endpoint-profile.php:343
 msgid "Send the request as"
 msgstr ""
 
-#: includes/class-sspa-endpoint-profile.php:340
+#: includes/class-sspa-endpoint-profile.php:345
 msgid "you (logged in)"
 msgstr ""
 
-#: includes/class-sspa-endpoint-profile.php:341
+#: includes/class-sspa-endpoint-profile.php:346
 msgid "Preselected from how the endpoint was observed. An endpoint that needs a login answers a logged-out request with HTTP 401 or 403."
 msgstr ""
 
-#: includes/class-sspa-endpoint-profile.php:343
+#: includes/class-sspa-endpoint-profile.php:348
 msgid "Samples"
 msgstr ""
 
-#: includes/class-sspa-endpoint-profile.php:344
+#: includes/class-sspa-endpoint-profile.php:349
 msgid "I confirm this exact URL is safe to request this many times plus one warm-up."
 msgstr ""
 
-#: includes/class-sspa-endpoint-profile.php:345
+#: includes/class-sspa-endpoint-profile.php:350
 msgid "Start profiling"
 msgstr ""
 
@@ -7682,6 +7684,50 @@ msgstr ""
 #: includes/traffic/class-sspa-traffic-collection.php:449
 #: includes/traffic/class-sspa-traffic-collection.php:602
 msgid "No traffic collection was found."
+msgstr ""
+
+#. translators: %s: number of callbacks
+#: includes/class-sspa-report.php:769
+#, php-format
+msgid "Limit on timed start-up callbacks reached: %s left out, not timed."
+msgstr ""
+
+#. translators: %s: number of callbacks
+#: includes/class-sspa-report.php:772
+#, php-format
+msgid "Limit on timed callbacks of the endpoint's own action reached: %s left out, not timed."
+msgstr ""
+
+#. translators: %s: number of callbacks
+#: includes/class-sspa-report.php:775
+#, php-format
+msgid "Callbacks that take or return a reference cannot be timed: %s left out."
+msgstr ""
+
+#. translators: %s: number of registered callbacks
+#: includes/class-sspa-report.php:778
+#, php-format
+msgid "Limit on listed registrations reached: %s counted but left out of the list."
+msgstr ""
+
+#. translators: %s: number of entries
+#: includes/class-sspa-report.php:781
+#, php-format
+msgid "Limit on entries in this report reached: %s from later samples left out."
+msgstr ""
+
+#: includes/class-sspa-report.php:788
+msgid "Unknown: detailed activity was not sampled."
+msgstr ""
+
+#: includes/class-sspa-report.php:790
+msgid "Partly measured."
+msgstr ""
+
+#. translators: %s: list of plugins
+#: includes/class-sspa-report.php:794
+#, php-format
+msgid "Plugins: %s."
 msgstr ""
 
 #. translators: %s: Tools tab URL.

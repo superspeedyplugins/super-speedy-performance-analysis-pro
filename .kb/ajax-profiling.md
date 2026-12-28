@@ -99,7 +99,9 @@ Tick **Sample plugin activity** when you need more evidence about what plugins d
 | Executed named actions | Observed callback activity during sampled actions | A complete trace of all PHP execution |
 | SQL, HTTP and mail attempts | Recorded external work attributed during sampling | Complete SQL duration or mail delivery time |
 
-Coverage is partial. Filters and direct REST permission and handler callbacks are not fully timed, nor are callbacks added during dispatch or reference callbacks. A callback that exits the request can have a count with incomplete duration. Nested inclusive callback times overlap, so adding them together overstates total time. HTTP timing covers completed transports counted by the report.
+The endpoint's own action is always timed, however many start-up callbacks run before it. Start-up timing stops at 1,000 callbacks, or 300 for one plugin, and the list of registrations holds 500 at each checkpoint, shared between your plugins. When one of these limits leaves something out, the endpoint's row says **Partly measured**, names the limit and lists the plugins it affects.
+
+Some work is outside what sampling measures. Filters and direct REST permission and handler callbacks are not fully timed, nor are callbacks added during dispatch or reference callbacks. A callback that exits the request can have a count with incomplete duration. Nested inclusive callback times overlap, so adding them together overstates total time. HTTP timing covers completed transports counted by the report.
 
 A plugin that only appears during startup may be worth investigating, but missing activity is not proof that it does nothing. Use the evidence to choose what to test in Scalability Pro, not as an automatic instruction to unload a plugin.
 

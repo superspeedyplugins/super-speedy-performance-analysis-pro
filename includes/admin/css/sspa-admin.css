@@ -806,6 +806,8 @@
 }
 
 /* AJAX comparisons share History points, with a prominent measured result. */
+/* Text columns: on a phone the table scrolls instead of making its rows taller than the screen. */
+.sspa-ajax-setup, .sspa-ajax-activity { display:block; min-width:260px; }
 #sspa-ajax-profile .sspa-ajax-start { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(280px,100%),1fr)); gap:12px; align-items:start; padding:18px; background:#fff; border:1px solid #dcdcde; margin:18px 0; }
 #sspa-ajax-profile .sspa-ajax-start label { display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
 #sspa-ajax-profile .sspa-ajax-start .description { margin:0; }

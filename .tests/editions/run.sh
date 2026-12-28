@@ -175,7 +175,7 @@ if [ -n "${3:-}" ]; then
         cli db query "UPDATE wp_options SET option_value = 'a:2:{i:0;s:71:\"$SLUG/$SLUG.php\";i:1;s:75:\"$SLUG-pro/$SLUG.php\";}' WHERE option_name = 'active_plugins'" > /dev/null 2>&1
         echo "INFO: recording $RECORDING, older Pro active: the front page answers $(curl -s -o /dev/null -m 60 -w '%{http_code}' "$U/")"
         # Updated by WordPress where it runs, else by copying the new files over the old ones.
-        if [ $RECORDING = no ]; then cli plugin install "$PRO_ZIP" --force > /dev/null 2>&1; else unzip -qq -o "$PRO_ZIP" -d "$D/wp-content/plugins"; sleep 5; login; fi
+        if [ $RECORDING = no ]; then "$WORKSPACE/tools/parallel-dev/bin/update-plugin.sh" "$D" wp --path="$D" plugin install "$PRO_ZIP" --force > /dev/null 2>&1; else "$WORKSPACE/tools/parallel-dev/bin/update-plugin.sh" "$D" unzip -qq -o "$PRO_ZIP" -d "$D/wp-content/plugins"; login; fi
         pages "recording $RECORDING, Pro updated"; running $SLUG-pro
         is "$(cli plugin get $SLUG-pro --field=version 2>/dev/null)" "$VERSION" "recording $RECORDING, Pro updated: version"
         [ $RECORDING = yes ] && recorded "Pro updated"

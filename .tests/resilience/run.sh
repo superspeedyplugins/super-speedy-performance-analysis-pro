@@ -26,6 +26,7 @@ get() { curl -s -o /dev/null -m 60 -w '%{http_code}' "$@"; }
 admin() { curl -s -m 60 -b "$JAR" "$U/wp-admin/$1"; }
 fatals() { local n; n=$(grep -aEc "PHP (Fatal|Parse) error" "$LOG" 2>/dev/null); echo "${n:-0}"; }
 events() { sql "SELECT COUNT(*) FROM wp_sspa_traffic_events WHERE event_code = 14" | tr -d '[:space:]'; }
+change() { "$WORKSPACE/tools/parallel-dev/bin/update-plugin.sh" "$D" "$@"; } # maintenance mode on, the change, OPcache flushed, maintenance mode off
 settle() { sleep 3; } # php-fpm looks at changed PHP files at most every 2 s
 pages() { # label
     local p codes= before; before=$(fatals)
@@ -55,7 +56,7 @@ stopped() { # label, text the notice must hold
     is "$(reason)" "incomplete recorder_error" "$1: stop reason"
     says "$1: an administrator is told why" "$2"
 }
-unpack() { rsync -a --delete "$1/" "$P/"; settle; } # the files change, nothing else happens
+unpack() { change rsync -a --delete "$1/" "$P/" || { echo "FAIL: the files could not be changed"; exit 1; }; } # no activation and no wp-admin visit: the installed recorder and loader stay as they are
 extract() { mkdir -p "$TMP/$2"; unzip -q "$1" -d "$TMP/$2"; }
 
 echo "=== $U  $(basename "$ZIP") ${OLD:+older $(basename "$OLD")}"
@@ -172,16 +173,21 @@ traffic() { # seconds of four visitors and an administrator, until the file $TMP
 }
 update() { # label zip times: installs under traffic, prints the code counts
     mv "$TMP/stop" "$TMP/stopped" 2>/dev/null; local before; before=$(fatals); traffic > "$TMP/codes" & local t=$! i
-    sleep 1; for i in $(seq "$3"); do cli plugin install "$2" --force > /dev/null 2>&1; sleep 1; done; touch "$TMP/stop"; wait $t
+    sleep 1; for i in $(seq "$3"); do change wp --path="$D" plugin install "$2" --force > "$TMP/update.log" 2>&1 || { fail "$1: update $i"; tail -3 "$TMP/update.log"; }; sleep 1; done; touch "$TMP/stop"; wait $t
     echo "   $1: $(sort "$TMP/codes" | uniq -c | tr -s ' ' | paste -sd, -)"
+    is "$(( $(fatals) - before ))" 0 "$1: new PHP fatals"
     [ "$(fatals)" = "$before" ] || grep -aE "PHP (Fatal|Parse) error" "$LOG" | tail -n "$(( $(fatals) - before ))" | sed -E "s#^\[[^]]*\] ##; s#$D##g" | cut -c1-170 | sort | uniq -c | sort -rn | head -4
+}
+answered() { # a visitor gets the page, or WordPress's own 503 while maintenance mode is on
+    is "$(grep -Evc '^(200|503) ' "$TMP/codes")" 0 "$1: requests answered with neither the page nor the maintenance notice"
+    ok "$1: pages were answered" grep -q '^200 ' "$TMP/codes"
 }
 if [[ $BLOCKS == *" update "* ]]; then
     echo "--- requests while the plugin's files are being replaced"
     cli eval '$a = SSPA_Traffic_Collection::active(); if ($a) { SSPA_Traffic_Collection::stop((int) $a["id"], true); }' > /dev/null 2>&1
-    update "recording off" "$ZIP" 5; is "$(grep -vc '^200' "$TMP/codes")" 0 "recording off, five updates: requests not answered with 200"
+    update "recording off" "$ZIP" 5; answered "recording off, five updates"
     record update
-    update "recording on" "$ZIP" 5; is "$(grep -vc '^200' "$TMP/codes")" 0 "recording on, five updates: requests not answered with 200"
+    update "recording on" "$ZIP" 5; answered "recording on, five updates"
     settle; pages "after the updates"; recorded "after the updates" 3
 fi
 
@@ -228,6 +234,10 @@ fi
 if [[ $BLOCKS == *" mixed "* ]] && [ -n "$OLD" ]; then
     echo "--- an older installed recorder and loader with the new files, and the reverse"
     old_files=$TMP/old/$(ls "$TMP/old"); new_files=$TMP/new/$PLUGIN_FOLDER; hot=traffic-observer/class-sspa-traffic-hot-path.php
+    # The copies in mu-plugins are made from mu/: with the same files in both zips there is nothing older to install.
+    for f in sspa-loader.php sspa-traffic-observer.php; do
+        cmp -s "$old_files/mu/$f" "$new_files/mu/$f" && { echo "FAIL: $f is the same in $(basename "$OLD") and $(basename "$ZIP"): give an older zip"; exit 1; }
+    done
     unpack "$old_files"; cli --user=1 eval 'SSPA_Helper_Files::enable_profiler();' > /dev/null 2>&1; record "older build"; recorded "older build" 3
     cp "$MU/sspa-traffic-observer.php" "$TMP/old-observer"; cp "$MU/sspa-loader.php" "$TMP/old-loader"
     unpack "$new_files"; ok "the older recorder is still installed" cmp -s "$MU/sspa-traffic-observer.php" "$TMP/old-observer"
@@ -243,7 +253,7 @@ if [[ $BLOCKS == *" mixed "* ]] && [ -n "$OLD" ]; then
     for p in / /shop/ /wp-login.php; do is "$(get "$U$p")" 200 "new recorder, older files: $p"; done; recorded "new recorder, older files" 3
     mv "$P/$hot" "$TMP/aside"; settle; is "$(get "$U/")" 200 "new recorder, older files, hot path missing"; cp "$TMP/aside" "$P/$hot"
     unpack "$new_files"; is "$(get -b "$JAR" "$U/wp-admin/index.php")" 200 "back to the new files"; settle; pages "back to the new files"
-    update "from the older build" "$OLD" 1 > /dev/null; settle; update "older build to new, one update" "$ZIP" 1; settle; pages "after updating from the older build"
+    update "from the older build" "$OLD" 1; answered "from the older build"; update "older build to new, one update" "$ZIP" 1; answered "older build to new"; pages "after updating from the older build"
 fi
 echo "=== $((COUNT-FAILED)) pass, $FAILED fail  $U"
 [ "$FAILED" = 0 ]

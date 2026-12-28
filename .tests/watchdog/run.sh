@@ -13,7 +13,7 @@
 # runner, no browser) run the watchdog to the end. Mail is recorded by a test MU plugin hooked on
 # pre_wp_mail and still delivered to the site's local SMTP sink; nothing leaves the machine.
 #
-#   1. slow:  1.1.0 makes the shop page 450 ms slower -> one event, one complete watchdog check
+#   1. slow:  1.1.0 makes the shop page 1 s slower -> one event, one complete watchdog check
 #             (front end, wp-admin unattended, logged-in customer, checkout test) and exactly one
 #             email naming the plugin, both versions, the shop page and a difference >= 250 ms.
 #   2. fast:  the same update without the slowdown -> no email.
@@ -21,6 +21,7 @@
 #             runs no checkout test.
 #   3b. run-watchdog-now looped by an agent finishes a check without WP-Cron.
 #   4. noisy: only the first measurement of the shop page is slow -> re-measured, no email.
+#   4b. noisier: the first two measurements are slow, as on a busy server -> no email.
 #   1b. the slow update's alert in a browser: the Compare link, the History badge, the Markdown
 #       link and the settings.
 #   5. theme and core: a Theme_Upgrader update and a core version change are recorded.
@@ -111,11 +112,16 @@ fresh() { # <checkout on|off> - clear on the way in, v1 of the fixture in place
     sleep 3
 }
 
+# Journeys 3 to 4b count measurements, so ordinary variation on the test server must stay under their threshold (home was
+# 334, 552, 597 and 422 ms with nothing slowed). Journeys 1 and 2 use the default of 150 ms.
+COUNTING='{"enabled":true,"checkout":false,"threshold_ms":400}'
 alerts() { h mail "X-SSPA-Watchdog:"; }
 
 # ------------------------------------------------------------------ 1. slow update
 echo "--- 1. an update that slows the shop page"
 fresh true
+# A new site's first shop page took 786 ms with nothing cached, which hid a real slowdown: measure once before the analysis that counts.
+h analysis baseline "$PAGES" >/dev/null
 BASE=$(h analysis baseline "$PAGES")
 check "${BASE#* }" "done" "pre-update full analysis of $PAGES completes (run ${BASE%% *})"
 CBASE=$(h analysis checkout)
@@ -134,7 +140,7 @@ PAGES_RUN=$(printf '%s' "$RUNS" | json 'foreach ($d as $r) { if ("spot" === $r["
 CK_RUNS=$(printf '%s' "$RUNS" | json 'echo count(array_filter($d, function ($r) { return "checkout" === $r["run_type"] && "watchdog" === $r["trigger_source"] && "done" === $r["status"]; }));')
 SPOTS=$(printf '%s' "$RUNS" | json 'echo count(array_filter($d, function ($r) { return "spot" === $r["run_type"] && "watchdog" === $r["trigger_source"]; }));')
 [ -n "$PAGES_RUN" ] && pass "the watchdog measured the pages (run $PAGES_RUN, trigger watchdog)" || fail "no watchdog page run"
-check "$SPOTS" "2" "the slower page was measured a second time (one page run, one re-measurement)"
+check "$SPOTS" "4" "the slower page was slow in four measurements before it counted (one page run, three repeats)"
 [ "${CK_RUNS:-0}" -ge 1 ] && pass "the checkout test ran in the watchdog check ($CK_RUNS run(s))" || fail "no completed watchdog checkout test"
 if [ -n "$PAGES_RUN" ]; then
     check "$(h profile "$PAGES_RUN" admin-dashboard | cut -d' ' -f1,2)" "200 admin" "wp-admin measured unattended as the administrator"
@@ -191,7 +197,7 @@ fresh false
 BASE=$(h analysis baseline "$PAGES")
 check "${BASE#* }" "done" "pre-update full analysis completes"
 h reset >/dev/null
-h settings '{"enabled":true,"checkout":false}' >/dev/null
+h settings "$COUNTING" >/dev/null
 BEFORE_MAX=$(h max-run)
 h update-plugin sspa-wd-fixture 1.1.0 "$(pkg sspa-wd-fixture-1.1.0-fast.zip)" >/dev/null
 h update-plugin sspa-wd-second 1.1.0 "$(pkg sspa-wd-second-1.1.0.zip)" >/dev/null
@@ -201,12 +207,12 @@ check "$(h log | json 'echo count((array) $d);')" "1" "one watchdog check for th
 check "$(h log | json 'echo count($d[0]["updates"] ?? array());')" "2" "the check covers both updates"
 RUNS=$(h runs-since "$BEFORE_MAX")
 check "$(printf '%s' "$RUNS" | json 'echo count(array_filter($d, function ($r) { return "checkout" === $r["run_type"]; }));')" "0" "with the checkout setting off, no checkout test runs"
-check "$(printf '%s' "$RUNS" | json 'echo count(array_filter($d, function ($r) { return "spot" === $r["run_type"] && "watchdog" === $r["trigger_source"]; }));')" "1" "one page measurement for the batch"
+check "$(h full-measurements "$BEFORE_MAX")" "1" "one page measurement for the batch"
 
 # ------------------------------------------------------------------ 3b. an agent with no WP-Cron
 echo "--- 3b. run-watchdog-now in a loop, as an agent does where WP-Cron never fires"
 h reset >/dev/null
-h settings '{"enabled":true,"checkout":false}' >/dev/null
+h settings "$COUNTING" >/dev/null
 BEFORE_MAX=$(h max-run)
 FIRST=$(h ability run-watchdog-now)
 check "$(printf '%s' "$FIRST" | json 'echo empty($d["running"]) ? ($d["error"] ?? "not running") : "running";')" "running" "run-watchdog-now starts a check"
@@ -215,7 +221,7 @@ for i in $(seq 1 120); do
     [ "$(printf '%s' "$OUT" | json 'echo empty($d["running"]) ? "idle" : "running";')" = "idle" ] && break
 done
 check "$(printf '%s' "$OUT" | json 'echo ($d["last"]["kind"] ?? "-") . " " . ($d["last"]["verdict"] ?? "-");')" "manual clear" "looping it finishes the check with no WP-Cron (manual check, no regressions)"
-check "$(h runs-since "$BEFORE_MAX" | json 'echo count(array_filter($d, function ($r) { return "watchdog" === $r["trigger_source"] && "done" === $r["status"]; }));')" "1" "one watchdog page measurement"
+check "$(h full-measurements "$BEFORE_MAX")" "1" "one watchdog page measurement"
 
 # ------------------------------------------------------------------ 4. one noisy measurement
 echo "--- 4. a slow first measurement that does not repeat"
@@ -223,7 +229,7 @@ fresh false
 BASE=$(h analysis baseline "baseline,home,shop")
 check "${BASE#* }" "done" "pre-update analysis of baseline,home,shop completes"
 h reset >/dev/null
-h settings '{"enabled":true,"checkout":false}' >/dev/null
+h settings "$COUNTING" >/dev/null
 BEFORE_MAX=$(h max-run)
 h update-plugin sspa-wd-fixture 1.1.0 "$(pkg sspa-wd-fixture-1.1.0-noisy.zip)" >/dev/null
 # Exactly the first measurement's shop requests are slow (1 with One run, 4 with Three runs).
@@ -233,6 +239,22 @@ RUNS=$(h runs-since "$BEFORE_MAX")
 check "$(printf '%s' "$RUNS" | json 'echo count(array_filter($d, function ($r) { return "spot" === $r["run_type"] && "watchdog" === $r["trigger_source"]; }));')" "2" "the slow shop page was measured a second time"
 check "$(h log | json 'echo count($d[0]["unconfirmed"] ?? array()) . " " . count($d[0]["regressions"] ?? array());')" "1 0" "the slowdown did not repeat, so it does not count"
 check "$(alerts | json 'echo count((array) $d);')" "0" "no email for a single noisy measurement"
+
+echo "--- 4b. two slow measurements in a row, then a normal one"
+fresh false
+BASE=$(h analysis baseline "baseline,home,shop")
+check "${BASE#* }" "done" "pre-update analysis of baseline,home,shop completes"
+h reset >/dev/null
+h settings "$COUNTING" >/dev/null
+BEFORE_MAX=$(h max-run)
+h update-plugin sspa-wd-fixture 1.1.0 "$(pkg sspa-wd-fixture-1.1.0-noisy.zip)" >/dev/null
+cli option update sspa_wd_noisy_remaining "$(( 2 * $(h requests-per-page) ))" >/dev/null 2>&1
+cron_watchdog && pass "the watchdog check completes" || fail "the watchdog check did not complete"
+check "$(cli db query "SELECT option_value FROM $(cli db prefix | tail -1)options WHERE option_name = 'sspa_wd_noisy_remaining'" --skip-column-names 2>/dev/null | tr -d '[:space:]')" "0" "both slow measurements were taken"
+RUNS=$(h runs-since "$BEFORE_MAX")
+check "$(printf '%s' "$RUNS" | json 'echo count(array_filter($d, function ($r) { return "spot" === $r["run_type"] && "watchdog" === $r["trigger_source"]; }));')" "3" "it stops at the first normal measurement"
+check "$(h log | json 'echo count($d[0]["unconfirmed"] ?? array()) . " " . count($d[0]["regressions"] ?? array());')" "1 0" "two slow measurements in a row do not count"
+check "$(alerts | json 'echo count((array) $d);')" "0" "no email after two slow measurements and a normal one"
 
 # ------------------------------------------------------------------ 5. theme and core
 echo "--- 5. a theme update and a core version change"

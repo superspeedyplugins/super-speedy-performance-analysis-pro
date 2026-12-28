@@ -1,8 +1,9 @@
 ---
-version: 0.72.0
+version: 0.82.0
 available_since: 0.72.0
 areas: [watchdog, compare, checkout, agents]
 ---
+
 # Update Watchdog
 
 An update can slow a site down without breaking it: the pages still load, nobody reports a problem, and the store quietly gets slower. The update watchdog in Super Speedy Performance Analysis Pro measures your site after every plugin, theme or WordPress update, compares it with the analysis before the update, and emails you only when something got worse, naming the update, the page and the milliseconds.
@@ -20,7 +21,9 @@ Updates to Performance Analysis itself do not start a check: they change the mea
 
 ## What a check measures
 
-The watchdog measures the pages your last full analysis measured: the front end as a logged-out visitor, the logged-in customer pages, and the wp-admin screens as the administrator. Nobody needs to be at the screen. It then runs the checkout test: a hidden zero-price order is placed, completed, refunded and moved to Trash, exactly as the checkout analysis does, and its order emails go to the site administrator.
+The watchdog measures the pages your last full analysis measured: the front end as a logged-out visitor, the logged-in customer pages, and the wp-admin screens as the administrator. Nobody needs to be at the screen. It then runs the checkout test: a hidden order for 1.00 is placed without taking payment, completed, refunded and moved to Trash, exactly as the checkout analysis does.
+
+Each checkout test sends the site administrator four order emails: new order, order received, completed and refunded. When a checkout step is slower, the test runs up to four times, so expect up to 16 order emails from one check.
 
 Before measuring, the watchdog refreshes WordPress's own update information, which every update empties. Otherwise the first wp-admin page measured would include WordPress contacting WordPress.org, a cost every administrator pays once after updating rather than a slowdown the update caused.
 
@@ -38,7 +41,7 @@ The measurements are ordinary analyses, so they appear in Compare with the rest 
 - The checkout test failing.
 - A page whose output you approved in Compare that does not match it after the update. This works with the default of one run per page.
 
-**Every regression is measured twice.** A page or step that crosses a threshold is measured again before it counts, so one slow request (a cron job, a cache warming up, a busy neighbour on shared hosting) cannot send an alert. A slowdown is reported at the smaller of its two measurements.
+**Every regression is measured again before it counts.** A slower page or step has to be slow in four measurements in a row, so a cron job, a cache warming up or a busy neighbour on shared hosting does not send an alert. Failures, changed responses and new errors have to appear twice. A slowdown is reported at the smallest of its measurements.
 
 ## The email
 
@@ -47,7 +50,7 @@ The watchdog emails the site administrator, or the addresses you set, only when 
 - every update in the batch, with its old and new version;
 - each regressed page or step with its time before, after and the difference;
 - new errors with the plugin or theme responsible;
-- anything that was slower the first time but not when measured again (not counted);
+- anything that was not the same when measured again (not counted);
 - a link that opens Compare with the two runs selected, and links to the Markdown report of the watchdog run and of the checkout test.
 
 The Markdown links download the report for a logged-in administrator. Paste it into your AI assistant or send it to your developer.
@@ -57,7 +60,7 @@ The Markdown links download the report for a logged-in administrator. Paste it i
 The settings are in **Performance Analysis > Compare > Advanced Compare settings**, under Update watchdog:
 
 | Setting | Default | What it does |
-|---|---|---|
+| --- | --- | --- |
 | Watch for updates that slow the site down | On | Switches the watchdog and its weekly check on or off |
 | Include the checkout test | On | Runs the checkout test in every check |
 | Email alerts to | The site administrator | One or more addresses, separated by commas |
@@ -68,7 +71,7 @@ The settings are in **Performance Analysis > Compare > Advanced Compare settings
 
 - The watchdog's requests are the same signed test requests as every analysis: visitors are never affected and nothing is deactivated.
 - One check runs at a time. When another analysis is running, the watchdog waits and tries again 10 minutes later.
-- The load on the site is the same as pressing Run Analysis for those pages, plus one checkout test.
+- The load on the site is the same as pressing Run Analysis for those pages, plus one checkout test. A slower page or checkout step is measured up to three more times.
 - A check that cannot finish within 4 hours is stopped, and its email says why.
 
 ## WP-Cron

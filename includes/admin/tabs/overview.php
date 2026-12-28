@@ -106,6 +106,23 @@ if ($sspa_last_run) {
     </div>
 
     <?php
+    // Its own block for the same reason as autoload below: one setting of the server, not a page's problem.
+    $sspa_php_limit = SSPA_Insights::standalone($sspa_last_run['id'], 'php_process_limit');
+    if ($sspa_php_limit) :
+        $sspa_p = SSPA_Insights::render($sspa_php_limit);
+        ?>
+        <div class="sspa-placeholder">
+            <h2><?php esc_html_e('PHP process limit', 'super-speedy-performance-analysis'); ?></h2>
+            <ul class="sspa-insights">
+                <li class="sspa-insight sspa-sev-<?php echo esc_attr($sspa_php_limit['severity']); ?>">
+                    <strong><?php echo esc_html($sspa_p['headline']); ?></strong>
+                    <p class="description"><?php echo esc_html($sspa_p['detail']); ?></p>
+                </li>
+            </ul>
+        </div>
+    <?php endif; ?>
+
+    <?php
     // Autoload sits in its own block, not the top-5 list. It is one site-wide setting rather
     // than a per-page problem, it competes badly against critical query findings, and its
     // copy-and-paste SQL needs more room than a list item.

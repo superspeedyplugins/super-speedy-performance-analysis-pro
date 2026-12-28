@@ -59,6 +59,7 @@ class SSPA_Analysis_Engine {
         $this->autoload_bloat();
         $this->autoload_coverage();
         $this->environment();
+        $this->php_process_limit();
         $this->duplicate_functionality();
         $this->security_blocks();
         $this->cache_safety();
@@ -1260,6 +1261,26 @@ class SSPA_Analysis_Engine {
         $products = isset($m['post_counts']['product']) ? (int) $m['post_counts']['product'] : 0;
         if (empty($m['object_cache']) && ($postmeta > 500000 || $products > 10000)) {
             $this->add('warn', 'environment', null, null, array('postmeta_rows' => $postmeta, 'products' => $products), 'no_object_cache');
+        }
+    }
+
+    /**
+     * From the run's first page that measured its environment, so the analysis's own load is not in the figure. When that page
+     * could not read it, nothing is reported: a later page's figure would include that load.
+     */
+    private function php_process_limit() {
+        $ids = array_keys($this->captures);
+        sort($ids, SORT_NUMERIC);
+        foreach ($ids as $id) {
+            if (empty($this->captures[$id]['environment'])) {
+                continue;
+            }
+            $figures = isset($this->captures[$id]['environment']['php_processes']) ? $this->captures[$id]['environment']['php_processes'] : array();
+            $severity = SSPA_Php_Process_Limit::severity($figures);
+            if ($severity) {
+                $this->add($severity, 'php_process_limit', null, null, $figures, 'php_process_limit', 'measured');
+            }
+            return;
         }
     }
 

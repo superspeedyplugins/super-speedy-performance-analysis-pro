@@ -464,6 +464,9 @@ class SSPA_Community_Exporter {
             (int) $run_id
         ), ARRAY_A);
         foreach ($rows as $row) {
+            if ('php_process_limit' === $row['finding_type']) {
+                continue; // about the owner's server, not about a plugin
+            }
             $component = empty($row['component']) ? null : SSPA_Community_Privacy::component($row['component'], self::component_type($row['component']), $submission_uuid);
             $raw = json_decode((string) $row['evidence'], true);
             self::add_evidence($evidence, 'sspa/finding', $measurement_version, array(

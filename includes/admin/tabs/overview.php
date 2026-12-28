@@ -31,8 +31,11 @@ if ($sspa_last_run) {
             <h2><?php esc_html_e('Top insights', 'super-speedy-performance-analysis'); ?></h2>
             <?php
             $sspa_top = SSPA_Insights::top($sspa_last_run['id'], 5);
+            $sspa_php_limit = SSPA_Insights::standalone($sspa_last_run['id'], 'php_process_limit');
             if (!$sspa_top) {
-                echo '<p>' . esc_html__('No performance problems found - nice site.', 'super-speedy-performance-analysis') . '</p>';
+                echo '<p>' . ($sspa_php_limit
+                    ? esc_html__('No other performance problems found. See PHP process limit below.', 'super-speedy-performance-analysis')
+                    : esc_html__('No performance problems found - nice site.', 'super-speedy-performance-analysis')) . '</p>';
             }
             // At most one primary and one secondary offer on this screen, each placed inside
             // the finding or block whose measured evidence triggered it.
@@ -107,7 +110,6 @@ if ($sspa_last_run) {
 
     <?php
     // Its own block for the same reason as autoload below: one setting of the server, not a page's problem.
-    $sspa_php_limit = SSPA_Insights::standalone($sspa_last_run['id'], 'php_process_limit');
     if ($sspa_php_limit) :
         $sspa_p = SSPA_Insights::render($sspa_php_limit);
         ?>

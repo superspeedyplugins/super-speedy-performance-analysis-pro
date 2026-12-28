@@ -93,6 +93,11 @@ $tab = static function () { ob_start(); include SSPA_PLUGIN_DIR . 'includes/admi
 $wpdb->update(SSPA_Schema::table('findings'), array('severity' => 'critical'), array('run_id' => $run_id, 'finding_type' => 'php_process_limit'));
 $html = $tab();
 sspa_174_t(1 === substr_count($html, $rendered['headline']), 'the Overview shows it once, not again among the top findings');
+$wpdb->query($wpdb->prepare("DELETE FROM %i WHERE run_id = %d AND finding_type <> 'php_process_limit'", SSPA_Schema::table('findings'), $run_id));
+$html = $tab();
+sspa_174_t(false !== strpos($html, $rendered['headline']) && false === strpos($html, 'nice site'), 'as the only finding, the Overview does not also say that no problems were found');
+$wpdb->delete(SSPA_Schema::table('findings'), array('run_id' => $run_id));
+sspa_174_t(false !== strpos($tab(), 'No performance problems found - nice site.'), 'without any finding, it still does');
 $finding($f(0, 4));
 sspa_174_t(false === strpos($tab(), 'limit of PHP processes'), 'the Overview says nothing when it was not reached');
 

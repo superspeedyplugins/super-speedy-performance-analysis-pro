@@ -113,6 +113,9 @@ The chart bundle includes the licence and notice files; its reproducible source 
 
 == Changelog ==
 
+= 0.84.1 (28th December 2026) =
+* Fixed page analysis writing a `ReflectionMethod::__construct()` deprecation notice to the debug log on PHP 8.4 and later, for shortcodes registered as `Class::method`.
+
 = 0.84.0 (28th December 2026) =
 * Fixed a checkout test changing the store's sales figures in WooCommerce Analytics.
 

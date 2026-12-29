@@ -113,6 +113,9 @@ The chart bundle includes the licence and notice files; its reproducible source 
 
 == Changelog ==
 
+= 0.86.1 (29th December 2026) =
+* Fixed cancelling one of the update watchdog's analyses starting another one: cancelling now ends the whole check.
+
 = 0.86.0 (29th December 2026) =
 * The Overview says when your server often reaches its limit of PHP processes, which can make visitors wait before WordPress starts, and each analysed page's Environment box shows how often it was reached.
 

@@ -74,7 +74,23 @@ sync_plugin() {
     # starts on any retained site WP-Cron reaches, and its run holds the one analysis slot, so
     # the suite's own analyses fail with "An analysis is already running". Cancel that run and
     # its in-progress check; a run the suite did not get from the watchdog is left alone.
-    cli eval 'if (class_exists("SSPA_Run_Controller")) { global $wpdb; foreach ($wpdb->get_col($wpdb->prepare("SELECT id FROM %i WHERE trigger_source = %s AND status IN (\"queued\",\"crawling\",\"running\",\"analysing\",\"cancelling\")", SSPA_Schema::table("runs"), "watchdog")) as $id) { SSPA_Run_Controller::cancel((int) $id, "test suite starting"); echo "cancelled watchdog run $id\n"; } $s = get_option("sspa_watchdog_state", array()); if (!empty($s["current"])) { unset($s["current"]); update_option("sspa_watchdog_state", $s); } wp_clear_scheduled_hook("sspa_watchdog_step"); }' 2>/dev/null || true
+    # On a site not used for a week the check is overdue and any request starts it, WP-CLI's own
+    # included. So this command starts no WP-Cron, moves the check to next week, and lets a
+    # WP-Cron that is already busy finish (10 s at most) before it cancels.
+    cli '--exec=defined("DISABLE_WP_CRON") || define("DISABLE_WP_CRON", true);' eval '
+        if (!class_exists("SSPA_Run_Controller")) { return; }
+        global $wpdb;
+        if (class_exists("SSPA_Watchdog")) {
+            wp_clear_scheduled_hook("sspa_watchdog_run");
+            wp_unschedule_hook("sspa_watchdog_weekly");
+            SSPA_Watchdog::schedule_weekly(true);
+        }
+        for ($i = 0; $i < 20 && $wpdb->get_var("SELECT option_value FROM $wpdb->options WHERE option_name = \"_transient_doing_cron\""); $i++) { usleep(500000); }
+        foreach ($wpdb->get_col($wpdb->prepare("SELECT id FROM %i WHERE trigger_source = %s AND status IN (\"queued\",\"crawling\",\"running\",\"analysing\",\"cancelling\")", SSPA_Schema::table("runs"), "watchdog")) as $id) { SSPA_Run_Controller::cancel((int) $id, "test suite starting"); echo "cancelled watchdog run $id\n"; }
+        wp_cache_flush();
+        $s = get_option("sspa_watchdog_state", array());
+        if (!empty($s["current"])) { unset($s["current"]); update_option("sspa_watchdog_state", $s); }
+        wp_clear_scheduled_hook("sspa_watchdog_step");' 2>/dev/null || true
     return 0
 }
 

@@ -662,6 +662,18 @@ class SSPA_Watchdog {
             self::schedule_step();
             return;
         }
+        if ($run && 'cancelled' === $run['status']) {
+            // Someone stopped this check: measure nothing more, and report only what is already confirmed.
+            $current['cancelled'] = true;
+            $current['candidates'] = array();
+            $state['current'] = $current;
+            self::finish($state, sprintf(
+                /* translators: %s: who or what cancelled it. */
+                __('The check was cancelled before it finished: %s', 'super-speedy-performance-analysis'),
+                SSPA_Run_Controller::end_reason($run)
+            ));
+            return;
+        }
 
         switch ($current['stage']) {
             case 'pages':
@@ -1029,7 +1041,8 @@ class SSPA_Watchdog {
             $current['problems'][] = $problem;
         }
         $first = empty($current['baseline_run_id']) && !empty($current['runs']['pages']);
-        $verdict = $current['regressions'] ? 'regressed' : ($current['problems'] ? 'incomplete' : ($first ? 'first' : 'clear'));
+        $cancelled = !empty($current['cancelled']) && !$current['regressions'];
+        $verdict = $cancelled ? 'cancelled' : ($current['regressions'] ? 'regressed' : ($current['problems'] ? 'incomplete' : ($first ? 'first' : 'clear')));
         $entry = array(
             'id' => $current['id'],
             'kind' => $current['kind'],
@@ -1048,8 +1061,8 @@ class SSPA_Watchdog {
             'email' => null,
         );
         // No email when nothing regressed, except the weekly heartbeat, the first check (which
-        // says it is now the point to compare with) and a check that could not measure.
-        if ('regressed' === $verdict || 'incomplete' === $verdict || 'first' === $verdict || 'weekly' === $current['kind']) {
+        // says it is now the point to compare with) and a check that could not measure. Never for a check someone cancelled.
+        if (!$cancelled && ('regressed' === $verdict || 'incomplete' === $verdict || 'first' === $verdict || 'weekly' === $current['kind'])) {
             $entry['email'] = self::send($entry);
         }
         $log = self::log();
@@ -1467,6 +1480,8 @@ class SSPA_Watchdog {
                 return sprintf(_n('%d regression', '%d regressions', count($entry['regressions']), 'super-speedy-performance-analysis'), count($entry['regressions']));
             case 'incomplete':
                 return __('could not finish', 'super-speedy-performance-analysis');
+            case 'cancelled':
+                return __('cancelled', 'super-speedy-performance-analysis');
             case 'first':
                 return __('first point to compare with', 'super-speedy-performance-analysis');
         }

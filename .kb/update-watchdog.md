@@ -73,6 +73,7 @@ The settings are in **Performance Analysis > Compare > Advanced Compare settings
 - One check runs at a time. When another analysis is running, the watchdog waits and tries again 10 minutes later.
 - The load on the site is the same as pressing Run Analysis for those pages, plus one checkout test. A slower page or checkout step is measured up to three more times.
 - A check that cannot finish within 4 hours is stopped, and its email says why.
+- Cancelling any of a check's analyses ends the whole check, with no email. A slowdown already confirmed by four measurements is still reported.
 
 ## WP-Cron
 

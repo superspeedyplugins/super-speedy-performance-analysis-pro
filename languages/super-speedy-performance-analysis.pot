@@ -8,8 +8,8 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-28T17:57:33+00:00\n"
-"Project-Id-Version: Super Speedy Performance Analysis Pro 0.85.0\n"
+"POT-Creation-Date: 2026-12-29T03:51:12+00:00\n"
+"Project-Id-Version: Super Speedy Performance Analysis Pro 0.86.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/super-speedy-performance-analysis\n"
 "X-Domain: super-speedy-performance-analysis\n"
 "X-Generator: WP-CLI 3.0.1\n"
@@ -369,7 +369,7 @@ msgstr ""
 
 #: includes/admin/class-sspa-admin-page.php:256
 #: includes/admin/tabs/cache.php:74
-#: includes/admin/tabs/overview.php:302
+#: includes/admin/tabs/overview.php:321
 msgid "Cache performance"
 msgstr ""
 
@@ -529,8 +529,8 @@ msgstr ""
 #: includes/admin/class-sspa-profile-panel.php:46
 #: includes/admin/class-sspa-profile-panel.php:80
 #: includes/admin/class-sspa-profile-panel.php:94
-#: includes/admin/class-sspa-profile-panel.php:1233
-#: includes/admin/class-sspa-profile-panel.php:1421
+#: includes/admin/class-sspa-profile-panel.php:1236
+#: includes/admin/class-sspa-profile-panel.php:1424
 #: includes/admin/class-sspa-share-prompt.php:69
 #: includes/admin/class-sspa-share-prompt.php:78
 #: includes/class-sspa-adhoc.php:459
@@ -917,201 +917,201 @@ msgstr ""
 msgid "Page analysis"
 msgstr ""
 
-#: includes/admin/class-sspa-insights.php:142
+#: includes/admin/class-sspa-insights.php:143
 msgid "leading-wildcard LIKE"
 msgstr ""
 
-#: includes/admin/class-sspa-insights.php:144
+#: includes/admin/class-sspa-insights.php:145
 msgid "postmeta join"
 msgstr ""
 
-#: includes/admin/class-sspa-insights.php:145
+#: includes/admin/class-sspa-insights.php:146
 msgid "taxonomy join"
 msgstr ""
 
 #. translators: %s: comma-separated query shapes, e.g. "leading-wildcard LIKE, SQL_CALC_FOUND_ROWS"
-#: includes/admin/class-sspa-insights.php:153
+#: includes/admin/class-sspa-insights.php:154
 #, php-format
 msgid "Query shapes, strongest evidence first: %s."
 msgstr ""
 
 #. translators: %s: the component the work actually happened in, e.g. "woocommerce"
-#: includes/admin/class-sspa-insights.php:172
+#: includes/admin/class-sspa-insights.php:173
 #, php-format
 msgid "(work done in %s, charged here because this is what called it)"
 msgstr ""
 
-#: includes/admin/class-sspa-insights.php:180
+#: includes/admin/class-sspa-insights.php:181
 #, php-format
 msgid "Query plan: %s. (Row counts are MySQL's estimate, not a measurement.)"
 msgstr ""
 
 #. translators: 1: component name, 2: milliseconds, 3: page key
-#: includes/admin/class-sspa-insights.php:186
+#: includes/admin/class-sspa-insights.php:187
 #, php-format
 msgid "%1$s ran a %2$sms query on %3$s"
 msgstr ""
 
 #. translators: 1: component, 2: table, 3: page
-#: includes/admin/class-sspa-insights.php:193
+#: includes/admin/class-sspa-insights.php:194
 #, php-format
 msgid "%1$s runs a query with no usable index on %2$s (%3$s)"
 msgstr ""
 
-#: includes/admin/class-sspa-insights.php:195
+#: includes/admin/class-sspa-insights.php:196
 msgid "a large table"
 msgstr ""
 
 #. translators: 1: page, 2: the ORDER BY columns
-#: includes/admin/class-sspa-insights.php:203
+#: includes/admin/class-sspa-insights.php:204
 #, php-format
 msgid "The %1$s archive cannot sort by %2$s from an index"
 msgstr ""
 
-#: includes/admin/class-sspa-insights.php:205
+#: includes/admin/class-sspa-insights.php:206
 msgid "its chosen order"
 msgstr ""
 
 #. translators: 1: rows in the archive, 2: taxonomy list
-#: includes/admin/class-sspa-insights.php:210
+#: includes/admin/class-sspa-insights.php:211
 #, php-format
 msgid "This archive holds %1$s posts and filters by %2$s. Filtering by term and sorting by a column of another table cannot use one index, so the database sorts the matched rows every time - which costs more as the catalogue grows, not less."
 msgstr ""
 
 #. translators: %s: rows in the archive
-#: includes/admin/class-sspa-insights.php:216
+#: includes/admin/class-sspa-insights.php:217
 #, php-format
 msgid "This archive holds %s posts. The database cannot serve this sort from an index, so it sorts the matched rows every time - which costs more as the catalogue grows, not less."
 msgstr ""
 
 #. translators: 1: component, 2: rows examined, 3: rows returned, 4: page
-#: includes/admin/class-sspa-insights.php:224
+#: includes/admin/class-sspa-insights.php:225
 #, php-format
 msgid "%1$s ran a query that read %2$s rows to return %3$s (on %4$s)"
 msgstr ""
 
 #. translators: 1: ratio, 2: number of times the query ran
-#: includes/admin/class-sspa-insights.php:232
+#: includes/admin/class-sspa-insights.php:233
 #, php-format
 msgid "That is %1$sx more rows read than returned, across %2$d executions. These are MySQL's own counters - what the database actually did, not an estimate."
 msgstr ""
 
 #. translators: 1: component name, 2: number of rows, 3: page key
-#: includes/admin/class-sspa-insights.php:239
+#: includes/admin/class-sspa-insights.php:240
 #, php-format
 msgid "%1$s fetched %2$s rows in a single query on %3$s"
 msgstr ""
 
 #. translators: 1: component name, 2: number of queries, 3: page key
-#: includes/admin/class-sspa-insights.php:244
+#: includes/admin/class-sspa-insights.php:245
 #, php-format
 msgid "%1$s ran %2$d queries on %3$s"
 msgstr ""
 
 #. translators: 1: milliseconds of SQL, 2: number of rows fetched
-#: includes/admin/class-sspa-insights.php:246
+#: includes/admin/class-sspa-insights.php:247
 #, php-format
 msgid "%1$sms of SQL, %2$s rows fetched. Query counts like this usually mean queries inside a loop and grow with your content."
 msgstr ""
 
 #. translators: 1: query count, 2: component the queries ran inside
-#: includes/admin/class-sspa-insights.php:254
+#: includes/admin/class-sspa-insights.php:255
 #, php-format
 msgid "%1$d inside %2$s"
 msgstr ""
 
 #. translators: %s: a list like "70 inside woocommerce"
-#: includes/admin/class-sspa-insights.php:261
+#: includes/admin/class-sspa-insights.php:262
 #, php-format
 msgid "These did not all run in %1$s's own code: %2$s. That is the signature of looping over another plugin's API instead of asking for everything at once."
 msgstr ""
 
 #. translators: 1: component name, 2: number of times the query repeated, 3: page key
-#: includes/admin/class-sspa-insights.php:269
+#: includes/admin/class-sspa-insights.php:270
 #, php-format
 msgid "%1$s ran the identical query %2$d times on %3$s"
 msgstr ""
 
 #. translators: 1: component name, 2: milliseconds, 3: outbound URL called, 4: page key
-#: includes/admin/class-sspa-insights.php:274
+#: includes/admin/class-sspa-insights.php:275
 #, php-format
 msgid "%1$s blocked page render for %2$sms calling %3$s (on %4$s)"
 msgstr ""
 
 #. translators: 1: component name, 2: milliseconds, 3: page key
-#: includes/admin/class-sspa-insights.php:278
+#: includes/admin/class-sspa-insights.php:279
 #, php-format
 msgid "%1$s spent %2$sms building an email during %3$s"
 msgstr ""
 
 #. translators: 1: component name, 2: queries with the object cache on, 3: queries with it off, 4: percentage saved
-#: includes/admin/class-sspa-insights.php:282
+#: includes/admin/class-sspa-insights.php:283
 #, php-format
 msgid "%1$s ignores your object cache (%2$d queries with it, %3$d without - %4$d%% saved)"
 msgstr ""
 
 #. translators: 1: component name, 2: percentage of queries saved
-#: includes/admin/class-sspa-insights.php:286
+#: includes/admin/class-sspa-insights.php:287
 #, php-format
 msgid "%1$s uses the object cache well (%2$d%% of its queries saved)"
 msgstr ""
 
 #. translators: %s: total size of autoloaded options, e.g. "1.2 MB"
-#: includes/admin/class-sspa-insights.php:290
+#: includes/admin/class-sspa-insights.php:291
 #, php-format
 msgid "Autoloaded options are %s - loaded on every request"
 msgstr ""
 
 #. translators: 1: bytes never read, 2: total autoload bytes, 3: pages profiled
-#: includes/admin/class-sspa-insights.php:295
+#: includes/admin/class-sspa-insights.php:296
 #, php-format
 msgid "%1$s of your %2$s of autoloaded options were never read on any of the %3$d pages analysed"
 msgstr ""
 
 #. translators: %s: the PHP version in use, e.g. "7.4"
-#: includes/admin/class-sspa-insights.php:305
+#: includes/admin/class-sspa-insights.php:306
 #, php-format
 msgid "PHP %s is holding this site back"
 msgstr ""
 
-#: includes/admin/class-sspa-insights.php:307
+#: includes/admin/class-sspa-insights.php:308
 msgid "Large database with no persistent object cache"
 msgstr ""
 
 #. translators: 1: number of plugins, 2: plugin category, 3: comma-separated plugin names
-#: includes/admin/class-sspa-insights.php:312
+#: includes/admin/class-sspa-insights.php:317
 #, php-format
 msgid "%1$d potentially overlapping %2$s plugins active: %3$s"
 msgstr ""
 
-#: includes/admin/class-sspa-insights.php:313
+#: includes/admin/class-sspa-insights.php:318
 msgid "Their module configuration was not inspected. Review enabled capabilities before deciding whether anything genuinely overlaps."
 msgstr ""
 
-#: includes/admin/class-sspa-insights.php:322
+#: includes/admin/class-sspa-insights.php:327
 msgid "run a destructive database statement"
 msgstr ""
 
-#: includes/admin/class-sspa-insights.php:324
+#: includes/admin/class-sspa-insights.php:329
 msgid "switch a plugin back on"
 msgstr ""
 
-#: includes/admin/class-sspa-insights.php:326
+#: includes/admin/class-sspa-insights.php:331
 msgid "deactivate a plugin"
 msgstr ""
 
 #. translators: 1: reacting plugin, 2: what it tried to do, 3: excluded plugin
-#: includes/admin/class-sspa-insights.php:330
+#: includes/admin/class-sspa-insights.php:335
 #, php-format
 msgid "%1$s tried to %2$s while %3$s was excluded for measurement"
 msgstr ""
 
-#: includes/admin/class-sspa-insights.php:333
+#: includes/admin/class-sspa-insights.php:338
 msgid "another plugin"
 msgstr ""
 
 #. translators: %d: number of attempts
-#: includes/admin/class-sspa-insights.php:338
+#: includes/admin/class-sspa-insights.php:343
 #, php-format
 msgid "%d attempt, every one refused: your plugin list, the plugins' own activation and deactivation routines and your database were all left untouched."
 msgid_plural "%d attempts, every one refused: your plugin list, the plugins' own activation and deactivation routines and your database were all left untouched."
@@ -1119,96 +1119,96 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: 1: the layer that blocked profiling, 2: number of pages affected
-#: includes/admin/class-sspa-insights.php:349
+#: includes/admin/class-sspa-insights.php:354
 #, php-format
 msgid "%1$s blocked profiling of %2$d page(s)"
 msgstr ""
 
-#: includes/admin/class-sspa-insights.php:355
+#: includes/admin/class-sspa-insights.php:360
 msgid "Visitor-specific content may need attention before these pages are shared-cached"
 msgstr ""
 
-#: includes/admin/class-sspa-insights.php:357
+#: includes/admin/class-sspa-insights.php:362
 msgid "No obvious visitor-specific content hazards were detected"
 msgstr ""
 
-#: includes/admin/class-sspa-insights.php:359
+#: includes/admin/class-sspa-insights.php:364
 msgid "Shared-cache safety was not assessed"
 msgstr ""
 
 #. translators: 1: pages scanned, 2: review difficulty, 3: hazards, 4: candidate components
-#: includes/admin/class-sspa-insights.php:363
+#: includes/admin/class-sspa-insights.php:368
 #, php-format
 msgid "%1$d shared-cache page type(s) scanned. Estimated review difficulty: %2$s. %3$d hazard class(es) and %4$d component candidate(s) were recorded."
 msgstr ""
 
-#: includes/admin/class-sspa-insights.php:365
+#: includes/admin/class-sspa-insights.php:370
 #: includes/admin/partials/cache-safety-scan.php:30
 #: includes/admin/partials/cache-safety-scan.php:119
-#: includes/admin/tabs/overview.php:310
+#: includes/admin/tabs/overview.php:329
 #: includes/class-sspa-history-view.php:98
 #: includes/admin/js/sspa-checkout.js:270
 msgid "unknown"
 msgstr ""
 
-#: includes/admin/class-sspa-insights.php:372
+#: includes/admin/class-sspa-insights.php:377
 msgid "A page cache that refuses responses carrying Set-Cookie will not store these pages for new visitors."
 msgstr ""
 
-#: includes/admin/class-sspa-insights.php:374
+#: includes/admin/class-sspa-insights.php:379
 msgid "Run the Cache performance check to see what this site's page cache does with these pages."
 msgstr ""
 
 #. translators: 1: comma-separated items, 2: the last item
-#: includes/admin/class-sspa-insights.php:404
+#: includes/admin/class-sspa-insights.php:409
 #, php-format
 msgid "%1$s and %2$s"
 msgstr ""
 
-#: includes/admin/class-sspa-insights.php:411
+#: includes/admin/class-sspa-insights.php:416
 #, php-format
 msgid "the %s cookie"
 msgstr ""
 
-#: includes/admin/class-sspa-insights.php:413
+#: includes/admin/class-sspa-insights.php:418
 #, php-format
 msgid "the %s cookies"
 msgstr ""
 
 #. translators: 1: "the _fbp cookie", 2: page list
-#: includes/admin/class-sspa-insights.php:421
+#: includes/admin/class-sspa-insights.php:426
 #, php-format
 msgid "Responses to the first visit to %2$s carry %1$s, but no PHP code the profiler observed set it (it may come from the web server, a proxy or code that runs before the profiler starts)"
 msgstr ""
 
 #. translators: 1: "the _fbp cookie", 2: page list, 3: where it was noticed, e.g. "before wp"
-#: includes/admin/class-sspa-insights.php:428
+#: includes/admin/class-sspa-insights.php:433
 #, php-format
 msgid "%1$s is set on the first visit to %2$s outside a timed callback (noticed %3$s)"
 msgstr ""
 
-#: includes/admin/class-sspa-insights.php:431
+#: includes/admin/class-sspa-insights.php:436
 msgid "at the end of the request"
 msgstr ""
 
 #. translators: 1: hook name, 2: callback name
-#: includes/admin/class-sspa-insights.php:438
+#: includes/admin/class-sspa-insights.php:443
 #, php-format
 msgid "on %1$s, in %2$s"
 msgstr ""
 
-#: includes/admin/class-sspa-insights.php:443
+#: includes/admin/class-sspa-insights.php:448
 msgid "while its code file loads"
 msgstr ""
 
 #. translators: 1: component name and version, 2: "the _fbp cookie", 3: page list, 4: where, e.g. "on init, in X::y"
-#: includes/admin/class-sspa-insights.php:447
+#: includes/admin/class-sspa-insights.php:452
 #, php-format
 msgid "%1$s sets %2$s on the first visit to %3$s (%4$s)"
 msgstr ""
 
 #. translators: 1: number of options, 2: human-readable size
-#: includes/admin/class-sspa-insights.php:478
+#: includes/admin/class-sspa-insights.php:483
 #, php-format
 msgid "Stop autoloading %1$d option never read during this analysis (%2$s)"
 msgid_plural "Stop autoloading %1$d options never read during this analysis (%2$s)"
@@ -1216,14 +1216,14 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: 1: number of options, 2: pages profiled
-#: includes/admin/class-sspa-insights.php:500
+#: includes/admin/class-sspa-insights.php:505
 #, php-format
 msgid "Start autoloading %1$d option read on nearly all of the %2$d pages analysed"
 msgid_plural "Start autoloading %1$d options read on nearly all of the %2$d pages analysed"
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/admin/class-sspa-insights.php:517
+#: includes/admin/class-sspa-insights.php:522
 msgid "Then clear the cached option set:"
 msgstr ""
 
@@ -1241,7 +1241,7 @@ msgstr ""
 
 #: includes/admin/class-sspa-plugins-table.php:102
 #: includes/admin/class-sspa-plugins-table.php:315
-#: includes/admin/class-sspa-profile-panel.php:972
+#: includes/admin/class-sspa-profile-panel.php:975
 #: includes/admin/tabs/pages.php:63
 #: includes/admin/tabs/traffic.php:58
 #: includes/class-sspa-endpoint-profile.php:261
@@ -1311,7 +1311,7 @@ msgid "Open the page analysis"
 msgstr ""
 
 #: includes/admin/class-sspa-plugins-table.php:311
-#: includes/admin/class-sspa-profile-panel.php:971
+#: includes/admin/class-sspa-profile-panel.php:974
 #: includes/admin/js/sspa-checkout.js:181
 msgid "Component"
 msgstr ""
@@ -1348,7 +1348,7 @@ msgid "Measured impact"
 msgstr ""
 
 #: includes/admin/class-sspa-plugins-table.php:320
-#: includes/admin/class-sspa-profile-panel.php:694
+#: includes/admin/class-sspa-profile-panel.php:697
 #: includes/class-sspa-admin-bar.php:171
 #: includes/class-sspa-admin-bar.php:435
 msgid "Object cache"
@@ -1520,7 +1520,7 @@ msgstr ""
 #: includes/admin/class-sspa-profile-panel.php:49
 #: includes/admin/class-sspa-profile-panel.php:186
 #: includes/admin/class-sspa-profile-panel.php:273
-#: includes/admin/class-sspa-profile-panel.php:1454
+#: includes/admin/class-sspa-profile-panel.php:1457
 msgid "That page profile no longer exists."
 msgstr ""
 
@@ -1713,7 +1713,7 @@ msgid "SQL / queries"
 msgstr ""
 
 #: includes/admin/class-sspa-profile-panel.php:529
-#: includes/admin/class-sspa-profile-panel.php:974
+#: includes/admin/class-sspa-profile-panel.php:977
 msgid "HTTP"
 msgstr ""
 
@@ -1727,7 +1727,7 @@ msgid "Object cache hits"
 msgstr ""
 
 #: includes/admin/class-sspa-profile-panel.php:545
-#: includes/admin/tabs/overview.php:117
+#: includes/admin/tabs/overview.php:136
 msgid "Autoloaded options"
 msgstr ""
 
@@ -1805,289 +1805,294 @@ msgstr ""
 msgid "PHP %1$s (%2$s)"
 msgstr ""
 
-#: includes/admin/class-sspa-profile-panel.php:635
+#: includes/admin/class-sspa-profile-panel.php:633
+#: includes/admin/tabs/overview.php:117
+msgid "PHP process limit"
+msgstr ""
+
+#: includes/admin/class-sspa-profile-panel.php:638
 msgid "not loaded"
 msgstr ""
 
-#: includes/admin/class-sspa-profile-panel.php:637
+#: includes/admin/class-sspa-profile-panel.php:640
 msgid "state not readable"
 msgstr ""
 
-#: includes/admin/class-sspa-profile-panel.php:639
+#: includes/admin/class-sspa-profile-panel.php:642
 msgid "enabled, full"
 msgstr ""
 
-#: includes/admin/class-sspa-profile-panel.php:639
+#: includes/admin/class-sspa-profile-panel.php:642
 msgid "enabled"
 msgstr ""
 
-#: includes/admin/class-sspa-profile-panel.php:639
+#: includes/admin/class-sspa-profile-panel.php:642
 msgid "disabled"
 msgstr ""
 
-#: includes/admin/class-sspa-profile-panel.php:641
+#: includes/admin/class-sspa-profile-panel.php:644
 #: includes/class-sspa-admin-bar.php:202
 #: includes/class-sspa-admin-bar.php:437
 msgid "OPcache"
 msgstr ""
 
 #. translators: 1: used, 2: free, 3: wasted memory, 4: wasted percentage
-#: includes/admin/class-sspa-profile-panel.php:645
+#: includes/admin/class-sspa-profile-panel.php:648
 msgid "OPcache memory"
 msgstr ""
 
-#: includes/admin/class-sspa-profile-panel.php:645
+#: includes/admin/class-sspa-profile-panel.php:648
 #, php-format
 msgid "%1$s used, %2$s free, %3$s wasted (%4$s%%)"
 msgstr ""
 
 #. translators: 1: cached scripts, 2: opcache.max_accelerated_files, 3: keys used, 4: key limit
-#: includes/admin/class-sspa-profile-panel.php:650
+#: includes/admin/class-sspa-profile-panel.php:653
 msgid "OPcache scripts"
 msgstr ""
 
-#: includes/admin/class-sspa-profile-panel.php:650
+#: includes/admin/class-sspa-profile-panel.php:653
 #, php-format
 msgid "%1$s cached; max_accelerated_files %2$s; keys %3$s of %4$s"
 msgstr ""
 
 #. translators: 1: this request's files found in opcache, 2: files this request included
-#: includes/admin/class-sspa-profile-panel.php:654
+#: includes/admin/class-sspa-profile-panel.php:657
 msgid "This request's files in OPcache"
 msgstr ""
 
-#: includes/admin/class-sspa-profile-panel.php:654
+#: includes/admin/class-sspa-profile-panel.php:657
 #, php-format
 msgid "%1$s of %2$s"
 msgstr ""
 
 #. translators: 1: hit rate percentage, 2: hits, 3: misses
-#: includes/admin/class-sspa-profile-panel.php:659
+#: includes/admin/class-sspa-profile-panel.php:662
 msgid "OPcache hit rate"
 msgstr ""
 
-#: includes/admin/class-sspa-profile-panel.php:659
+#: includes/admin/class-sspa-profile-panel.php:662
 #, php-format
 msgid "%1$s%% (%2$s hits, %3$s misses since start)"
 msgstr ""
 
 #. translators: 1: out-of-memory restarts, 2: hash-table restarts, 3: manual restarts
-#: includes/admin/class-sspa-profile-panel.php:661
+#: includes/admin/class-sspa-profile-panel.php:664
 msgid "OPcache restarts"
 msgstr ""
 
-#: includes/admin/class-sspa-profile-panel.php:661
+#: includes/admin/class-sspa-profile-panel.php:664
 #, php-format
 msgid "%1$s out of memory, %2$s out of keys, %3$s manual"
 msgstr ""
 
 #. translators: 1: interned strings memory used, 2: buffer size
-#: includes/admin/class-sspa-profile-panel.php:665
+#: includes/admin/class-sspa-profile-panel.php:668
 msgid "OPcache interned strings"
 msgstr ""
 
-#: includes/admin/class-sspa-profile-panel.php:665
+#: includes/admin/class-sspa-profile-panel.php:668
 #, php-format
 msgid "%1$s used of a %2$s buffer"
 msgstr ""
 
-#: includes/admin/class-sspa-profile-panel.php:669
+#: includes/admin/class-sspa-profile-panel.php:672
 msgid "OPcache settings"
 msgstr ""
 
-#: includes/admin/class-sspa-profile-panel.php:682
+#: includes/admin/class-sspa-profile-panel.php:685
 msgid "Database connection"
 msgstr ""
 
-#: includes/admin/class-sspa-profile-panel.php:684
+#: includes/admin/class-sspa-profile-panel.php:687
 msgid "not measured: the connection was not made by Performance Analysis's database drop-in"
 msgstr ""
 
 #. translators: 1: number of queries, 2: median, 3: p95
-#: includes/admin/class-sspa-profile-panel.php:687
+#: includes/admin/class-sspa-profile-panel.php:690
 msgid "Database round trip"
 msgstr ""
 
-#: includes/admin/class-sspa-profile-panel.php:687
+#: includes/admin/class-sspa-profile-panel.php:690
 #, php-format
 msgid "SELECT 1 x%1$s: median %2$s, p95 %3$s"
 msgstr ""
 
-#: includes/admin/class-sspa-profile-panel.php:692
+#: includes/admin/class-sspa-profile-panel.php:695
 msgid "no object-cache.php drop-in"
 msgstr ""
 
-#: includes/admin/class-sspa-profile-panel.php:693
+#: includes/admin/class-sspa-profile-panel.php:696
 msgid "object-cache.php"
 msgstr ""
 
-#: includes/admin/class-sspa-profile-panel.php:694
+#: includes/admin/class-sspa-profile-panel.php:697
 msgid "persistent"
 msgstr ""
 
-#: includes/admin/class-sspa-profile-panel.php:694
+#: includes/admin/class-sspa-profile-panel.php:697
 msgid "not persistent"
 msgstr ""
 
 #. translators: 1: number of lookups, 2: median, 3: p95
-#: includes/admin/class-sspa-profile-panel.php:697
+#: includes/admin/class-sspa-profile-panel.php:700
 msgid "Object cache round trip"
 msgstr ""
 
-#: includes/admin/class-sspa-profile-panel.php:697
+#: includes/admin/class-sspa-profile-panel.php:700
 #, php-format
 msgid "%1$s misses: median %2$s, p95 %3$s"
 msgstr ""
 
 #. translators: 1: hits, 2: misses
-#: includes/admin/class-sspa-profile-panel.php:701
+#: includes/admin/class-sspa-profile-panel.php:704
 msgid "Object cache this request"
 msgstr ""
 
-#: includes/admin/class-sspa-profile-panel.php:701
+#: includes/admin/class-sspa-profile-panel.php:704
 #, php-format
 msgid "%1$s hits, %2$s misses"
 msgstr ""
 
-#: includes/admin/class-sspa-profile-panel.php:704
+#: includes/admin/class-sspa-profile-panel.php:707
 msgid "Cost of these probes"
 msgstr ""
 
-#: includes/admin/class-sspa-profile-panel.php:704
+#: includes/admin/class-sspa-profile-panel.php:707
 msgid "after generation time; included in the response time"
 msgstr ""
 
-#: includes/admin/class-sspa-profile-panel.php:713
+#: includes/admin/class-sspa-profile-panel.php:716
 msgid "Core (before plugins)"
 msgstr ""
 
-#: includes/admin/class-sspa-profile-panel.php:714
+#: includes/admin/class-sspa-profile-panel.php:717
 msgid "Plugin file loading"
 msgstr ""
 
-#: includes/admin/class-sspa-profile-panel.php:715
+#: includes/admin/class-sspa-profile-panel.php:718
 msgid "Plugin boot (plugins_loaded)"
 msgstr ""
 
-#: includes/admin/class-sspa-profile-panel.php:716
+#: includes/admin/class-sspa-profile-panel.php:719
 msgid "Theme load + setup"
 msgstr ""
 
-#: includes/admin/class-sspa-profile-panel.php:717
+#: includes/admin/class-sspa-profile-panel.php:720
 msgid "init callbacks"
 msgstr ""
 
-#: includes/admin/class-sspa-profile-panel.php:718
+#: includes/admin/class-sspa-profile-panel.php:721
 msgid "Post-init boot (widgets, REST)"
 msgstr ""
 
-#: includes/admin/class-sspa-profile-panel.php:719
+#: includes/admin/class-sspa-profile-panel.php:722
 msgid "Routing + main query"
 msgstr ""
 
-#: includes/admin/class-sspa-profile-panel.php:720
+#: includes/admin/class-sspa-profile-panel.php:723
 msgid "Template render + output"
 msgstr ""
 
-#: includes/admin/class-sspa-profile-panel.php:721
+#: includes/admin/class-sspa-profile-panel.php:724
 msgid "Endpoint work"
 msgstr ""
 
-#: includes/admin/class-sspa-profile-panel.php:729
+#: includes/admin/class-sspa-profile-panel.php:732
 #: includes/class-sspa-adhoc.php:195
 msgid "Re-run with Excimer to improve this data"
 msgstr ""
 
-#: includes/admin/class-sspa-profile-panel.php:730
+#: includes/admin/class-sspa-profile-panel.php:733
 #: includes/class-sspa-adhoc.php:196
 msgid "Install Excimer to improve this data"
 msgstr ""
 
-#: includes/admin/class-sspa-profile-panel.php:780
+#: includes/admin/class-sspa-profile-panel.php:783
 msgid "Where the PHP time went"
 msgstr ""
 
-#: includes/admin/class-sspa-profile-panel.php:781
+#: includes/admin/class-sspa-profile-panel.php:784
 msgid "Click a phase to expand it"
 msgstr ""
 
-#: includes/admin/class-sspa-profile-panel.php:817
+#: includes/admin/class-sspa-profile-panel.php:820
 msgid "theme templates + direct output (untimed)"
 msgstr ""
 
-#: includes/admin/class-sspa-profile-panel.php:818
+#: includes/admin/class-sspa-profile-panel.php:821
 msgid "untimed / core framework"
 msgstr ""
 
-#: includes/admin/class-sspa-profile-panel.php:821
+#: includes/admin/class-sspa-profile-panel.php:824
 msgid "Click: the functions the profiler sampled during this phase"
 msgstr ""
 
-#: includes/admin/class-sspa-profile-panel.php:822
+#: includes/admin/class-sspa-profile-panel.php:825
 msgid "See the By function table - the sampling profiler names this time"
 msgstr ""
 
-#: includes/admin/class-sspa-profile-panel.php:864
+#: includes/admin/class-sspa-profile-panel.php:867
 msgid "Directly attributed PHP time by plugin"
 msgstr ""
 
-#: includes/admin/class-sspa-profile-panel.php:865
+#: includes/admin/class-sspa-profile-panel.php:868
 msgid "bootstrap timer: file loading + directly timed hook callbacks"
 msgstr ""
 
-#: includes/admin/class-sspa-profile-panel.php:867
+#: includes/admin/class-sspa-profile-panel.php:870
 msgid "Measurement boundary:"
 msgstr ""
 
-#: includes/admin/class-sspa-profile-panel.php:868
+#: includes/admin/class-sspa-profile-panel.php:871
 msgid "These figures are not the plugin's total impact. This timer measures plugin file loading and callbacks whose execution begins in that plugin; work triggered inside WordPress core or another component is reported where it ran. Compare this with Measured plugin impact on this page below, which comes from separate controlled requests with the plugin excluded."
 msgstr ""
 
-#: includes/admin/class-sspa-profile-panel.php:871
-#: includes/admin/class-sspa-profile-panel.php:1122
-#: includes/admin/class-sspa-profile-panel.php:1340
+#: includes/admin/class-sspa-profile-panel.php:874
+#: includes/admin/class-sspa-profile-panel.php:1125
+#: includes/admin/class-sspa-profile-panel.php:1343
 #: includes/admin/partials/community-figures.php:125
 #: includes/class-sspa-watchdog.php:1188
 msgid "Plugin"
 msgstr ""
 
-#: includes/admin/class-sspa-profile-panel.php:872
+#: includes/admin/class-sspa-profile-panel.php:875
 msgid "Direct load"
 msgstr ""
 
-#: includes/admin/class-sspa-profile-panel.php:872
+#: includes/admin/class-sspa-profile-panel.php:875
 msgid "Direct hooks"
 msgstr ""
 
-#: includes/admin/class-sspa-profile-panel.php:873
+#: includes/admin/class-sspa-profile-panel.php:876
 msgid "Direct measured"
 msgstr ""
 
-#: includes/admin/class-sspa-profile-panel.php:895
+#: includes/admin/class-sspa-profile-panel.php:898
 msgid "Render breakdown"
 msgstr ""
 
-#: includes/admin/class-sspa-profile-panel.php:896
+#: includes/admin/class-sspa-profile-panel.php:899
 msgid "Timed callbacks and bounded template files"
 msgstr ""
 
-#: includes/admin/class-sspa-profile-panel.php:907
+#: includes/admin/class-sspa-profile-panel.php:910
 msgid "Theme templates + direct output"
 msgstr ""
 
-#: includes/admin/class-sspa-profile-panel.php:908
+#: includes/admin/class-sspa-profile-panel.php:911
 msgid "untimed remainder"
 msgstr ""
 
-#: includes/admin/class-sspa-profile-panel.php:909
+#: includes/admin/class-sspa-profile-panel.php:912
 msgid "click for the function view"
 msgstr ""
 
-#: includes/admin/class-sspa-profile-panel.php:924
+#: includes/admin/class-sspa-profile-panel.php:927
 msgid "Slowest hook callbacks"
 msgstr ""
 
-#: includes/admin/class-sspa-profile-panel.php:973
+#: includes/admin/class-sspa-profile-panel.php:976
 #: includes/class-sspa-page-summary.php:81
 #: includes/class-sspa-page-summary.php:96
 msgid "SQL"
@@ -2095,264 +2100,264 @@ msgstr ""
 
 #. translators: %s: number of database rows
 #. translators: %s: number of rows the query returned
-#: includes/admin/class-sspa-profile-panel.php:979
-#: includes/admin/class-sspa-profile-panel.php:1090
+#: includes/admin/class-sspa-profile-panel.php:982
+#: includes/admin/class-sspa-profile-panel.php:1093
 #, php-format
 msgid "%s rows"
 msgstr ""
 
-#: includes/admin/class-sspa-profile-panel.php:991
+#: includes/admin/class-sspa-profile-panel.php:994
 msgid "By component, on this page"
 msgstr ""
 
-#: includes/admin/class-sspa-profile-panel.php:1015
+#: includes/admin/class-sspa-profile-panel.php:1018
 msgid "By function"
 msgstr ""
 
-#: includes/admin/class-sspa-profile-panel.php:1016
+#: includes/admin/class-sspa-profile-panel.php:1019
 msgid "Function-level sampling was not available for this measurement."
 msgstr ""
 
-#: includes/admin/class-sspa-profile-panel.php:1031
+#: includes/admin/class-sspa-profile-panel.php:1034
 msgid "By function, self time first"
 msgstr ""
 
 #. translators: 1: sample count, 2: sampling period in ms
-#: includes/admin/class-sspa-profile-panel.php:1034
+#: includes/admin/class-sspa-profile-panel.php:1037
 #, php-format
 msgid "Excimer sampling, %1$s samples at %2$sms - statistical, sees inside theme templates"
 msgstr ""
 
-#: includes/admin/class-sspa-profile-panel.php:1049
+#: includes/admin/class-sspa-profile-panel.php:1052
 msgid "driven by:"
 msgstr ""
 
-#: includes/admin/class-sspa-profile-panel.php:1078
+#: includes/admin/class-sspa-profile-panel.php:1081
 #: includes/admin/js/sspa-checkout.js:197
 msgid "Slowest queries"
 msgstr ""
 
-#: includes/admin/class-sspa-profile-panel.php:1079
+#: includes/admin/class-sspa-profile-panel.php:1082
 msgid "Click a row to copy the full query"
 msgstr ""
 
-#: includes/admin/class-sspa-profile-panel.php:1094
+#: includes/admin/class-sspa-profile-panel.php:1097
 msgid "Click to copy the full query"
 msgstr ""
 
-#: includes/admin/class-sspa-profile-panel.php:1095
+#: includes/admin/class-sspa-profile-panel.php:1098
 msgid "Copy query"
 msgstr ""
 
-#: includes/admin/class-sspa-profile-panel.php:1096
+#: includes/admin/class-sspa-profile-panel.php:1099
 msgid "EXPLAIN:"
 msgstr ""
 
 #. translators: %s: component the work ran in
-#: includes/admin/class-sspa-profile-panel.php:1122
+#: includes/admin/class-sspa-profile-panel.php:1125
 #, php-format
 msgid "(via %s)"
 msgstr ""
 
-#: includes/admin/class-sspa-profile-panel.php:1128
+#: includes/admin/class-sspa-profile-panel.php:1131
 msgid "Analyse rows"
 msgstr ""
 
-#: includes/admin/class-sspa-profile-panel.php:1129
+#: includes/admin/class-sspa-profile-panel.php:1132
 msgid "runs this SELECT once more under the database's ANALYZE to count the rows it actually reads"
 msgstr ""
 
-#: includes/admin/class-sspa-profile-panel.php:1132
+#: includes/admin/class-sspa-profile-panel.php:1135
 msgid "Where it came from"
 msgstr ""
 
 #. translators: %s: component that registered the shortcode
-#: includes/admin/class-sspa-profile-panel.php:1142
+#: includes/admin/class-sspa-profile-panel.php:1145
 #, php-format
 msgid "registered by %s"
 msgstr ""
 
-#: includes/admin/class-sspa-profile-panel.php:1144
+#: includes/admin/class-sspa-profile-panel.php:1147
 msgid "Shortcode"
 msgstr ""
 
-#: includes/admin/class-sspa-profile-panel.php:1146
+#: includes/admin/class-sspa-profile-panel.php:1149
 msgid "Hook path"
 msgstr ""
 
 #. translators: %s: hook name
-#: includes/admin/class-sspa-profile-panel.php:1147
+#: includes/admin/class-sspa-profile-panel.php:1150
 #, php-format
 msgid "(innermost meaningful hook: %s)"
 msgstr ""
 
 #. translators: %s: hook name
-#: includes/admin/class-sspa-profile-panel.php:1148
+#: includes/admin/class-sspa-profile-panel.php:1151
 msgid "ran outside any action or filter"
 msgstr ""
 
-#: includes/admin/class-sspa-profile-panel.php:1150
+#: includes/admin/class-sspa-profile-panel.php:1153
 msgid "header"
 msgstr ""
 
-#: includes/admin/class-sspa-profile-panel.php:1151
+#: includes/admin/class-sspa-profile-panel.php:1154
 msgid "content"
 msgstr ""
 
-#: includes/admin/class-sspa-profile-panel.php:1152
+#: includes/admin/class-sspa-profile-panel.php:1155
 msgid "sidebar"
 msgstr ""
 
-#: includes/admin/class-sspa-profile-panel.php:1153
+#: includes/admin/class-sspa-profile-panel.php:1156
 msgid "footer"
 msgstr ""
 
-#: includes/admin/class-sspa-profile-panel.php:1156
+#: includes/admin/class-sspa-profile-panel.php:1159
 msgid "Template and area"
 msgstr ""
 
-#: includes/admin/class-sspa-profile-panel.php:1158
+#: includes/admin/class-sspa-profile-panel.php:1161
 msgid "before the theme template started"
 msgstr ""
 
-#: includes/admin/class-sspa-profile-panel.php:1160
+#: includes/admin/class-sspa-profile-panel.php:1163
 msgid "Widget"
 msgstr ""
 
 #. translators: %s: number of matching rows
-#: includes/admin/class-sspa-profile-panel.php:1167
+#: includes/admin/class-sspa-profile-panel.php:1170
 #, php-format
 msgid "yes, total %s"
 msgstr ""
 
 #. translators: %s: number of matching rows
-#: includes/admin/class-sspa-profile-panel.php:1167
+#: includes/admin/class-sspa-profile-panel.php:1170
 msgid "yes"
 msgstr ""
 
-#: includes/admin/class-sspa-profile-panel.php:1168
+#: includes/admin/class-sspa-profile-panel.php:1171
 msgid "no"
 msgstr ""
 
-#: includes/admin/class-sspa-profile-panel.php:1174
+#: includes/admin/class-sspa-profile-panel.php:1177
 msgid "Scalability Pro query vars"
 msgstr ""
 
-#: includes/admin/class-sspa-profile-panel.php:1174
+#: includes/admin/class-sspa-profile-panel.php:1177
 msgid "none set"
 msgstr ""
 
-#: includes/admin/class-sspa-profile-panel.php:1181
+#: includes/admin/class-sspa-profile-panel.php:1184
 msgid "Call stack"
 msgstr ""
 
-#: includes/admin/class-sspa-profile-panel.php:1188
+#: includes/admin/class-sspa-profile-panel.php:1191
 msgid "main query"
 msgstr ""
 
-#: includes/admin/class-sspa-profile-panel.php:1188
+#: includes/admin/class-sspa-profile-panel.php:1191
 msgid "secondary query"
 msgstr ""
 
 #. translators: 1: posts per page, 2: query var or setting that set it
-#: includes/admin/class-sspa-profile-panel.php:1192
+#: includes/admin/class-sspa-profile-panel.php:1195
 #, php-format
 msgid "posts_per_page %1$s (set by %2$s)"
 msgstr ""
 
-#: includes/admin/class-sspa-profile-panel.php:1194
+#: includes/admin/class-sspa-profile-panel.php:1197
 msgid "the Reading setting"
 msgstr ""
 
-#: includes/admin/class-sspa-profile-panel.php:1208
+#: includes/admin/class-sspa-profile-panel.php:1211
 msgid "default"
 msgstr ""
 
 #. translators: 1: taxonomy, 2: field, 3: operator, 4: number of terms
-#: includes/admin/class-sspa-profile-panel.php:1219
+#: includes/admin/class-sspa-profile-panel.php:1222
 #, php-format
 msgid "%1$s by %2$s %3$s (%4$d term)"
 msgid_plural "%1$s by %2$s %3$s (%4$d terms)"
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/admin/class-sspa-profile-panel.php:1245
+#: includes/admin/class-sspa-profile-panel.php:1248
 msgid "That query is not retained in this measurement, so it cannot be analysed."
 msgstr ""
 
-#: includes/admin/class-sspa-profile-panel.php:1262
+#: includes/admin/class-sspa-profile-panel.php:1265
 #: includes/admin/js/sspa-checkout.js:206
 msgid "Outbound HTTP calls"
 msgstr ""
 
-#: includes/admin/class-sspa-profile-panel.php:1263
+#: includes/admin/class-sspa-profile-panel.php:1266
 msgid "a blocking call holds the page until it answers"
 msgstr ""
 
-#: includes/admin/class-sspa-profile-panel.php:1274
+#: includes/admin/class-sspa-profile-panel.php:1277
 msgid "non-blocking"
 msgstr ""
 
-#: includes/admin/class-sspa-profile-panel.php:1303
+#: includes/admin/class-sspa-profile-panel.php:1306
 msgid "Measured plugin impact on this page"
 msgstr ""
 
-#: includes/admin/class-sspa-profile-panel.php:1304
+#: includes/admin/class-sspa-profile-panel.php:1307
 msgid "measured by disabling the plugin for test requests only - never for your visitors"
 msgstr ""
 
-#: includes/admin/class-sspa-profile-panel.php:1316
+#: includes/admin/class-sspa-profile-panel.php:1319
 #: includes/admin/js/sspa-admin.js:1208
 msgid "Standard (cache warm)"
 msgstr ""
 
-#: includes/admin/class-sspa-profile-panel.php:1317
+#: includes/admin/class-sspa-profile-panel.php:1320
 #: includes/admin/js/sspa-admin.js:1208
 msgid "No object cache"
 msgstr ""
 
-#: includes/admin/class-sspa-profile-panel.php:1318
+#: includes/admin/class-sspa-profile-panel.php:1321
 msgid "Cache priming"
 msgstr ""
 
-#: includes/admin/class-sspa-profile-panel.php:1319
+#: includes/admin/class-sspa-profile-panel.php:1322
 #: includes/admin/js/sspa-admin.js:1208
 msgid "Warm cache"
 msgstr ""
 
 #. translators: %s: date the measurement was taken
-#: includes/admin/class-sspa-profile-panel.php:1354
+#: includes/admin/class-sspa-profile-panel.php:1357
 #, php-format
 msgid "measured %s"
 msgstr ""
 
 #. translators: %s: comma-separated plugin slugs
-#: includes/admin/class-sspa-profile-panel.php:1363
+#: includes/admin/class-sspa-profile-panel.php:1366
 #, php-format
 msgid "with %s, which cannot run without it"
 msgstr ""
 
-#: includes/admin/class-sspa-profile-panel.php:1375
+#: includes/admin/class-sspa-profile-panel.php:1378
 msgid "Nothing has been measured on this page yet. Attribution above says which component ran the work; measuring says what actually changes when the plugin is not there."
 msgstr ""
 
 #. translators: %s: noise floor in ms
 #. translators: Noise threshold in milliseconds.
-#: includes/admin/class-sspa-profile-panel.php:1386
+#: includes/admin/class-sspa-profile-panel.php:1389
 #: includes/admin/js/sspa-admin.js:1242
 #, js-format,php-format
 msgid "within ±%sms noise"
 msgstr ""
 
 #. translators: Time saved in milliseconds.
-#: includes/admin/class-sspa-profile-panel.php:1396
+#: includes/admin/class-sspa-profile-panel.php:1399
 #: includes/admin/js/sspa-admin.js:1246
 #, js-format,php-format
 msgid "saves %sms"
 msgstr ""
 
 #. translators: Time added in milliseconds.
-#: includes/admin/class-sspa-profile-panel.php:1398
+#: includes/admin/class-sspa-profile-panel.php:1401
 #: includes/admin/js/sspa-admin.js:1246
 #, js-format,php-format
 msgid "adds %sms"
@@ -2360,21 +2365,21 @@ msgstr ""
 
 #. translators: 1: signed SQL milliseconds, 2: signed query count
 #. translators: 1: signed SQL-time difference in milliseconds, 2: signed query-count difference.
-#: includes/admin/class-sspa-profile-panel.php:1402
+#: includes/admin/class-sspa-profile-panel.php:1405
 #: includes/admin/js/sspa-admin.js:1249
 #, js-format,php-format
 msgid "SQL %1$sms · %2$s queries"
 msgstr ""
 
-#: includes/admin/class-sspa-profile-panel.php:1457
+#: includes/admin/class-sspa-profile-panel.php:1460
 msgid "This measurement is not a page request, so it cannot be re-measured plugin by plugin."
 msgstr ""
 
-#: includes/admin/class-sspa-profile-panel.php:1471
+#: includes/admin/class-sspa-profile-panel.php:1474
 msgid "No plugins can be safely excluded on this site - every active plugin is either a dependency of another or on the fragile list."
 msgstr ""
 
-#: includes/admin/class-sspa-profile-panel.php:1495
+#: includes/admin/class-sspa-profile-panel.php:1498
 msgid "Run a normal analysis first - plugin impact analysis re-measures the pages it profiled."
 msgstr ""
 
@@ -3844,195 +3849,199 @@ msgstr ""
 msgid "Top insights"
 msgstr ""
 
-#: includes/admin/tabs/overview.php:35
+#: includes/admin/tabs/overview.php:37
+msgid "No other performance problems found. See PHP process limit below."
+msgstr ""
+
+#: includes/admin/tabs/overview.php:38
 msgid "No performance problems found - nice site."
 msgstr ""
 
-#: includes/admin/tabs/overview.php:79
+#: includes/admin/tabs/overview.php:82
 msgid "Suggested next step"
 msgstr ""
 
-#: includes/admin/tabs/overview.php:145
+#: includes/admin/tabs/overview.php:164
 msgid "Plugins that reacted to being measured"
 msgstr ""
 
-#: includes/admin/tabs/overview.php:173
+#: includes/admin/tabs/overview.php:192
 msgid "Incomplete run:"
 msgstr ""
 
 #. translators: %d: number of pages
-#: includes/admin/tabs/overview.php:177
+#: includes/admin/tabs/overview.php:196
 #, php-format
 msgid "%d page(s) could not be measured - a page cache or CDN answered before PHP ran, so they have no data and the score above ignores them. See the Pages tab for which ones. If this persists after updating the plugin, exclude requests carrying the X-SSPA-Token header (or the sspa_nc query argument) from your cache."
 msgstr ""
 
-#: includes/admin/tabs/overview.php:193
+#: includes/admin/tabs/overview.php:212
 msgid "Latest Plugin Impact Analysis"
 msgstr ""
 
 #. translators: 1: date, 2: plugins, 3: pages, 4: measurable impacts
-#: includes/admin/tabs/overview.php:198
+#: includes/admin/tabs/overview.php:217
 #, php-format
 msgid "%1$s: swept %2$d plugin(s) across %3$d page(s) - %4$d measurable impact(s) found."
 msgstr ""
 
 #. translators: 1: number of plugins, 2: optional extra clause about cache modes
-#: includes/admin/tabs/overview.php:207
+#: includes/admin/tabs/overview.php:226
 #, php-format
 msgid "%1$d plugin(s) showed impact in the screening pass and got the full page-by-page treatment%2$s."
 msgstr ""
 
-#: includes/admin/tabs/overview.php:209
+#: includes/admin/tabs/overview.php:228
 msgid " including object-cache-disabled and priming measurements"
 msgstr ""
 
 #. translators: %d: number of plugin/page cells that could not be measured
-#: includes/admin/tabs/overview.php:216
+#: includes/admin/tabs/overview.php:235
 #, php-format
 msgid "%d cell(s) could not be measured (page failed without the plugin - usually a dependency)."
 msgstr ""
 
-#: includes/admin/tabs/overview.php:219
+#: includes/admin/tabs/overview.php:238
 msgid "Results are in the Plugins tab, \"Measured impact\" column."
 msgstr ""
 
-#: includes/admin/tabs/overview.php:229
+#: includes/admin/tabs/overview.php:248
 msgid "Hard dependencies discovered:"
 msgstr ""
 
 #. translators: 1: plugin slug, 2: page key
-#: includes/admin/tabs/overview.php:235
+#: includes/admin/tabs/overview.php:254
 #, php-format
 msgid "%1$s (page: %2$s)"
 msgstr ""
 
-#: includes/admin/tabs/overview.php:241
+#: includes/admin/tabs/overview.php:260
 msgid "These pages fatally error when that plugin is disabled, so its cost there cannot be measured - other code depends on it at runtime. This only ever happens inside the analysis's own test requests: no visitor saw an error, and the plugin was never actually deactivated. If WordPress emailed you a \"technical issue\" warning during the run, it was reacting to one of these test requests and usually blames the plugin whose file threw (often WooCommerce) rather than the excluded one."
 msgstr ""
 
-#: includes/admin/tabs/overview.php:252
+#: includes/admin/tabs/overview.php:271
 msgid "Site profile"
 msgstr ""
 
 #. translators: %s: the site sector, e.g. "retail"
-#: includes/admin/tabs/overview.php:257
+#: includes/admin/tabs/overview.php:276
 #, php-format
 msgid "Sector: %s"
 msgstr ""
 
-#: includes/admin/tabs/overview.php:269
+#: includes/admin/tabs/overview.php:288
 msgid "persistent object cache"
 msgstr ""
 
-#: includes/admin/tabs/overview.php:269
+#: includes/admin/tabs/overview.php:288
 msgid "no persistent object cache"
 msgstr ""
 
-#: includes/admin/tabs/overview.php:282
+#: includes/admin/tabs/overview.php:301
 msgid "Stored data"
 msgstr ""
 
 #. translators: 1: total size of stored profile data, 2: number of runs
-#: includes/admin/tabs/overview.php:284
+#: includes/admin/tabs/overview.php:303
 #, php-format
 msgid "Detailed profile data: %1$s across %2$d runs. Summary metrics and findings are kept forever; only the detailed per-query data below is prunable."
 msgstr ""
 
 #. translators: %d: number of runs of detailed data kept
-#: includes/admin/tabs/overview.php:288
+#: includes/admin/tabs/overview.php:307
 #, php-format
 msgid "Delete detailed data older than the last %d runs"
 msgstr ""
 
-#: includes/admin/tabs/overview.php:290
+#: includes/admin/tabs/overview.php:309
 msgid "When sharing is enabled, affected runs are saved to the durable local submission queue before their detailed source data is deleted."
 msgstr ""
 
-#: includes/admin/tabs/overview.php:307
+#: includes/admin/tabs/overview.php:326
 msgid "cached"
 msgstr ""
 
-#: includes/admin/tabs/overview.php:308
+#: includes/admin/tabs/overview.php:327
 msgid "partly cached"
 msgstr ""
 
-#: includes/admin/tabs/overview.php:309
+#: includes/admin/tabs/overview.php:328
 msgid "not cached"
 msgstr ""
 
 #. translators: 1: cache state for anonymous visitors, 2: cache state for visitors with a basket, 3: cache state for logged-in customers
-#: includes/admin/tabs/overview.php:314
+#: includes/admin/tabs/overview.php:333
 #, php-format
 msgid "Visitors: %1$s. Visitors with a basket: %2$s. Logged-in customers: %3$s."
 msgstr ""
 
-#: includes/admin/tabs/overview.php:320
+#: includes/admin/tabs/overview.php:339
 msgid "Not checked yet: see whether visitors, visitors with a basket and logged-in customers get cached pages."
 msgstr ""
 
-#: includes/admin/tabs/overview.php:329
+#: includes/admin/tabs/overview.php:348
 msgid "Open Cache performance"
 msgstr ""
 
-#: includes/admin/tabs/overview.php:334
+#: includes/admin/tabs/overview.php:353
 msgid "Health"
 msgstr ""
 
-#: includes/admin/tabs/overview.php:338
+#: includes/admin/tabs/overview.php:357
 msgid "Profiler loader (mu-plugin)"
 msgstr ""
 
-#: includes/admin/tabs/overview.php:341
+#: includes/admin/tabs/overview.php:360
 msgid "installed"
 msgstr ""
 
-#: includes/admin/tabs/overview.php:345
+#: includes/admin/tabs/overview.php:364
 msgid "not installed - this site sets DISALLOW_FILE_MODS, which forbids plugins from writing files"
 msgstr ""
 
-#: includes/admin/tabs/overview.php:349
+#: includes/admin/tabs/overview.php:368
 msgid "out of date - use Enable profiler in Tools to update the loader"
 msgstr ""
 
-#: includes/admin/tabs/overview.php:349
+#: includes/admin/tabs/overview.php:368
 msgid "out of date - the next analysis updates the loader"
 msgstr ""
 
-#: includes/admin/tabs/overview.php:351
+#: includes/admin/tabs/overview.php:370
 msgid "switched off - use Enable profiler in Tools"
 msgstr ""
 
-#: includes/admin/tabs/overview.php:351
+#: includes/admin/tabs/overview.php:370
 msgid "not installed yet - starting an analysis installs it"
 msgstr ""
 
-#: includes/admin/tabs/overview.php:353
+#: includes/admin/tabs/overview.php:372
 msgid "not installed - wp-content/mu-plugins is not writable"
 msgstr ""
 
-#: includes/admin/tabs/overview.php:362
+#: includes/admin/tabs/overview.php:381
 msgid "Query capture (db.php) is stale. Use Enable profiler in Tools to refresh it."
 msgstr ""
 
-#: includes/admin/tabs/overview.php:365
+#: includes/admin/tabs/overview.php:384
 msgid "Query capture (db.php): full detail - row counts and errors per query"
 msgstr ""
 
-#: includes/admin/tabs/overview.php:369
+#: includes/admin/tabs/overview.php:388
 msgid "Query capture: Query Monitor's db.php is still installed but Query Monitor is DEACTIVATED. Runs use degraded capture. Remove the leftover file manually if you want SSPA to install its own drop-in."
 msgstr ""
 
-#: includes/admin/tabs/overview.php:372
+#: includes/admin/tabs/overview.php:391
 msgid "Query capture: riding Query Monitor's db.php. Logged-in page profiles get full detail, but Query Monitor collects nothing for anonymous (logged-out) requests, so front-end profiles will have no per-query data - and its per-query backtraces inflate every timing. The existing drop-in is never replaced."
 msgstr ""
 
 #. translators: %s: plugin name owning db.php
-#: includes/admin/tabs/overview.php:378
+#: includes/admin/tabs/overview.php:397
 #, php-format
 msgid "Query capture: db.php is owned by %s - runs use degraded capture without per-query row counts; the existing drop-in is never replaced"
 msgstr ""
 
-#: includes/admin/tabs/overview.php:383
+#: includes/admin/tabs/overview.php:402
 msgid "Query capture (db.php): not installed - use Enable profiler in Tools to install it; until then runs use degraded capture"
 msgstr ""
 
@@ -7507,6 +7516,50 @@ msgstr ""
 
 #: includes/class-sspa-parameter-check.php:401
 msgid "No checked parameter set a cookie or missed the cache"
+msgstr ""
+
+#: includes/class-sspa-php-process-limit.php:46
+msgid "Can't be measured on this server"
+msgstr ""
+
+#. translators: 1: number of PHP processes, 2: date
+#: includes/class-sspa-php-process-limit.php:52
+#, php-format
+msgid "All %1$s processes were busy at the same time at least once since PHP started on %2$s"
+msgstr ""
+
+#. translators: 1: most PHP processes busy at once, 2: number of PHP processes, 3: date
+#: includes/class-sspa-php-process-limit.php:55
+#, php-format
+msgid "At most %1$s of %2$s processes were busy at the same time since PHP started on %3$s"
+msgstr ""
+
+#. translators: %s: date
+#: includes/class-sspa-php-process-limit.php:59
+#, php-format
+msgid "Not reached since PHP started on %s"
+msgstr ""
+
+#. translators: %s: date
+#: includes/class-sspa-php-process-limit.php:63
+#, php-format
+msgid "Reached at least once since PHP started on %s"
+msgstr ""
+
+#. translators: 1: number of times, 2: date
+#: includes/class-sspa-php-process-limit.php:66
+#, php-format
+msgid "Reached at least %1$s times since PHP started on %2$s"
+msgstr ""
+
+#. translators: 1: number of times, 2: date
+#: includes/class-sspa-php-process-limit.php:71
+#, php-format
+msgid "Your server reached its limit of PHP processes at least %1$s times since %2$s"
+msgstr ""
+
+#: includes/class-sspa-php-process-limit.php:75
+msgid "When every process is busy, new visitors wait before WordPress starts. That wait isn't in the page times in this report. Ask your host whether the PHP process limit (pm.max_children) can be raised, and look at your slowest pages first: a faster page frees its process sooner. Each extra process uses memory, so the host needs to check there is enough before raising it."
 msgstr ""
 
 #: includes/class-sspa-probes.php:107

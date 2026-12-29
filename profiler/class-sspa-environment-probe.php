@@ -1,7 +1,8 @@
 <?php
 defined('ABSPATH') || exit;
 // Environment evidence for a profiled request, measured in the PHP process that served it:
-// the database connection and round trip, the object cache round trip and drop-in, and opcache.
+// the database connection and round trip, the object cache round trip and drop-in, opcache, and
+// how often PHP-FPM reached its process limit.
 // Run by SSPA_Capture at shutdown, after generation time is stamped and after the SQL, cache and
 // sampler sections are assembled, so the probes appear in none of them. Only the PHP that
 // served the request can read its own opcache: a WP-CLI process has its own.
@@ -33,6 +34,7 @@ if (!class_exists('SSPA_Environment_Probe')) {
                 'sapi' => PHP_SAPI,
                 'php' => PHP_VERSION,
                 'runtime' => self::php_runtime(),
+                'php_processes' => self::php_processes(),
                 'opcache' => self::opcache(),
                 'db' => self::db($wpdb),
                 'object_cache' => self::object_cache($cache),
@@ -61,6 +63,26 @@ if (!class_exists('SSPA_Environment_Probe')) {
                 'ini_loaded' => function_exists('php_ini_loaded_file') ? (string) php_ini_loaded_file() : '',
                 'ini_scanned' => is_string($scanned) ? array_values(array_filter(array_map('trim', explode(',', $scanned)))) : array(),
                 'extensions' => $extensions,
+            );
+        }
+
+        /**
+         * PHP-FPM's own count since it started, for the pool serving this request. Its queue figures are left out:
+         * they stay 0 on a Unix socket. So is its process list, which holds other visitors' addresses and users.
+         */
+        private static function php_processes() {
+            $status = function_exists('fpm_get_status') ? fpm_get_status() : false;
+            if (!is_array($status) || !isset($status['process-manager'], $status['start-time'], $status['max-children-reached'], $status['max-active-processes'], $status['total-processes'])) {
+                return array('readable' => false);
+            }
+            return array(
+                'readable' => true,
+                'manager' => substr((string) $status['process-manager'], 0, 20),
+                'started' => (int) $status['start-time'],
+                'read_at' => time(),
+                'limit_reached' => (int) $status['max-children-reached'],
+                'most_busy' => (int) $status['max-active-processes'],
+                'processes' => (int) $status['total-processes'],
             );
         }
 

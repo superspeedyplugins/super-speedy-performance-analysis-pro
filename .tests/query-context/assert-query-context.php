@@ -158,13 +158,13 @@ if (file_exists($dropin) || is_link($dropin)) {
     rename($dropin, $held . '/db.php.ours');
 }
 file_put_contents($dropin, "<?php\n/*\nPlugin Name: SSPA query-context foreign drop-in\nDescription: Test-only. Core wpdb, as under a foreign db.php that keeps wpdb::query().\n*/\n");
-sleep(2); // php-fpm opcache revalidation
+sleep(4); // PHP looks at a changed file again only after opcache.revalidate_freq (2 s) has passed in whole seconds
 $degraded = $run_home();
 rename($dropin, $held . '/db.php.foreign');
 if (file_exists($held . '/db.php.ours')) {
     rename($held . '/db.php.ours', $dropin);
 }
-sleep(2);
+sleep(4); // as above: after 2 s the first request can still run the drop-in just moved away
 if ($degraded && lg_t('degraded' === ($degraded['capture']['sql']['mode'] ?? null), 'pass 1 captured SQL through SAVEQUERIES (mode ' . ($degraded['capture']['sql']['mode'] ?? 'null') . ')')) {
     $q = $by_marker($degraded['capture']);
     lg_t(isset($q['footer']) && false !== strpos((string) $q['footer']['caller'], ':0)'), 'pass 1 reproduces the customer caller with line 0: ' . ($q['footer']['caller'] ?? 'none'));

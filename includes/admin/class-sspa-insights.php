@@ -19,7 +19,7 @@ class SSPA_Insights {
      * so the within-severity ranking (biggest delta first) puts it last among the warns and it
      * drops off the list - when what it says is that a plugin tried to change the live site.
      */
-    const STANDALONE = array('autoload_coverage', 'isolation_reaction', 'cache_safety');
+    const STANDALONE = array('autoload_coverage', 'isolation_reaction', 'cache_safety', 'php_process_limit');
 
     /**
      * Every finding of one type for a run - one reaction per reacting pair.
@@ -100,13 +100,14 @@ class SSPA_Insights {
         global $wpdb;
         $rows = $wpdb->get_results($wpdb->prepare(
             "SELECT * FROM %i WHERE run_id = %d
-             AND finding_type NOT IN (%s, %s, %s)
+             AND finding_type NOT IN (%s, %s, %s, %s)
              ORDER BY FIELD(severity, 'critical', 'warn', 'info'), id ASC",
             SSPA_Schema::table('findings'),
             $run_id,
             self::STANDALONE[0],
             self::STANDALONE[1],
-            self::STANDALONE[2]
+            self::STANDALONE[2],
+            self::STANDALONE[3]
         ), ARRAY_A);
 
         // Secondary ordering: biggest measured impact first within each severity.
@@ -306,6 +307,10 @@ class SSPA_Insights {
                 } else {
                     $headline = __('Large database with no persistent object cache', 'super-speedy-performance-analysis');
                 }
+                break;
+            case 'php_process_limit':
+                $headline = SSPA_Php_Process_Limit::headline($e);
+                $detail = SSPA_Php_Process_Limit::advice();
                 break;
             case 'duplicate_functionality':
                 /* translators: 1: number of plugins, 2: plugin category, 3: comma-separated plugin names */

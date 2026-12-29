@@ -629,6 +629,9 @@ class SSPA_Profile_Panel {
         $html .= '<table class="widefat striped sspa-environment-table"><tbody>';
         /* translators: 1: PHP version, 2: PHP server API name */
         $html .= $row(__('Served by', 'super-speedy-performance-analysis'), sprintf(__('PHP %1$s (%2$s)', 'super-speedy-performance-analysis'), $env['php'] ?? '?', $env['sapi'] ?? '?'));
+        if (isset($env['php_processes'])) {
+            $html .= $row(__('PHP process limit', 'super-speedy-performance-analysis'), SSPA_Php_Process_Limit::row($env['php_processes']));
+        }
 
         $oc = isset($env['opcache']) ? $env['opcache'] : array();
         if (empty($oc['loaded'])) {

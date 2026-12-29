@@ -160,7 +160,7 @@ PY
     # Pro: the current super-speedy-imports source, frozen at its commit like Scalability Pro.
     if [ ! -d "$SSPA_SITE_DIR/wp-content/plugins/super-speedy-imports" ]; then
         target="$SSPA_SITE_DIR/wp-content/plugins/super-speedy-imports"
-        revision=$(git -C "$WORKSPACE/super-speedy-imports" rev-parse HEAD)
+        revision=$(git -C "$WORKSPACE/super-speedy-imports" rev-parse --verify -q HEAD) || { echo "FAIL: the super-speedy-imports checkout has no commit to copy"; exit 1; }
         mkdir -p "$target"
         git -C "$WORKSPACE/super-speedy-imports" archive "$revision" | tar -x -C "$target" || exit 1
         while read -r key subpath; do

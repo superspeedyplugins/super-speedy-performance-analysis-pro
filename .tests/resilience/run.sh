@@ -16,7 +16,8 @@ case "$PLUGIN_FOLDER" in *-pro) export SSPA_SCENARIO=tests-resilience-pro ;; *) 
 source "$ROOT/.tests/env.sh"
 D=$SSPA_SITE_DIR; U=$SSPA_SITE_URL; P=$D/wp-content/plugins/$PLUGIN_FOLDER; MU=$D/wp-content/mu-plugins; LOG=$D/wp-content/debug.log
 case "$D" in /var/www/sites/*|/opt/homebrew/var/www/sites/*) ;; *) echo "refusing to use $D"; exit 1 ;; esac
-JAR=$(mktemp); TMP=$(mktemp -d)
+# One working folder per site, on disk: the previous run's goes here, at the start, and this run's stays to be looked at.
+TMP=$ROOT/.data/resilience/${SSPA_SCENARIO:?}; rm -rf "$TMP"; mkdir -p "$TMP" || exit 1; JAR=$TMP/cookies
 pass() { COUNT=$((COUNT+1)); echo "PASS: $*"; }; fail() { COUNT=$((COUNT+1)); FAILED=$((FAILED+1)); echo "FAIL: $*"; }
 is() { [ "$1" = "$2" ] && pass "$3 ($1)" || fail "$3 (got '$1', expected '$2')"; }
 ok() { if "${@:2}"; then pass "$1"; else fail "$1"; fi; }
@@ -146,7 +147,7 @@ add_action('plugins_loaded', static function () { add_action('shutdown', static 
 X
     record locks; mv "$D/wp-content/waits.txt" "$keep/" 2>/dev/null; recorded locks 3
     burst() { local i; for i in 1 2 3 4 5 6; do curl -s -o /dev/null -m 60 -b woocommerce_items_in_cart=1 -w '%{http_code} %{time_total}\n' "$U/?burst=$i" & done | sort -k2 -n; }
-    tables=$(sql "SHOW TABLES" | sed 's/.*/`&` READ/' | paste -sd, -)
+    tables=$(sql "SHOW TABLES" | sed '/^[[:space:]]*$/d; s/.*/`&` READ/' | paste -sd, -) # WP-CLI prints a blank line on some machines
     db() { cli config get "$1"; }
     usual=$(burst | tail -1 | cut -d" " -f2); echo "   not locked: $usual"
     ( printf 'LOCK TABLES %s; SELECT SLEEP(15);\n' "$tables" | MYSQL_PWD=$(db DB_PASSWORD) mysql -u "$(db DB_USER)" -h "$(db DB_HOST | cut -d: -f1)" "$(db DB_NAME)" > /dev/null 2>"$TMP/lock.err" ) & holder=$!

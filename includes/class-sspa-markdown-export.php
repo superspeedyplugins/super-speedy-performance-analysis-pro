@@ -83,7 +83,7 @@ class SSPA_Markdown_Export {
         $lines[] = '- WordPress: `' . self::code(isset($generated_by['wordpress']) ? $generated_by['wordpress'] : 'unknown') . '`';
         $lines[] = '- PHP: `' . self::code(isset($generated_by['php']) ? $generated_by['php'] : 'unknown') . '`';
         if (!empty($data['run']['components'])) {
-            $lines[] = '- Measured components: `' . self::code(implode('`, `', array_map(array(__CLASS__, 'component_name'), (array) $data['run']['components']))) . '`';
+            $lines[] = '- Measured components: ' . self::code_list(array_map(array(__CLASS__, 'component_name'), (array) $data['run']['components']));
         }
         $transport_errors = array();
         foreach ((array) (isset($profile['samples']) ? $profile['samples'] : array()) as $sample) {
@@ -155,7 +155,7 @@ class SSPA_Markdown_Export {
             $lines[] = '- Theme: `' . self::code(is_array($report['site']['theme']) ? wp_json_encode($report['site']['theme']) : $report['site']['theme']) . '`';
         }
         if (!empty($report['site']['active_plugins'])) {
-            $lines[] = '- Active plugins: `' . self::code(implode('`, `', array_map(array(__CLASS__, 'component_name'), (array) $report['site']['active_plugins']))) . '`';
+            $lines[] = '- Active plugins: ' . self::code_list(array_map(array(__CLASS__, 'component_name'), (array) $report['site']['active_plugins']));
         }
         // The version list once per file; the per-page sections below never repeat it.
         $run_row = SSPA_Run_Controller::run_row($run_id);
@@ -972,7 +972,6 @@ class SSPA_Markdown_Export {
     private static function query_plan_evidence(&$lines, $findings, $queries = array()) {
         $lines[] = '### Query-plan evidence';
         $lines[] = '';
-        $lines[] = '- SQL evidence sufficiency: **' . $sufficiency['level'] . '**. ' . $sufficiency['detail'];
         $plan = array();
         foreach ((array) $findings as $finding) {
             $evidence = isset($finding['evidence']) && is_array($finding['evidence']) ? $finding['evidence'] : array();

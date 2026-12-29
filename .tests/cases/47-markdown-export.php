@@ -37,6 +37,7 @@ function sspa_markdown_run($type, $notes) {
         'status' => 'done',
         'plugin_set' => wp_json_encode(array('components' => array(
             array('type' => 'plugin', 'slug' => 'synthetic-slow-plugin', 'version' => '1.2.3'),
+            array('type' => 'plugin', 'slug' => 'synthetic-loop-plugin', 'version' => '4.5.6'),
         ))),
         'plugin_set_hash' => md5('markdown-test-' . $type),
         'started' => $now,
@@ -183,6 +184,13 @@ if (!is_wp_error($page) && !is_wp_error($site)) {
     sspa_markdown_t(false !== strpos($site['markdown'], '## Outbound WordPress HTTP API inventory'), 'the site document carries the stable HTTP API inventory');
     sspa_markdown_t(false !== strpos($site['markdown'], 'licence.vendor.example/orders/{id}/check'), 'HTTP endpoint path identifiers are normalised');
     $combined = $page['markdown'] . $site['markdown'];
+    sspa_markdown_t(false !== strpos($combined, '- SQL evidence sufficiency: **') && false === strpos($combined, '- SQL evidence sufficiency: ****'), 'every evidence-sufficiency line states a level');
+    // Each name in a code span of its own: one span round the whole list showed the inner backticks as quotes.
+    foreach (array('Measured components', 'Active plugins') as $list) {
+        preg_match_all('/^- ' . $list . ': (.*)$/m', $combined, $found);
+        $good = array_filter($found[1], static function ($line) { return (bool) preg_match('/^`[^`\']+`(, `[^`\']+`)+$/', $line); });
+        sspa_markdown_t($found[1] && count($good) === count($found[1]), $list . ' lists each name separately (' . count($found[1]) . ' lists: ' . substr((string) reset($found[1]), 0, 90) . ')');
+    }
     sspa_markdown_t(false === strpos($combined, $secret) && false === strpos($combined, 'private@example.test') && false === strpos($combined, '987654321'), 'SQL literals, query values and variable path IDs do not reach an LLM document');
     // Dave, 20 October 2026: the caching-service pitch appears only when C1 to C4 fire for
     // that export. These synthetic runs carry no cache evidence of their own.

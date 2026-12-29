@@ -8,8 +8,8 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-29T04:58:57+00:00\n"
-"Project-Id-Version: Super Speedy Performance Analysis Pro 0.87.0\n"
+"POT-Creation-Date: 2026-12-29T09:37:37+00:00\n"
+"Project-Id-Version: Super Speedy Performance Analysis Pro 0.88.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/super-speedy-performance-analysis\n"
 "X-Domain: super-speedy-performance-analysis\n"
 "X-Generator: WP-CLI 3.0.1\n"
@@ -6723,43 +6723,43 @@ msgstr ""
 msgid "Could not put the new file in place."
 msgstr ""
 
-#: includes/class-sspa-helper-files.php:76
+#: includes/class-sspa-helper-files.php:78
 msgid "an unknown plugin"
 msgstr ""
 
-#: includes/class-sspa-helper-files.php:257
+#: includes/class-sspa-helper-files.php:281
 msgid "Super Speedy Performance Analysis: a previous analysis ended unexpectedly; your original db.php drop-in has been restored."
 msgstr ""
 
-#: includes/class-sspa-helper-files.php:258
+#: includes/class-sspa-helper-files.php:282
 msgid "Super Speedy Performance Analysis: could not restore your original db.php drop-in (db.php.sspa-hold still exists in wp-content). Please restore it manually."
 msgstr ""
 
-#: includes/class-sspa-helper-files.php:283
+#: includes/class-sspa-helper-files.php:307
 msgid "Only a network administrator may install network-wide profiler files."
 msgstr ""
 
-#: includes/class-sspa-helper-files.php:286
+#: includes/class-sspa-helper-files.php:310
 msgid "This site sets DISALLOW_FILE_MODS, which forbids installing the profiler loader."
 msgstr ""
 
-#: includes/class-sspa-helper-files.php:290
+#: includes/class-sspa-helper-files.php:314
 msgid "Could not install the profiler loader; check mu-plugins permissions and any existing file at that path."
 msgstr ""
 
-#: includes/class-sspa-helper-files.php:293
+#: includes/class-sspa-helper-files.php:317
 msgid "Could not refresh the profiler db.php; check wp-content permissions."
 msgstr ""
 
-#: includes/class-sspa-helper-files.php:303
+#: includes/class-sspa-helper-files.php:327
 msgid "Only a network administrator may remove network-wide profiler files."
 msgstr ""
 
-#: includes/class-sspa-helper-files.php:306
+#: includes/class-sspa-helper-files.php:330
 msgid "Could not remove the profiler loader; check its file permissions."
 msgstr ""
 
-#: includes/class-sspa-helper-files.php:309
+#: includes/class-sspa-helper-files.php:333
 msgid "Could not remove the profiler db.php; check its file permissions."
 msgstr ""
 
@@ -9315,7 +9315,7 @@ msgid "Two copies of Super Speedy Performance Analysis are active. Only the one 
 msgstr ""
 
 #: super-speedy-performance-analysis.php:57
-#: super-speedy-performance-analysis.php:215
+#: super-speedy-performance-analysis.php:221
 msgid "Go to Plugins"
 msgstr ""
 
@@ -9325,7 +9325,7 @@ msgstr ""
 msgid "Super Speedy Performance Analysis is not running because one of its files could not be loaded: %s Your site is not affected. If this does not clear within a few minutes, install the plugin again."
 msgstr ""
 
-#: super-speedy-performance-analysis.php:213
+#: super-speedy-performance-analysis.php:219
 msgid "The free Super Speedy Performance Analysis plugin is still installed. Pro replaces it and keeps all your analyses and settings, so please delete the free plugin."
 msgstr ""
 

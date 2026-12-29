@@ -22,7 +22,7 @@ If both editions are installed, Pro runs and asks you to delete the other one. B
 
 Analysis needs two small helpers outside the plugin folder: an mu-plugin loader and, when no other plugin owns that file, a conditional `db.php` database drop-in. They act only on signed profiling requests; ordinary visitors are not profiled.
 
-- **Pro** installs them on activation, when an analysis starts and on the first admin page after an update.
+- **Pro** installs them on activation, when an analysis starts and on the first request after an update.
 - **wordpress.org edition**: activating the plugin writes nothing outside its own folder. Starting your first analysis installs the profiler helpers; the screen says so before you press **Run Analysis**.
 
 In both editions **Disable profiler** in the Tools tab removes the helpers and keeps them off until you click **Enable profiler**, and deactivating the plugin removes them. Separately, a traffic or AJAX collection window you start observes matching real requests on the site. The Overview tab's Health box shows the status of all of them.

@@ -55,6 +55,7 @@ SSPA_SCENARIO=tests-php-limit .tests/run-tests.sh 174-php-process-limit # own si
 .tests/run-tests.sh 148-compare-paging # Compare shows 50 runs per page: Older/Newer links over real AJAX, a page-2 pair compares, Back returns to its page; adds 57 runs per run
 .tests/run-tests.sh 149-ajax-action # real admin-ajax requests in an AJAX window: conflicting GET/POST action and an array action are not observed; agreeing, POST-only and GET-only are
 .tests/run-tests.sh 81-temp-registry # checkout temp registry survives a cross-process write before cleanup
+.tests/run-tests.sh 177-loader-renewal # the first request after an update, a visitor's included, renews the installed loader and db.php; other copies', foreign and missing files are left alone (own site: SSPA_SCENARIO=tests-loader-renewal)
 .tests/run-tests.sh 105-profiler-consent # Pro installs and refreshes the profiler on activation, analysis start and the first admin page of a build; an explicit Disable keeps it off until Enable; foreign db.php untouched
 .tests/run-tests.sh 05-run-e2e # full baseline; installs the Home query fixture (four known queries on Home) to prove real query capture
 .tests/run-tests.sh 83-history-declared # declared expectations judge the approved HTTP response code separately from the output signature

@@ -160,6 +160,22 @@ if (!empty($sspa_tok['flags']['ps'])) {
     $sspa_ps_hash = preg_replace('/[^a-f0-9]/', '', $sspa_tok['flags']['ps']);
     $sspa_iso = get_option('sspa_isolation_' . $sspa_ps_hash);
     if (is_array($sspa_iso)) {
+        if (!empty($sspa_iso['plugins']) || !empty($sspa_iso['theme'])) {
+            // This request sees only part of the site, so what it knows about addresses is incomplete.
+            // Rewrite rules are saved empty, never partly: the next full request then builds them all.
+            // (Keeping the old ones instead would lose a refresh that a loaded plugin asked for.)
+            add_filter('pre_update_option_rewrite_rules', '__return_empty_string', PHP_INT_MAX);
+            // Nor .htaccess, which would lose the lines the plugins left out add.
+            add_filter('flush_rewrite_rules_hard', '__return_false', PHP_INT_MAX);
+            // WooCommerce's queued refresh waits for a full request, and so does its record of whether
+            // the theme supports it, which refreshes the rules each time it changes.
+            add_filter('pre_option_woocommerce_queue_flush_rewrite_rules', function () {
+                return 'no';
+            }, PHP_INT_MAX);
+            add_filter('pre_update_option_current_theme_supports_woocommerce', function ($sspa_value, $sspa_stored) {
+                return $sspa_stored;
+            }, PHP_INT_MAX, 2);
+        }
         if (!empty($sspa_iso['plugins']) && is_array($sspa_iso['plugins'])) {
             $sspa_exclude = $sspa_iso['plugins'];
 

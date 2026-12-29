@@ -113,6 +113,9 @@ The chart bundle includes the licence and notice files; its reproducible source 
 
 == Changelog ==
 
+= 0.86.2 (29th December 2026) =
+* Plugin Impact Analysis leaves your permalinks, `.htaccess` and WooCommerce's queued permalink update alone.
+
 = 0.86.1 (29th December 2026) =
 * Fixed cancelling one of the update watchdog's analyses starting another one: cancelling now ends the whole check.
 

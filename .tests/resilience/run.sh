@@ -16,7 +16,8 @@ case "$PLUGIN_FOLDER" in *-pro) export SSPA_SCENARIO=tests-resilience-pro ;; *) 
 source "$ROOT/.tests/env.sh"
 D=$SSPA_SITE_DIR; U=$SSPA_SITE_URL; P=$D/wp-content/plugins/$PLUGIN_FOLDER; MU=$D/wp-content/mu-plugins; LOG=$D/wp-content/debug.log
 case "$D" in /var/www/sites/*|/opt/homebrew/var/www/sites/*) ;; *) echo "refusing to use $D"; exit 1 ;; esac
-JAR=$(mktemp); TMP=$(mktemp -d)
+# One working folder per site, on disk: the previous run's goes here, at the start, and this run's stays to be looked at.
+TMP=$ROOT/.data/resilience/${SSPA_SCENARIO:?}; rm -rf "$TMP"; mkdir -p "$TMP" || exit 1; JAR=$TMP/cookies
 pass() { COUNT=$((COUNT+1)); echo "PASS: $*"; }; fail() { COUNT=$((COUNT+1)); FAILED=$((FAILED+1)); echo "FAIL: $*"; }
 is() { [ "$1" = "$2" ] && pass "$3 ($1)" || fail "$3 (got '$1', expected '$2')"; }
 ok() { if "${@:2}"; then pass "$1"; else fail "$1"; fi; }

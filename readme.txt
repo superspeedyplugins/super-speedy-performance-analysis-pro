@@ -90,7 +90,7 @@ The readable chart entry point, pinned dependency lockfile and build script are 
 
 == Files outside the plugin directory ==
 
-The profiler is installed automatically: activation, the first analysis and the first admin page after an update install or refresh `wp-content/mu-plugins/sspa-loader.php` and, only when no drop-in exists, the conditional database drop-in `wp-content/db.php`. Disable profiler in Tools removes both and keeps them off until Enable profiler; deactivation removes both. Installation honours DISALLOW_FILE_MODS, and only files signed by this plugin are ever removed.
+The profiler is installed automatically: activation, the first analysis and the first request after an update install or refresh `wp-content/mu-plugins/sspa-loader.php` and, only when no drop-in exists, the conditional database drop-in `wp-content/db.php`. Disable profiler in Tools removes both and keeps them off until Enable profiler; deactivation removes both. Installation honours DISALLOW_FILE_MODS, and only files signed by this plugin are ever removed.
 Traffic recording installs the fixed `wp-content/mu-plugins/sspa-traffic-observer.php` only while recording is enabled.
 Network-wide profiler changes require a network administrator on multisite; Traffic recording is unavailable on multisite.
 
@@ -112,6 +112,10 @@ Apache ECharts 6.1.0 uses Apache-2.0; zrender 6.1.0 and the bundled d3 quantile 
 The chart bundle includes the licence and notice files; its reproducible source is in the public repository's `.build/echarts/` directory.
 
 == Changelog ==
+
+= 0.87.1 (29th December 2026) =
+* After an update, the profiler's two installed files are renewed by the site's next visit, so an update by ZIP upload or file copy no longer waits for an analysis or a visit to wp-admin.
+* Fixed the exported report's "Active plugins" and "Measured components" lines showing quotes between the names.
 
 = 0.87.0 (29th December 2026) =
 * Fixed cancelling one of the update watchdog's analyses starting another one: cancelling now ends the whole check.

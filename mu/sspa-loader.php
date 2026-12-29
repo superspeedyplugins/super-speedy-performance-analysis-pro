@@ -10,6 +10,11 @@
 if (!defined('ABSPATH')) {
     exit;
 }
+// Which versions of this file and of db.php are installed: the plugin compares them on each request. Written out
+// here, not filled in, so that a file made from an older template during an upload still says it is the older one.
+if (!defined('SSPA_INSTALLED_FILES')) {
+    define('SSPA_INSTALLED_FILES', '1.0.10|1.0.6'); // SSPA_MU_VERSION|SSPA_DROPIN_VERSION
+}
 if (!function_exists('sspa_sanitize_early_token')) {
     function sspa_sanitize_early_token($value) {
         return is_string($value) && preg_match('/\A[a-zA-Z0-9_.:;\-]+\z/D', $value) ? $value : '';

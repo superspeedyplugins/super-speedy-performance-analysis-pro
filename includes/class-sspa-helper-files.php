@@ -22,7 +22,9 @@ class SSPA_Helper_Files {
 
     private static function generate($template) {
         $content = SSPA_Filesystem::get_contents(SSPA_PLUGIN_DIR . $template);
-        if ($content === false) {
+        // Both templates end by clearing their variables. One cut short (an upload in progress) is not installed:
+        // WordPress would load it on every request.
+        if ($content === false || !preg_match('/\nunset\(\$sspa_\w+, \$sspa_\w+\);\s*\z/', $content)) {
             return false;
         }
         // The installed files carry THEIR OWN version, not the plugin's: a patch release
@@ -142,6 +144,28 @@ class SSPA_Helper_Files {
         }
         self::auto_enable();
         update_option('sspa_profiler_auto_checked', $key, false);
+    }
+
+    /**
+     * wp_loaded, on any request that found the previous version's files: replace them with this version's.
+     * No administrator is present, so it only replaces files that are there and are this copy's own: our
+     * signature, this folder and this site's key. Everything else waits for wp-admin or the next analysis.
+     */
+    public static function renew() {
+        if (self::file_mods_blocked() || get_option('sspa_profiler_switched_off')) {
+            return;
+        }
+        // The loader last: it carries the versions the check compares, so an interrupted renewal is tried again.
+        foreach (array(self::dropin_path() => 'dropins/db.php', self::mu_path() => 'mu/sspa-loader.php') as $path => $template) {
+            $current = self::is_ours($path) ? (string) SSPA_Filesystem::get_contents($path) : '';
+            if (false === strpos($current, "'" . SSPA_Token::secret() . "'") || false === strpos($current, "'" . addslashes(trailingslashit(SSPA_PLUGIN_DIR)) . 'profiler/')) {
+                continue;
+            }
+            $content = self::generate($template);
+            if (false !== $content && $content !== $current && SSPA_Filesystem::direct()->is_writable(dirname($path))) {
+                SSPA_File_Replacement::replace($path, $content);
+            }
+        }
     }
     // SSPA-PRO-END
 

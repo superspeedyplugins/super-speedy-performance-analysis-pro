@@ -34,6 +34,7 @@ $sspa_pins = array(
             '1.0.7' => '563b046e8f7974fdde1fb54a0a0984ad93870d96b12738176674dc8522220cf7',
             '1.0.8' => '8ca42a4bf3ba163661864f27515525553a41ec0a283c8a99043aa1e838c783a2',
             '1.0.9' => '776be5f46e6cf3dd1c8aecdb2e5a8e5977d0af3116ad178e2f86baa2e531d49f',
+            '1.0.10' => '6f7f436fb6c6e6f97949038c3359edb8f0cec31c4813ff4c6aab230a715f1352',
         ),
     ),
     'dropins/db.php' => array(
@@ -84,6 +85,12 @@ foreach ($sspa_pins as $relative => $pin) {
         )
     );
 }
+
+// The loader names both versions itself; the plugin renews the installed files when they differ from these constants.
+sspa_ver_t(
+    false !== strpos(file_get_contents(SSPA_PLUGIN_DIR . 'mu/sspa-loader.php'), "define('SSPA_INSTALLED_FILES', '" . SSPA_MU_VERSION . '|' . SSPA_DROPIN_VERSION . "')"),
+    'the loader names the current versions of both files'
+);
 
 // The versions must be independent of the plugin's, which is the whole point.
 sspa_ver_t(SSPA_MU_VERSION !== SSPA_VERSION, 'the mu-loader version is not the plugin version');

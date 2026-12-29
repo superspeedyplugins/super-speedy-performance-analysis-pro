@@ -3,7 +3,7 @@
  * Plugin Name: Super Speedy Performance Analysis Pro
  * Plugin URI: https://www.superspeedyplugins.com/product/super-speedy-performance-analysis/
  * Description: Analyses your site's performance the way an expert would: profiles your key pages, attributes SQL time, row counts, RAM and query counts to individual plugins and your theme, then isolates the culprits.
- * Version: 0.87.0
+ * Version: 0.87.1
  * Author: Dave Hilditch
  * Author URI: https://www.superspeedyplugins.com
  * License: GPLv3
@@ -200,6 +200,12 @@ register_activation_hook(__FILE__, array('SSPA_Install', 'activate'));
 // including a loader the wordpress.org copy installed, which names that copy's folder.
 add_action('admin_init', SSPA_Bootstrap::late('SSPA_Helper_Files', 'auto_enable_on_admin'));
 add_action('admin_init', SSPA_Bootstrap::late('SSPA_Traffic_Helper', 'repoint_on_admin'));
+// After an update the installed files are the previous version's until one of these requests, a visitor's included.
+// With current files this is one comparison and reads nothing.
+if ((defined('SSPA_INSTALLED_FILES') ? SSPA_INSTALLED_FILES : '') !== SSPA_MU_VERSION . '|' . SSPA_DROPIN_VERSION
+    && !defined('SSPA_PROFILED_REQUEST') && !(defined('WP_CLI') && WP_CLI) && is_file(SSPA_MU_DIR . '/sspa-loader.php')) {
+    add_action('wp_loaded', SSPA_Bootstrap::late('SSPA_Helper_Files', 'renew'));
+}
 // The free copy, switched off but still installed: ask for it to be deleted. While it is active
 // it shows its own notice instead (the stand-down branch above).
 add_action('admin_notices', static function () {

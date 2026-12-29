@@ -58,6 +58,11 @@ for case_file in "$PLUGIN_DIR"/.tests/cases/*.php; do
         echo "=== $name: not run here (own site: SSPA_SCENARIO=tests-compare-first-run) ==="
         continue
     fi
+    # Own-site case: it puts older installed files in place while other requests may run.
+    if [ "$name" = "177-loader-renewal.php" ] && [ "${SSPA_SCENARIO:-}" != "tests-loader-renewal" ]; then
+        echo "=== $name: not run here (own site: SSPA_SCENARIO=tests-loader-renewal) ==="
+        continue
+    fi
     # Own-site case: it installs an MU plugin naming its fixture DNS resolvers.
     if [ "$name" = "166-one-file-report.php" ] && [ "${SSPA_SCENARIO:-}" != "tests-one-file-report" ]; then
         echo "=== $name: not run here (own site: SSPA_SCENARIO=tests-one-file-report) ==="

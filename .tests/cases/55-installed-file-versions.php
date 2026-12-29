@@ -33,6 +33,7 @@ $sspa_pins = array(
             '1.0.6' => '8f22c2c15b935e76adfbc70d93d8a75036c0fc4ec9efeddc0bb2313c6d99caf9',
             '1.0.7' => '563b046e8f7974fdde1fb54a0a0984ad93870d96b12738176674dc8522220cf7',
             '1.0.8' => '8ca42a4bf3ba163661864f27515525553a41ec0a283c8a99043aa1e838c783a2',
+            '1.0.9' => '776be5f46e6cf3dd1c8aecdb2e5a8e5977d0af3116ad178e2f86baa2e531d49f',
         ),
     ),
     'dropins/db.php' => array(

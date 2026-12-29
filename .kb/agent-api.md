@@ -47,7 +47,7 @@ The update watchdog (Pro) runs on WP-Cron after plugin, theme and core updates a
 (`kind` update|weekly|manual, `stage` pages|confirm|checkout|checkout_confirm, `runs`,
 `baseline_run_id`, `page_keys`, `updates`), `pending_updates`, `next_update_check`,
 `next_weekly_check`, `last` (the latest verdict in full) and `recent` (the last ten, summarised).
-A verdict has `verdict` (regressed|clear|first|incomplete), `updates` (`type`, `slug`, `name`,
+A verdict has `verdict` (regressed|clear|first|incomplete|cancelled), `updates` (`type`, `slug`, `name`,
 `from`, `to`), `runs` (`pages`, `confirm`, `checkout`, `checkout_confirm` run ids),
 `regressions` and `unconfirmed` (each `kind` slower|failed|status|output|fatal|error|checkout_failed,
 `area` page|checkout, `page_key`, `label`, and for slower `before_ms`, `after_ms`, `delta_ms`,

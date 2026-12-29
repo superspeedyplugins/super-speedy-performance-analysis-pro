@@ -184,6 +184,7 @@ if (!is_wp_error($page) && !is_wp_error($site)) {
     sspa_markdown_t(false !== strpos($site['markdown'], '## Outbound WordPress HTTP API inventory'), 'the site document carries the stable HTTP API inventory');
     sspa_markdown_t(false !== strpos($site['markdown'], 'licence.vendor.example/orders/{id}/check'), 'HTTP endpoint path identifiers are normalised');
     $combined = $page['markdown'] . $site['markdown'];
+    sspa_markdown_t(false !== strpos($combined, '- SQL evidence sufficiency: **') && false === strpos($combined, '- SQL evidence sufficiency: ****'), 'every evidence-sufficiency line states a level');
     // Each name in a code span of its own: one span round the whole list showed the inner backticks as quotes.
     foreach (array('Measured components', 'Active plugins') as $list) {
         preg_match_all('/^- ' . $list . ': (.*)$/m', $combined, $found);

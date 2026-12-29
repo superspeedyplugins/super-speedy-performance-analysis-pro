@@ -972,7 +972,6 @@ class SSPA_Markdown_Export {
     private static function query_plan_evidence(&$lines, $findings, $queries = array()) {
         $lines[] = '### Query-plan evidence';
         $lines[] = '';
-        $lines[] = '- SQL evidence sufficiency: **' . $sufficiency['level'] . '**. ' . $sufficiency['detail'];
         $plan = array();
         foreach ((array) $findings as $finding) {
             $evidence = isset($finding['evidence']) && is_array($finding['evidence']) ? $finding['evidence'] : array();

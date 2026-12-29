@@ -116,6 +116,7 @@ The chart bundle includes the licence and notice files; its reproducible source 
 = 0.87.1 (29th December 2026) =
 * After an update, the profiler's two installed files are renewed by the site's next visit, so an update by ZIP upload or file copy no longer waits for an analysis or a visit to wp-admin.
 * Fixed the exported report's "Active plugins" and "Measured components" lines showing quotes between the names.
+* Fixed an empty "SQL evidence sufficiency" line in the exported report, which also logged `Undefined variable $sufficiency`.
 
 = 0.87.0 (29th December 2026) =
 * Fixed cancelling one of the update watchdog's analyses starting another one: cancelling now ends the whole check.
